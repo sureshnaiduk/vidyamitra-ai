@@ -1,0 +1,38 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch: # Allows manual 1-click run from GitHub Actions tab
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Build React & Sync Capacitor
+        working-directory: ./ClientApp
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: ./ClientApp/android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vidyamitra-debug-apk
+          path: ClientApp/android/app/build/outputs/apk/debug/app-debug.apk

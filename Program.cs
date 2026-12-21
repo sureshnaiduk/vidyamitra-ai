@@ -17,7 +17,16 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowMobileApp", policy =>
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader());
+});
+
 var app = builder.Build();
+app.UseCors("AllowMobileApp");
 
 app.UseCors("ReactDev");
 app.UseDefaultFiles();
