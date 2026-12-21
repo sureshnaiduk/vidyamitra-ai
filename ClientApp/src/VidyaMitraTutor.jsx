@@ -211,6 +211,10 @@ function FormattedMessage({ text }) {
 // 3. MAIN APPLICATION COMPONENT
 // ==========================================
 export default function VidyaMitraTutor() {
+    // Splash screen state (added without touching main UI)
+    const [showSplash, setShowSplash] = useState(true);
+    const [splashPhase, setSplashPhase] = useState('orbit'); // 'orbit' -> 'converge' -> 'welcome'
+
     // Settings state
     const [selectedLang, setSelectedLang] = useState(LANGUAGES[0]); // Telugu default
     const [grade, setGrade] = useState(10);
@@ -250,6 +254,18 @@ export default function VidyaMitraTutor() {
     );
 
     const messagesEndRef = useRef(null);
+
+    // Splash screen timeline
+    useEffect(() => {
+        const t1 = setTimeout(() => setSplashPhase('converge'), 1800);
+        const t2 = setTimeout(() => setSplashPhase('welcome'), 3000);
+        const t3 = setTimeout(() => setShowSplash(false), 4500);
+        return () => {
+            clearTimeout(t1);
+            clearTimeout(t2);
+            clearTimeout(t3);
+        };
+    }, []);
 
     // Load Google Fonts for Indic scripts dynamically
     useEffect(() => {
@@ -305,7 +321,7 @@ export default function VidyaMitraTutor() {
 
         try {
             const apiBase = import.meta.env.VITE_API_URL || '';
-            const response = await fetch('${apiBase}/api/tutor/ask', {
+            const response = await fetch(`${apiBase}/api/tutor/ask`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -480,6 +496,144 @@ export default function VidyaMitraTutor() {
 
     const activeSamples = SAMPLE_PROMPTS[subject][selectedLang.code] || SAMPLE_PROMPTS[subject].en;
 
+    // ==========================================
+    // ANIMATED SPLASH SCREEN
+    // ==========================================
+    if (showSplash) {
+        const orbitingItems = [
+            { text: '∑', label: 'Maths', color: 'text-amber-400', delay: '0s', angle: 0 },
+            { text: 'E=mc²', label: 'Physics', color: 'text-cyan-400', delay: '0.2s', angle: 51 },
+            { text: '⚛', label: 'Science', color: 'text-indigo-400', delay: '0.4s', angle: 102 },
+            { text: '6', label: 'Class 6', color: 'text-emerald-400', delay: '0.1s', angle: 153 },
+            { text: '10', label: 'Class 10', color: 'text-teal-400', delay: '0.3s', angle: 204 },
+            { text: '12', label: 'Class 12', color: 'text-rose-400', delay: '0.5s', angle: 255 },
+            { text: 'π', label: 'Maths', color: 'text-violet-400', delay: '0.6s', angle: 306 },
+        ];
+
+        return (
+            <div
+                className="fixed inset-0 bg-[#0f172a] z-50 flex flex-col items-center justify-center overflow-hidden"
+                style={{
+                    fontFamily: "'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Malayalam', sans-serif",
+                }}
+            >
+                <style>{`
+                    @keyframes floatPulse {
+                        0%, 100% { margin-top: 0px; }
+                        50% { margin-top: -8px; }
+                    }
+                    @keyframes convergeIn {
+                        0% { transform: scale(1.1); opacity: 1; }
+                        100% { transform: scale(0.1) translate(0px, 0px); opacity: 0; }
+                    }
+                `}</style>
+
+                <div className="absolute inset-0 opacity-20 pointer-events-none">
+                    <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-indigo-500 rounded-full filter blur-3xl animate-pulse" />
+                    <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-teal-500 rounded-full filter blur-3xl animate-pulse" />
+                </div>
+
+                <div className="relative flex flex-col items-center justify-center w-full max-w-md p-6 text-center">
+                    <div className="relative w-72 h-72 flex items-center justify-center mb-8">
+                        {splashPhase === 'orbit' &&
+                            orbitingItems.map((item, idx) => {
+                                const radius = 110;
+                                const rad = (item.angle * Math.PI) / 180;
+                                const x = Math.cos(rad) * radius;
+                                const y = Math.sin(rad) * radius;
+
+                                return (
+                                    <div
+                                        key={idx}
+                                        style={{
+                                            transform: `translate(${x}px, ${y}px)`,
+                                            animation: 'floatPulse 2s ease-in-out infinite',
+                                            animationDelay: item.delay,
+                                        }}
+                                        className={`absolute px-3 py-1.5 bg-[#1e293b]/90 border border-slate-700/50 rounded-full text-sm font-bold shadow-lg ${item.color} flex items-center gap-1.5`}
+                                    >
+                                        <span className="text-base">{item.text}</span>
+                                        <span className="text-[10px] text-slate-300 font-medium tracking-wider uppercase">
+                                            {item.label}
+                                        </span>
+                                    </div>
+                                );
+                            })}
+
+                        {splashPhase === 'converge' &&
+                            orbitingItems.map((item, idx) => (
+                                <div
+                                    key={`conv-${idx}`}
+                                    style={{
+                                        animation: 'convergeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                                        animationDelay: `${idx * 0.05}s`,
+                                    }}
+                                    className={`absolute px-2.5 py-1 bg-[#1e293b] rounded-full text-xs font-bold ${item.color} shadow-lg opacity-80`}
+                                >
+                                    {item.text}
+                                </div>
+                            ))}
+
+                        {/* Center Icon / App Emblem */}
+                        <div
+                            className={`absolute w-36 h-36 rounded-full bg-gradient-to-tr from-cyan-500 via-indigo-500 to-amber-400 p-1 flex items-center justify-center shadow-2xl transition-all duration-1000 ${splashPhase === 'orbit' ? 'scale-75 opacity-60' : 'scale-100 opacity-100'
+                                }`}
+                        >
+                            <div className="w-full h-full rounded-full bg-[#0f172a] flex flex-col items-center justify-center overflow-hidden relative">
+                                <Sparkles className="w-9 h-9 text-cyan-400 mb-1" />
+                                <div className="text-white font-black text-xs tracking-wider uppercase text-center leading-none">
+                                    VIDYA
+                                    <br />
+                                    MITRA
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            className={`absolute w-44 h-44 border-2 border-indigo-500/30 rounded-full animate-ping ${splashPhase === 'orbit' ? 'opacity-20' : 'opacity-0'
+                                }`}
+                        />
+                    </div>
+
+                    <h1 className="text-3xl font-extrabold text-white tracking-tight mb-2">
+                        VidyaMitra <span className="text-cyan-400 font-medium">AI</span>
+                    </h1>
+                    <p className="text-slate-400 text-xs tracking-widest uppercase font-semibold mb-6">
+                        Local Language STEM Tutor • Class 6 – 12
+                    </p>
+
+                    <div className="h-8 flex items-center justify-center">
+                        {splashPhase === 'welcome' ? (
+                            <p className="text-amber-400 font-semibold text-lg animate-pulse tracking-wide">
+                                స్వాగతం • Welcome!
+                            </p>
+                        ) : (
+                            <div className="flex items-center gap-1.5 text-slate-400 text-xs font-medium">
+                                <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce" />
+                                <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce" />
+                                <span className="w-1.5 h-1.5 bg-amber-400 rounded-full animate-bounce" />
+                                <span className="ml-1 text-[11px] tracking-wider uppercase">
+                                    Initializing Tutor...
+                                </span>
+                            </div>
+                        )}
+                    </div>
+
+                    <button
+                        onClick={() => setShowSplash(false)}
+                        className="mt-6 text-xs text-slate-400 hover:text-white underline transition-colors"
+                    >
+                        Skip Intro
+                    </button>
+
+                    <p className="fixed bottom-6 text-[10px] text-slate-500 tracking-wider">
+                        @2026 Design and Developed by <span className="text-slate-300 font-semibold">Suresh Naidu</span>
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div
             className="h-screen w-full flex bg-slate-50 text-slate-900 overflow-hidden"
@@ -500,8 +654,8 @@ export default function VidyaMitraTutor() {
           ========================================== */}
             <aside
                 className={`fixed lg:relative inset-y-0 left-0 z-40 bg-white border-r border-slate-200 flex flex-col transition-all duration-300 ease-in-out shrink-0 ${sidebarOpen
-                        ? 'translate-x-0 w-80'
-                        : '-translate-x-full lg:translate-x-0 lg:w-0 lg:overflow-hidden lg:border-r-0'
+                    ? 'translate-x-0 w-80'
+                    : '-translate-x-full lg:translate-x-0 lg:w-0 lg:overflow-hidden lg:border-r-0'
                     }`}
             >
                 {/* Brand Header */}
@@ -549,8 +703,8 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setTutorMode('socratic')}
                                 className={`p-2.5 rounded-xl border text-left transition-all ${tutorMode === 'socratic'
-                                        ? 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm'
-                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                    ? 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm'
+                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                                     }`}
                             >
                                 <div className="flex items-center gap-1.5 font-semibold text-xs">
@@ -562,8 +716,8 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setTutorMode('direct')}
                                 className={`p-2.5 rounded-xl border text-left transition-all ${tutorMode === 'direct'
-                                        ? 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm'
-                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                    ? 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm'
+                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                                     }`}
                             >
                                 <div className="flex items-center gap-1.5 font-semibold text-xs">
@@ -699,8 +853,8 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setSubject('Maths')}
                                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${subject === 'Maths'
-                                        ? 'bg-indigo-600 text-white shadow-sm'
-                                        : 'text-slate-600 hover:text-slate-900'
+                                    ? 'bg-indigo-600 text-white shadow-sm'
+                                    : 'text-slate-600 hover:text-slate-900'
                                     }`}
                             >
                                 <Calculator className="w-3.5 h-3.5" />
@@ -709,8 +863,8 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setSubject('Science')}
                                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${subject === 'Science'
-                                        ? 'bg-teal-600 text-white shadow-sm'
-                                        : 'text-slate-600 hover:text-slate-900'
+                                    ? 'bg-teal-600 text-white shadow-sm'
+                                    : 'text-slate-600 hover:text-slate-900'
                                     }`}
                             >
                                 <FlaskConical className="w-3.5 h-3.5" />
@@ -780,8 +934,8 @@ export default function VidyaMitraTutor() {
                                 >
                                     <div
                                         className={`max-w-[88%] sm:max-w-[80%] rounded-2xl px-4 py-3 shadow-sm ${msg.role === 'user'
-                                                ? 'bg-indigo-600 text-white rounded-br-sm'
-                                                : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
+                                            ? 'bg-indigo-600 text-white rounded-br-sm'
+                                            : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
                                             }`}
                                     >
                                         {msg.image && (
@@ -820,8 +974,8 @@ export default function VidyaMitraTutor() {
                                                     <button
                                                         onClick={() => toggleSpeak(msg)}
                                                         className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${speakingMsgId === msg.id
-                                                                ? 'bg-teal-100 text-teal-700 font-semibold'
-                                                                : 'hover:bg-slate-100 text-slate-500'
+                                                            ? 'bg-teal-100 text-teal-700 font-semibold'
+                                                            : 'hover:bg-slate-100 text-slate-500'
                                                             }`}
                                                         title="Listen to explanation"
                                                     >
@@ -840,8 +994,8 @@ export default function VidyaMitraTutor() {
                                                     <button
                                                         onClick={() => toggleSaveDoubt(msg)}
                                                         className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${isSaved(msg.id)
-                                                                ? 'bg-indigo-100 text-indigo-700 font-semibold'
-                                                                : 'hover:bg-slate-100 text-slate-500'
+                                                            ? 'bg-indigo-100 text-indigo-700 font-semibold'
+                                                            : 'hover:bg-slate-100 text-slate-500'
                                                             }`}
                                                         title="Save to bookmarks"
                                                     >
@@ -935,8 +1089,8 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={toggleVoiceInput}
                                 className={`p-2.5 rounded-xl transition-colors shrink-0 ${isListening
-                                        ? 'bg-rose-500 text-white animate-pulse'
-                                        : 'text-slate-500 hover:text-teal-600 hover:bg-teal-50'
+                                    ? 'bg-rose-500 text-white animate-pulse'
+                                    : 'text-slate-500 hover:text-teal-600 hover:bg-teal-50'
                                     }`}
                                 title={`Speak in ${selectedLang.name}`}
                             >
