@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.onrender.vidyamitra_ai.twa",
+        "sha256_cert_fingerprints": ["4F:7B:8C:6E:47:1D:10:05:CC:AE:59:09:53:E6:4E:28:14:E3:93:F2:C0:4E:99:A9:D1:88:7F:6E:5D:27:BA:4D"]
+      }
+    }]
