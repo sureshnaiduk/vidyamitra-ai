@@ -219,7 +219,7 @@ export default function VidyaMitraTutor() {
     const [selectedLang, setSelectedLang] = useState(LANGUAGES[0]); // Telugu default
     const [grade, setGrade] = useState(10);
     const [subject, setSubject] = useState('Maths');
-    const [codeMix, setCodeMix] = useState(true);
+    const [codeMix, setCodeMix] = useState(false);
     const [tutorMode, setTutorMode] = useState('direct'); // 'direct' | 'socratic'
 
     // Chat state
