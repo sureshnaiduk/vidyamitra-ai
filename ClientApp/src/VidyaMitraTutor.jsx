@@ -1108,7 +1108,7 @@ export default function VidyaMitraTutor() {
                                         sendMessage();
                                     }
                                 }}
-                                placeholder={`Type or speak your ${subject} doubt in ${selectedLang.native}...`}
+                                placeholder={`Ask your ${subject} doubt in ${selectedLang.native}...`}
                                 className="flex-1 bg-transparent resize-none text-sm text-slate-800 placeholder-slate-400 focus:outline-none py-2.5 max-h-28"
                             />
 
