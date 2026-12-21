@@ -1,0 +1,176 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
+using VidyaMitraAI.Models;
+
+namespace VidyaMitraAI.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class TutorController : ControllerBase
+{
+    private readonly IConfiguration _config;
+    private readonly IHttpClientFactory _httpClientFactory;
+
+    public TutorController(IConfiguration config, IHttpClientFactory httpClientFactory)
+    {
+        _config = config;
+        _httpClientFactory = httpClientFactory;
+    }
+
+    [HttpPost("ask")]
+    public async Task<ActionResult<TutorResponse>> Ask([FromBody] TutorRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Question) && string.IsNullOrWhiteSpace(request.ImageBase64))
+        {
+            return BadRequest("Please provide a question or upload an image.");
+        }
+
+        var apiKey = _config["AI:GeminiApiKey"];
+
+        // Fallback demo response if no API key is configured yet
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            return Ok(BuildDemoResponse(request));
+        }
+
+        var systemPrompt = BuildSystemPrompt(request.Language, request.CodeMixMode, request.TutorMode);
+
+        var parts = new List<object>
+        {
+            new { text = $"{systemPrompt}\n\nStudent Question: {request.Question}" }
+        };
+
+        if (!string.IsNullOrWhiteSpace(request.ImageBase64))
+        {
+            var base64Data = request.ImageBase64.Contains(",")
+                ? request.ImageBase64.Split(',')[1]
+                : request.ImageBase64;
+
+            parts.Add(new
+            {
+                inline_data = new
+                {
+                    mime_type = "image/jpeg",
+                    data = base64Data
+                }
+            });
+        }
+
+        var payload = new
+        {
+            contents = new[] { new { parts } }
+        };
+
+        var json = JsonSerializer.Serialize(payload);
+        var models = new[]
+{
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-flash-lite-latest"
+};
+
+        var client = _httpClientFactory.CreateClient();
+        client.Timeout = TimeSpan.FromSeconds(15); // Fail fast so fallback runs quickly
+
+        HttpResponseMessage? response = null;
+        string lastError = string.Empty;
+
+        foreach (var model in models)
+        {
+            //var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={apiKey}";
+            //var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models?key={apiKey}";
+            var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={apiKey}";
+            for (int attempt = 1; attempt <= 2; attempt++)
+            {
+                try
+                {
+                    response = await client.PostAsync(endpoint, new StringContent(json, Encoding.UTF8, "application/json"));
+
+                    if (response.IsSuccessStatusCode)
+                        break;
+
+                    lastError = await response.Content.ReadAsStringAsync();
+
+                    // Retry only on temporary rate-limit (429) or overload (503)
+                    if ((response.StatusCode == HttpStatusCode.TooManyRequests ||
+                         response.StatusCode == HttpStatusCode.ServiceUnavailable) && attempt < 2)
+                    {
+                        await Task.Delay(1500 * attempt);
+                        continue;
+                    }
+
+                    break; // Non-retryable error (e.g., 404), move to the next model
+                }
+                catch (TaskCanceledException)
+                {
+                    // Timeout on this model; move to the next attempt or fallback model
+                    lastError = $"Request timed out for model {model}.";
+                    response = null;
+                    break;
+                }
+            }
+
+            if (response != null && response.IsSuccessStatusCode)
+                break;
+            else
+                Console.WriteLine($"[TutorController] Model {model} failed: {response?.StatusCode} - {lastError}");
+
+        }
+
+        if (response == null || !response.IsSuccessStatusCode)
+        {
+            var status = response != null ? (int)response.StatusCode : 503;
+            return StatusCode(status, "VidyaMitraAI Server is busy right now. Please try again in a moment.");
+        }
+
+        var responseBody = await response.Content.ReadAsStringAsync();
+        using var doc = JsonDocument.Parse(responseBody);
+        var answerText = doc.RootElement
+            .GetProperty("candidates")[0]
+            .GetProperty("content")
+            .GetProperty("parts")[0]
+            .GetProperty("text")
+            .GetString() ?? "No response generated.";
+
+        return Ok(new TutorResponse
+        {
+            Answer = answerText,
+            Language = request.Language,
+            IsDemo = false
+        });
+    }
+
+    private static string BuildSystemPrompt(string language, bool codeMix, string mode)
+    {
+        var mixRule = codeMix
+            ? $"Explain naturally in conversational {language}, keeping core Math and Science terms (like 'quadratic equation', 'velocity', 'photosynthesis') and formulas in English."
+            : $"Explain purely in {language} using standard math symbols and notation.";
+
+        var modeRule = mode == "socratic"
+            ? "Use Socratic Hint Mode: do NOT give the final answer right away. Ask 1-2 guiding questions and give the first hint."
+            : "Use Direct Step-by-Step Mode: solve the problem clearly step by step and end with a quick takeaway.";
+
+        return $"You are VidyaMitra, a patient and encouraging Maths and Science tutor for Indian school students. {mixRule} {modeRule}";
+    }
+
+    private static TutorResponse BuildDemoResponse(TutorRequest request)
+    {
+        string demoAnswer = request.Language switch
+        {
+            "Telugu" => request.TutorMode == "socratic"
+                ? "మంచి ప్రశ్న! ముందుగా ఈ equation లో ఉన్న a, b, c విలువలను గుర్తించగలరా? (Tip: appsettings.json లో Gemini API Key జత చేస్తే పూర్తి AI జవాబు వస్తుంది.)"
+                : "Step 1: ముందుగా ఇచ్చిన values రాసుకోండి.\nStep 2: సరైన formula apply చేయండి.\n(Demo mode active — add your API key in appsettings.json for live solutions.)",
+            _ => $"[{request.Language} - {request.TutorMode} mode] Demo response received for: \"{request.Question}\". Add your AI:GeminiApiKey in appsettings.json to enable live tutoring."
+        };
+
+        return new TutorResponse
+        {
+            Answer = demoAnswer,
+            Language = request.Language,
+            IsDemo = true
+        };
+    }
+}

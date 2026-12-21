@@ -1,0 +1,983 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+    Send,
+    Mic,
+    MicOff,
+    Camera,
+    X,
+    Volume2,
+    VolumeX,
+    Bookmark,
+    BookmarkCheck,
+    Sparkles,
+    BookOpen,
+    Calculator,
+    FlaskConical,
+    Lightbulb,
+    ListChecks,
+    Menu,
+    Trash2,
+    Languages,
+    GraduationCap,
+    RefreshCw,
+    CheckCircle2,
+    HelpCircle,
+    MessageSquare,
+} from 'lucide-react';
+
+// ==========================================
+// 1. CONFIGURATION & LOCALIZATION DATA
+// ==========================================
+const LANGUAGES = [
+    { code: 'te', name: 'Telugu', native: 'తెలుగు', speechLang: 'te-IN', greeting: 'నమస్కారం! ఈరోజు మీరు ఏ Maths లేదా Science డౌట్ అడగాలనుకుంటున్నారు?' },
+    { code: 'hi', name: 'Hindi', native: 'हिन्दी', speechLang: 'hi-IN', greeting: 'नमस्ते! आज आप Maths या Science में क्या समझना चाहते हैं?' },
+    { code: 'ta', name: 'Tamil', native: 'தமிழ்', speechLang: 'ta-IN', greeting: 'வணக்கம்! இன்று நீங்கள் எந்த Maths அல்லது Science சந்தேகத்தைக் கேட்க விரும்புகிறீர்கள்?' },
+    { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', speechLang: 'kn-IN', greeting: 'ನಮಸ್ಕಾರ! ಇಂದು ನೀವು ಯಾವ Maths ಅಥವಾ Science ಪ್ರಶ್ನೆಯನ್ನು ಕೇಳಲು ಬಯಸುತ್ತೀರಿ?' },
+    { code: 'ml', name: 'Malayalam', native: 'മലയാളം', speechLang: 'ml-IN', greeting: 'നമസ്കാരം! ഇന്ന് നിങ്ങൾക്ക് ഏത് Maths അല്ലെങ്കിൽ Science സംശയമാണ് ചോദിക്കേണ്ടത്?' },
+    { code: 'en', name: 'English', native: 'English', speechLang: 'en-IN', greeting: 'Hello! Which Maths or Science concept can I help you master today?' },
+];
+
+const GRADES = [6, 7, 8, 9, 10, 11, 12];
+
+const SAMPLE_PROMPTS = {
+    Maths: {
+        te: [
+            { label: 'Quadratic Equations', text: 'x² - 5x + 6 = 0 అనే quadratic equation ని సులభంగా ఎలా solve చేయాలి?' },
+            { label: 'Pythagoras Theorem', text: 'Pythagoras theorem అంటే ఏమిటి? ఒక real-life example తో వివరించండి.' },
+            { label: 'Trigonometry Basics', text: 'sin θ, cos θ, tan θ ఎలా గుర్తుపెట్టుకోవాలి? (SOH CAH TOA)' },
+        ],
+        hi: [
+            { label: 'Quadratic Equations', text: 'x² - 5x + 6 = 0 इस quadratic equation को आसानी से कैसे solve करें?' },
+            { label: 'Pythagoras Theorem', text: 'Pythagoras theorem क्या है? एक real-life उदाहरण के साथ समझाएँ।' },
+            { label: 'Trigonometry Basics', text: 'sin θ, cos θ, tan θ को आसानी से कैसे याद रखें?' },
+        ],
+        ta: [
+            { label: 'Quadratic Equations', text: 'x² - 5x + 6 = 0 என்ற quadratic equation-ஐ எளிதாக எப்படி solve செய்வது?' },
+            { label: 'Pythagoras Theorem', text: 'Pythagoras theorem என்றால் என்ன? ஒரு real-life உதாரணத்துடன் விளக்குங்கள்.' },
+            { label: 'Trigonometry Basics', text: 'sin θ, cos θ, tan θ ஆகியவற்றை எளிதாக நினைவில் கொள்வது எப்படி?' },
+        ],
+        kn: [
+            { label: 'Quadratic Equations', text: 'x² - 5x + 6 = 0 ಈ quadratic equation ಅನ್ನು ಸುಲಭವಾಗಿ ಹೇಗೆ solve ಮಾಡುವುದು?' },
+            { label: 'Pythagoras Theorem', text: 'Pythagoras theorem ಎಂದರೇನು? ಒಂದು real-life ಉದಾಹರಣೆಯೊಂದಿಗೆ ವಿವರಿಸಿ.' },
+            { label: 'Trigonometry Basics', text: 'sin θ, cos θ, tan θ ಗಳನ್ನು ಸುಲಭವಾಗಿ ನೆನಪಿಟ್ಟುಕೊಳ್ಳುವುದು ಹೇಗೆ?' },
+        ],
+        ml: [
+            { label: 'Quadratic Equations', text: 'x² - 5x + 6 = 0 എന്ന quadratic equation എളുപ്പത്തിൽ എങ്ങനെ solve ചെയ്യാം?' },
+            { label: 'Pythagoras Theorem', text: 'Pythagoras theorem എന്നാൽ എന്താണ്? ഒരു real-life ഉദാഹരണത്തിലൂടെ വിശദീകരിക്കാമോ?' },
+            { label: 'Trigonometry Basics', text: 'sin θ, cos θ, tan θ എന്നിവ എളുപ്പത്തിൽ ഓർമ്മിക്കുന്നത് എങ്ങനെ?' },
+        ],
+        en: [
+            { label: 'Quadratic Equations', text: 'How do I easily solve the quadratic equation x² - 5x + 6 = 0?' },
+            { label: 'Pythagoras Theorem', text: 'Explain Pythagoras theorem with a simple real-life example.' },
+            { label: 'Trigonometry Basics', text: 'What is the easiest trick to remember sin θ, cos θ, and tan θ?' },
+        ],
+    },
+    Science: {
+        te: [
+            { label: 'Photosynthesis', text: 'Photosynthesis అంటే ఏమిటి? మొక్కలు ఆహారం ఎలా తయారు చేసుకుంటాయి?' },
+            { label: "Newton's Laws", text: "Newton's 3 laws of motion ని రోజువారీ ఉదాహరణలతో వివరించండి." },
+            { label: "Ohm's Law", text: "Ohm's Law (V = IR) అంటే ఏమిటి? Circuit లో ఇది ఎలా పనిచేస్తుంది?" },
+        ],
+        hi: [
+            { label: 'Photosynthesis', text: 'Photosynthesis क्या होता है? पौधे अपना भोजन कैसे बनाते हैं?' },
+            { label: "Newton's Laws", text: "Newton's 3 laws of motion को रोज़मर्रा के उदाहरणों के साथ समझाएँ।" },
+            { label: "Ohm's Law", text: "Ohm's Law (V = IR) क्या है और यह circuit में कैसे काम करता है?" },
+        ],
+        ta: [
+            { label: 'Photosynthesis', text: 'Photosynthesis என்றால் என்ன? தாவரங்கள் எப்படி உணவு தயாரிக்கின்றன?' },
+            { label: "Newton's Laws", text: "Newton's 3 laws of motion-ஐ அன்றாட உதாரணங்களுடன் விளக்குங்கள்." },
+            { label: "Ohm's Law", text: "Ohm's Law (V = IR) என்றால் என்ன? இது circuit-ல் எப்படி செயல்படுகிறது?" },
+        ],
+        kn: [
+            { label: 'Photosynthesis', text: 'Photosynthesis ಎಂದರೇನು? ಸಸ್ಯಗಳು ತಮ್ಮ ಆಹಾರವನ್ನು ಹೇಗೆ ತಯಾರಿಸುತ್ತವೆ?' },
+            { label: "Newton's Laws", text: "Newton's 3 laws of motion ಅನ್ನು ದೈನಂದಿನ ಉದಾಹರಣೆಗಳೊಂದಿಗೆ ವಿವರಿಸಿ." },
+            { label: "Ohm's Law", text: "Ohm's Law (V = IR) ಎಂದರೇನು? ಇದು circuit ನಲ್ಲಿ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?" },
+        ],
+        ml: [
+            { label: 'Photosynthesis', text: 'Photosynthesis എന്നാൽ എന്താണ്? സസ്യങ്ങൾ എങ്ങനെയാണ് ആഹാരം ഉണ്ടാക്കുന്നത്?' },
+            { label: "Newton's Laws", text: "Newton's 3 laws of motion നിത്യജീവിതത്തിലെ ഉദാഹരണങ്ങളിലൂടെ വിശദീകരിക്കാമോ?" },
+            { label: "Ohm's Law", text: "Ohm's Law (V = IR) എന്നാൽ എന്താണ്? ഇത് circuit-ൽ എങ്ങനെ പ്രവർത്തിക്കുന്നു?" },
+        ],
+        en: [
+            { label: 'Photosynthesis', text: 'What is photosynthesis and how do plants make their food?' },
+            { label: "Newton's Laws", text: "Explain Newton's 3 laws of motion with everyday examples." },
+            { label: "Ohm's Law", text: "What is Ohm's Law (V = IR) and how does it work in a circuit?" },
+        ],
+    },
+};
+
+// ==========================================
+// 2. RICH MESSAGE FORMATTER
+// ==========================================
+function FormattedMessage({ text }) {
+    const renderLineWithBold = (line, keyPrefix) => {
+        const parts = line.split(/(\*\*.*?\*\*|`.*?`)/g);
+        return parts.map((part, idx) => {
+            if (part.startsWith('**') && part.endsWith('**')) {
+                return <strong key={`${keyPrefix}-${idx}`} className="font-semibold text-indigo-950">{part.slice(2, -2)}</strong>;
+            }
+            if (part.startsWith('`') && part.endsWith('`')) {
+                return (
+                    <code key={`${keyPrefix}-${idx}`} className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[0.9em]">
+                        {part.slice(1, -1)}
+                    </code>
+                );
+            }
+            return <span key={`${keyPrefix}-${idx}`}>{part}</span>;
+        });
+    };
+
+    const blocks = [];
+    const lines = text.split('\n');
+    let i = 0;
+
+    while (i < lines.length) {
+        const trimmed = lines[i].trim();
+
+        if (trimmed.startsWith('Formula:') || trimmed.startsWith('KEY FORMULA:') || trimmed.startsWith('సూత్రం:')) {
+            blocks.push(
+                <div key={`formula-${i}`} className="my-2.5 p-3 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 flex items-start gap-2.5">
+                    <BookOpen className="w-4 h-4 text-teal-600 mt-0.5 shrink-0" />
+                    <div className="text-sm font-medium">{renderLineWithBold(trimmed, `f-${i}`)}</div>
+                </div>
+            );
+            i++;
+            continue;
+        }
+
+        if (trimmed.startsWith('Hint:') || trimmed.startsWith('Think:') || trimmed.startsWith('చిట్కా:')) {
+            blocks.push(
+                <div key={`hint-${i}`} className="my-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2.5">
+                    <Lightbulb className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                    <div className="text-sm">{renderLineWithBold(trimmed, `h-${i}`)}</div>
+                </div>
+            );
+            i++;
+            continue;
+        }
+
+        if (trimmed.startsWith('Final Answer:') || trimmed.startsWith('Answer:') || trimmed.startsWith('తుది సమాధానం:')) {
+            blocks.push(
+                <div key={`ans-${i}`} className="my-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                    <div className="text-sm font-semibold">{renderLineWithBold(trimmed, `a-${i}`)}</div>
+                </div>
+            );
+            i++;
+            continue;
+        }
+
+        if (/^[-•*]\s+/.test(trimmed)) {
+            blocks.push(
+                <div key={`li-${i}`} className="flex items-start gap-2 my-1 pl-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2 shrink-0" />
+                    <p className="text-sm leading-relaxed text-slate-700">{renderLineWithBold(trimmed.replace(/^[-•*]\s+/, ''), `li-${i}`)}</p>
+                </div>
+            );
+            i++;
+            continue;
+        }
+
+        if (/^\d+\.\s+/.test(trimmed)) {
+            const match = trimmed.match(/^(\d+\.)\s+(.*)$/);
+            blocks.push(
+                <div key={`step-${i}`} className="flex items-start gap-2.5 my-1.5">
+                    <span className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        {match[1].replace('.', '')}
+                    </span>
+                    <p className="text-sm leading-relaxed text-slate-700">{renderLineWithBold(match[2], `st-${i}`)}</p>
+                </div>
+            );
+            i++;
+            continue;
+        }
+
+        if (trimmed === '') {
+            blocks.push(<div key={`sp-${i}`} className="h-1.5" />);
+        } else {
+            blocks.push(
+                <p key={`p-${i}`} className="text-sm leading-relaxed text-slate-700 my-1">
+                    {renderLineWithBold(trimmed, `p-${i}`)}
+                </p>
+            );
+        }
+        i++;
+    }
+
+    return <div>{blocks}</div>;
+}
+
+// ==========================================
+// 3. MAIN APPLICATION COMPONENT
+// ==========================================
+export default function VidyaMitraTutor() {
+    // Settings state
+    const [selectedLang, setSelectedLang] = useState(LANGUAGES[0]); // Telugu default
+    const [grade, setGrade] = useState(10);
+    const [subject, setSubject] = useState('Maths');
+    const [codeMix, setCodeMix] = useState(true);
+    const [tutorMode, setTutorMode] = useState('direct'); // 'direct' | 'socratic'
+
+    // Chat state
+    const [messages, setMessages] = useState([]);
+    const [input, setInput] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [errorMsg, setErrorMsg] = useState('');
+
+    // Image upload state (Snap-and-Solve)
+    const [imagePreview, setImagePreview] = useState(null);
+    const [imageBase64, setImageBase64] = useState(null);
+    const fileInputRef = useRef(null);
+
+    // Voice & TTS state
+    const [isListening, setIsListening] = useState(false);
+    const [speakingMsgId, setSpeakingMsgId] = useState(null);
+    const recognitionRef = useRef(null);
+
+    // Saved Doubts / Bookmarks (localStorage)
+    const [savedDoubts, setSavedDoubts] = useState(() => {
+        try {
+            const stored = localStorage.getItem('vidyamitra_saved_doubts');
+            return stored ? JSON.parse(stored) : [];
+        } catch {
+            return [];
+        }
+    });
+
+    // Start open on desktop (>= 1024px), closed on mobile
+    const [sidebarOpen, setSidebarOpen] = useState(() =>
+        typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+    );
+
+    const messagesEndRef = useRef(null);
+
+    // Load Google Fonts for Indic scripts dynamically
+    useEffect(() => {
+        const link = document.createElement('link');
+        link.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap';
+        link.rel = 'stylesheet';
+        document.head.appendChild(link);
+    }, []);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem('vidyamitra_saved_doubts', JSON.stringify(savedDoubts));
+        } catch {
+            // Ignore storage quota errors
+        }
+    }, [savedDoubts]);
+
+    useEffect(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, [messages, isLoading]);
+
+    // Stop speech when unmounting
+    useEffect(() => {
+        return () => {
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            if (recognitionRef.current) recognitionRef.current.stop();
+        };
+    }, []);
+
+    // ==========================================
+    // 4. ASP.NET CORE BACKEND INTEGRATION
+    // ==========================================
+    const sendMessage = async (overrideText) => {
+        const textToSend = (overrideText !== undefined ? overrideText : input).trim();
+        if (!textToSend && !imageBase64) return;
+        setErrorMsg('');
+
+        const userMessage = {
+            id: Date.now().toString(),
+            role: 'user',
+            text: textToSend || 'Please look at this problem image and help me solve it.',
+            image: imagePreview,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        };
+
+        const currentBase64 = imageBase64;
+
+        setMessages((prev) => [...prev, userMessage]);
+        setInput('');
+        setImagePreview(null);
+        setImageBase64(null);
+        setIsLoading(true);
+
+        try {
+            const response = await fetch('/api/tutor/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    question: `[Class ${grade} ${subject}] ${userMessage.text}`,
+                    language: selectedLang.name,
+                    codeMixMode: codeMix,
+                    tutorMode: tutorMode,
+                    imageBase64: currentBase64,
+                }),
+            });
+
+            if (!response.ok) {
+                if (response.status === 429 || response.status === 503) {
+                    throw new Error('VidyaMitraAI Server is busy right now. Please try again in a few seconds.');
+                }
+                throw new Error('VidyaMitraAI Server is busy. Please try again in a moment.');
+            }
+
+            const data = await response.json();
+            const aiMessage = {
+                id: (Date.now() + 1).toString(),
+                role: 'assistant',
+                text: data.answer,
+                lang: selectedLang.name,
+                subject,
+                grade,
+                mode: tutorMode,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            };
+
+            setMessages((prev) => [...prev, aiMessage]);
+        } catch (err) {
+            setErrorMsg(err.message || 'VidyaMitraAI Server is busy right now. Please try again in a moment.');
+            console.error('Tutor API error:', err);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    // ==========================================
+    // 5. IMAGE UPLOAD (SNAP-AND-SOLVE)
+    // ==========================================
+    const handleImageChange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+            setErrorMsg('Please select a valid image file (PNG, JPG, etc.).');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            const dataUrl = reader.result;
+            setImagePreview(dataUrl);
+            setImageBase64(dataUrl);
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+    };
+
+    // ==========================================
+    // 6. VOICE INPUT (WEB SPEECH API)
+    // ==========================================
+    const toggleVoiceInput = () => {
+        if (isListening && recognitionRef.current) {
+            recognitionRef.current.stop();
+            setIsListening(false);
+            return;
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            setErrorMsg('Voice input is not supported in this browser. Try Chrome or Edge, or type your doubt.');
+            return;
+        }
+
+        try {
+            const recognition = new SpeechRecognition();
+            recognition.lang = selectedLang.speechLang;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                setIsListening(true);
+                setErrorMsg('');
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+            };
+
+            recognition.onerror = () => {
+                setIsListening(false);
+                setErrorMsg('Could not capture voice. Please speak clearly or type your question.');
+            };
+
+            recognition.onend = () => {
+                setIsListening(false);
+            };
+
+            recognitionRef.current = recognition;
+            recognition.start();
+        } catch {
+            setIsListening(false);
+            setErrorMsg('Unable to start microphone.');
+        }
+    };
+
+    // ==========================================
+    // 7. READ ALOUD (TEXT-TO-SPEECH)
+    // ==========================================
+    const toggleSpeak = (msg) => {
+        if (!window.speechSynthesis) {
+            setErrorMsg('Read-aloud is not supported in this browser.');
+            return;
+        }
+
+        if (speakingMsgId === msg.id) {
+            window.speechSynthesis.cancel();
+            setSpeakingMsgId(null);
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+        const cleanText = msg.text.replace(/[*`#]/g, '');
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = selectedLang.speechLang;
+        utterance.rate = 0.95;
+
+        utterance.onend = () => setSpeakingMsgId(null);
+        utterance.onerror = () => setSpeakingMsgId(null);
+
+        setSpeakingMsgId(msg.id);
+        window.speechSynthesis.speak(utterance);
+    };
+
+    // ==========================================
+    // 8. SAVE / BOOKMARK DOUBTS
+    // ==========================================
+    const isSaved = (msgId) => savedDoubts.some((item) => item.id === msgId);
+
+    const toggleSaveDoubt = (msg) => {
+        if (isSaved(msg.id)) {
+            setSavedDoubts((prev) => prev.filter((item) => item.id !== msg.id));
+        } else {
+            const preview = msg.text.slice(0, 90) + (msg.text.length > 90 ? '...' : '');
+            setSavedDoubts((prev) => [
+                {
+                    id: msg.id,
+                    title: `${msg.subject || subject} • Class ${msg.grade || grade}`,
+                    preview,
+                    fullText: msg.text,
+                    lang: msg.lang || selectedLang.name,
+                    timestamp: msg.timestamp,
+                },
+                ...prev,
+            ]);
+        }
+    };
+
+    const deleteSavedDoubt = (id) => {
+        setSavedDoubts((prev) => prev.filter((item) => item.id !== id));
+    };
+
+    const clearChat = () => {
+        setMessages([]);
+        setErrorMsg('');
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        setSpeakingMsgId(null);
+    };
+
+    const activeSamples = SAMPLE_PROMPTS[subject][selectedLang.code] || SAMPLE_PROMPTS[subject].en;
+
+    return (
+        <div
+            className="h-screen w-full flex bg-slate-50 text-slate-900 overflow-hidden"
+            style={{
+                fontFamily: "'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Malayalam', sans-serif",
+            }}
+        >
+            {/* Mobile Sidebar Backdrop */}
+            {sidebarOpen && (
+                <div
+                    className="fixed inset-0 bg-slate-900/40 z-30 lg:hidden"
+                    onClick={() => setSidebarOpen(false)}
+                />
+            )}
+
+            {/* ==========================================
+          SIDEBAR: SETTINGS & SAVED DOUBTS
+          ========================================== */}
+            <aside
+                className={`fixed lg:relative inset-y-0 left-0 z-40 bg-white border-r border-slate-200 flex flex-col transition-all duration-300 ease-in-out shrink-0 ${sidebarOpen
+                        ? 'translate-x-0 w-80'
+                        : '-translate-x-full lg:translate-x-0 lg:w-0 lg:overflow-hidden lg:border-r-0'
+                    }`}
+            >
+                {/* Brand Header */}
+                <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-700 to-teal-600 text-white whitespace-nowrap">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                            <Sparkles className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                            <h1 className="font-bold text-base leading-tight">VidyaMitra AI</h1>
+                            <p className="text-[11px] text-indigo-100">Local Language STEM Tutor</p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={() => setSidebarOpen(false)}
+                        className="p-1.5 rounded-lg hover:bg-white/20"
+                        aria-label="Close sidebar"
+                    >
+                        <X className="w-5 h-5" />
+                    </button>
+                </div>
+
+                {/* Learning Preferences */}
+                <div className="p-4 border-b border-slate-100 space-y-4">
+                    {/* Code-Mix Toggle */}
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                        <div className="pr-2">
+                            <p className="text-xs font-semibold text-indigo-950">Code-Mix Mode</p>
+                            <p className="text-[11px] text-slate-500">Keep STEM terms in English</p>
+                        </div>
+                        <button
+                            onClick={() => setCodeMix(!codeMix)}
+                            className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${codeMix ? 'bg-teal-600 justify-end' : 'bg-slate-300 justify-start'
+                                }`}
+                            aria-label="Toggle Code-Mix Mode"
+                        >
+                            <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
+                        </button>
+                    </div>
+
+                    {/* Tutor Mode Toggle */}
+                    <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Tutor Mode</p>
+                        <div className="grid grid-cols-2 gap-2">
+                            <button
+                                onClick={() => setTutorMode('socratic')}
+                                className={`p-2.5 rounded-xl border text-left transition-all ${tutorMode === 'socratic'
+                                        ? 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm'
+                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-1.5 font-semibold text-xs">
+                                    <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+                                    Hint Mode
+                                </div>
+                                <p className="text-[10px] opacity-75 mt-0.5">Socratic guide</p>
+                            </button>
+                            <button
+                                onClick={() => setTutorMode('direct')}
+                                className={`p-2.5 rounded-xl border text-left transition-all ${tutorMode === 'direct'
+                                        ? 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm'
+                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-1.5 font-semibold text-xs">
+                                    <ListChecks className="w-3.5 h-3.5 text-indigo-600" />
+                                    Step-by-Step
+                                </div>
+                                <p className="text-[10px] opacity-75 mt-0.5">Full solution</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Saved Doubts & Formulas */}
+                <div className="flex-1 overflow-y-auto p-4">
+                    <div className="flex items-center justify-between mb-3">
+                        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <Bookmark className="w-3.5 h-3.5" />
+                            Saved Doubts ({savedDoubts.length})
+                        </h2>
+                    </div>
+
+                    {savedDoubts.length === 0 ? (
+                        <div className="text-center py-8 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200">
+                            <Bookmark className="w-6 h-6 text-slate-300 mx-auto mb-2" />
+                            <p className="text-xs text-slate-500">
+                                Tap the bookmark icon on any tutor answer to save formulas and explanations here.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="space-y-2.5">
+                            {savedDoubts.map((item) => (
+                                <div
+                                    key={item.id}
+                                    className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-indigo-200 transition-colors"
+                                >
+                                    <div className="flex items-center justify-between mb-1">
+                                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                                            {item.title} • {item.lang}
+                                        </span>
+                                        <button
+                                            onClick={() => deleteSavedDoubt(item.id)}
+                                            className="text-slate-400 hover:text-rose-500 p-0.5"
+                                            title="Remove bookmark"
+                                        >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                    </div>
+                                    <p className="text-xs text-slate-700 line-clamp-3 leading-relaxed">{item.preview}</p>
+                                    <button
+                                        onClick={() => {
+                                            setMessages((prev) => [
+                                                ...prev,
+                                                {
+                                                    id: Date.now().toString(),
+                                                    role: 'assistant',
+                                                    text: item.fullText,
+                                                    lang: item.lang,
+                                                    timestamp: 'Saved Note',
+                                                },
+                                            ]);
+                                            if (window.innerWidth < 1024) setSidebarOpen(false);
+                                        }}
+                                        className="mt-2 text-[11px] font-medium text-teal-700 hover:underline"
+                                    >
+                                        Open in chat →
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </aside>
+
+            {/* ==========================================
+          MAIN CHAT WORKSPACE
+          ========================================== */}
+            <main className="flex-1 flex flex-col min-w-0 h-full">
+                {/* Top Control Bar */}
+                <header className="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 z-20">
+                    <div className="flex items-center gap-2">
+                        {!sidebarOpen && (
+                            <button
+                                onClick={() => setSidebarOpen(true)}
+                                className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+                                aria-label="Open menu"
+                            >
+                                <Menu className="w-5 h-5" />
+                            </button>
+                        )}
+
+                        {/* Language Selector */}
+                        <div className="flex items-center gap-1.5 bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
+                            <Languages className="w-4 h-4 text-indigo-600 shrink-0" />
+                            <select
+                                value={selectedLang.code}
+                                onChange={(e) => {
+                                    const found = LANGUAGES.find((l) => l.code === e.target.value);
+                                    if (found) {
+                                        setSelectedLang(found);
+                                        clearChat(); // Switches back to the Home page
+                                    }
+                                }}
+                                className="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                            >
+                                {LANGUAGES.map((l) => (
+                                    <option key={l.code} value={l.code}>
+                                        {l.native} ({l.name})
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Grade Selector */}
+                        <div className="flex items-center gap-1 bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
+                            <GraduationCap className="w-4 h-4 text-teal-600 shrink-0" />
+                            <select
+                                value={grade}
+                                onChange={(e) => setGrade(Number(e.target.value))}
+                                className="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                            >
+                                {GRADES.map((g) => (
+                                    <option key={g} value={g}>
+                                        Class {g}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        {/* Subject Toggle */}
+                        <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                            <button
+                                onClick={() => setSubject('Maths')}
+                                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${subject === 'Maths'
+                                        ? 'bg-indigo-600 text-white shadow-sm'
+                                        : 'text-slate-600 hover:text-slate-900'
+                                    }`}
+                            >
+                                <Calculator className="w-3.5 h-3.5" />
+                                Maths
+                            </button>
+                            <button
+                                onClick={() => setSubject('Science')}
+                                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${subject === 'Science'
+                                        ? 'bg-teal-600 text-white shadow-sm'
+                                        : 'text-slate-600 hover:text-slate-900'
+                                    }`}
+                            >
+                                <FlaskConical className="w-3.5 h-3.5" />
+                                Science
+                            </button>
+                        </div>
+
+                        {messages.length > 0 && (
+                            <button
+                                onClick={clearChat}
+                                className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-500"
+                                title="New Chat"
+                            >
+                                <RefreshCw className="w-4 h-4" />
+                            </button>
+                        )}
+                    </div>
+                </header>
+
+                {/* Chat Messages Area */}
+                <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-5 space-y-5">
+                    {messages.length === 0 ? (
+                        <div className="max-w-2xl mx-auto pt-4 sm:pt-10 text-center">
+                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-indigo-200 mb-5">
+                                <MessageSquare className="w-8 h-8" />
+                            </div>
+                            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
+                                {selectedLang.greeting}
+                            </h2>
+                            <p className="text-sm text-slate-500 mb-6 max-w-lg mx-auto">
+                                Ask a doubt by typing, speaking, or snapping a photo of your textbook problem.
+                                {codeMix && (
+                                    <span className="inline-block ml-1.5 text-teal-700 font-medium">
+                                        (Code-Mix ON)
+                                    </span>
+                                )}
+                            </p>
+
+                            {/* Quick-Start Sample Prompts */}
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+                                {activeSamples.map((sample, idx) => (
+                                    <button
+                                        key={idx}
+                                        onClick={() => sendMessage(sample.text)}
+                                        className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md transition-all group flex flex-col justify-between"
+                                    >
+                                        <div>
+                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 mb-1.5">
+                                                <HelpCircle className="w-3.5 h-3.5" />
+                                                {sample.label}
+                                            </span>
+                                            <p className="text-xs text-slate-700 leading-relaxed">{sample.text}</p>
+                                        </div>
+                                        <span className="mt-3 text-[11px] font-semibold text-teal-600 group-hover:translate-x-0.5 transition-transform inline-block">
+                                            Ask now →
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="max-w-3xl mx-auto space-y-5">
+                            {messages.map((msg) => (
+                                <div
+                                    key={msg.id}
+                                    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                                >
+                                    <div
+                                        className={`max-w-[88%] sm:max-w-[80%] rounded-2xl px-4 py-3 shadow-sm ${msg.role === 'user'
+                                                ? 'bg-indigo-600 text-white rounded-br-sm'
+                                                : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
+                                            }`}
+                                    >
+                                        {msg.image && (
+                                            <img
+                                                src={msg.image}
+                                                alt="Uploaded problem"
+                                                className="rounded-xl max-h-56 mb-2.5 border border-white/20 object-contain"
+                                            />
+                                        )}
+
+                                        {msg.role === 'user' ? (
+                                            <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                                        ) : (
+                                            <div>
+                                                <div className="flex items-center gap-2 mb-1.5 pb-1.5 border-b border-slate-100">
+                                                    <span className="w-5 h-5 rounded-md bg-gradient-to-br from-indigo-600 to-teal-500 text-white flex items-center justify-center">
+                                                        <Sparkles className="w-3 h-3" />
+                                                    </span>
+                                                    <span className="text-xs font-bold text-indigo-950">VidyaMitra AI</span>
+                                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-medium">
+                                                        {msg.mode === 'socratic' ? 'Hint Mode' : 'Step-by-Step'}
+                                                    </span>
+                                                </div>
+                                                <FormattedMessage text={msg.text} />
+                                            </div>
+                                        )}
+
+                                        {/* Message Footer Actions */}
+                                        <div
+                                            className={`mt-2 pt-1.5 flex items-center justify-between text-[10px] ${msg.role === 'user' ? 'text-indigo-200' : 'text-slate-400 border-t border-slate-50'
+                                                }`}
+                                        >
+                                            <span>{msg.timestamp}</span>
+                                            {msg.role === 'assistant' && (
+                                                <div className="flex items-center gap-1">
+                                                    <button
+                                                        onClick={() => toggleSpeak(msg)}
+                                                        className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${speakingMsgId === msg.id
+                                                                ? 'bg-teal-100 text-teal-700 font-semibold'
+                                                                : 'hover:bg-slate-100 text-slate-500'
+                                                            }`}
+                                                        title="Listen to explanation"
+                                                    >
+                                                        {speakingMsgId === msg.id ? (
+                                                            <>
+                                                                <VolumeX className="w-3.5 h-3.5" />
+                                                                Stop
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <Volume2 className="w-3.5 h-3.5" />
+                                                                Listen
+                                                            </>
+                                                        )}
+                                                    </button>
+                                                    <button
+                                                        onClick={() => toggleSaveDoubt(msg)}
+                                                        className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${isSaved(msg.id)
+                                                                ? 'bg-indigo-100 text-indigo-700 font-semibold'
+                                                                : 'hover:bg-slate-100 text-slate-500'
+                                                            }`}
+                                                        title="Save to bookmarks"
+                                                    >
+                                                        {isSaved(msg.id) ? (
+                                                            <>
+                                                                <BookmarkCheck className="w-3.5 h-3.5" />
+                                                                Saved
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <Bookmark className="w-3.5 h-3.5" />
+                                                                Save
+                                                            </>
+                                                        )}
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+
+                            {isLoading && (
+                                <div className="flex justify-start">
+                                    <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm flex items-center gap-2.5 text-sm text-slate-500">
+                                        <div className="flex gap-1">
+                                            <span className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+                                            <span className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+                                            <span className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '300ms' }} />
+                                        </div>
+                                        Thinking in {selectedLang.native}...
+                                    </div>
+                                </div>
+                            )}
+
+                            <div ref={messagesEndRef} />
+                        </div>
+                    )}
+                </div>
+
+                {/* Error Toast */}
+                {errorMsg && (
+                    <div className="max-w-3xl mx-auto w-full px-4 mb-2">
+                        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-3 py-2 rounded-xl flex items-center justify-between">
+                            <span>{errorMsg}</span>
+                            <button onClick={() => setErrorMsg('')} className="p-0.5 hover:bg-rose-100 rounded">
+                                <X className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {/* Composer Input Bar */}
+                <footer className="bg-white border-t border-slate-200 p-3 sm:p-4">
+                    <div className="max-w-3xl mx-auto">
+                        {/* Image Preview Pill */}
+                        {imagePreview && (
+                            <div className="mb-2.5 inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                                <img src={imagePreview} alt="Preview" className="w-10 h-10 rounded-lg object-cover" />
+                                <span className="text-xs font-medium text-indigo-900">Photo attached (Snap-and-Solve)</span>
+                                <button
+                                    onClick={() => {
+                                        setImagePreview(null);
+                                        setImageBase64(null);
+                                    }}
+                                    className="p-1 rounded-full hover:bg-indigo-200 text-indigo-700"
+                                >
+                                    <X className="w-3.5 h-3.5" />
+                                </button>
+                            </div>
+                        )}
+
+                        <div className="flex items-end gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
+                            {/* Snap-and-Solve Photo Upload */}
+                            <input
+                                type="file"
+                                accept="image/*"
+                                ref={fileInputRef}
+                                onChange={handleImageChange}
+                                className="hidden"
+                            />
+                            <button
+                                onClick={() => fileInputRef.current?.click()}
+                                className="p-2.5 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors shrink-0"
+                                title="Upload textbook problem photo"
+                            >
+                                <Camera className="w-5 h-5" />
+                            </button>
+
+                            {/* Voice Input Button */}
+                            <button
+                                onClick={toggleVoiceInput}
+                                className={`p-2.5 rounded-xl transition-colors shrink-0 ${isListening
+                                        ? 'bg-rose-500 text-white animate-pulse'
+                                        : 'text-slate-500 hover:text-teal-600 hover:bg-teal-50'
+                                    }`}
+                                title={`Speak in ${selectedLang.name}`}
+                            >
+                                {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                            </button>
+
+                            {/* Text Input */}
+                            <textarea
+                                rows={1}
+                                value={input}
+                                onChange={(e) => setInput(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && !e.shiftKey) {
+                                        e.preventDefault();
+                                        sendMessage();
+                                    }
+                                }}
+                                placeholder={`Type or speak your ${subject} doubt in ${selectedLang.native}...`}
+                                className="flex-1 bg-transparent resize-none text-sm text-slate-800 placeholder-slate-400 focus:outline-none py-2.5 max-h-28"
+                            />
+
+                            {/* Send Button */}
+                            <button
+                                onClick={() => sendMessage()}
+                                disabled={isLoading || (!input.trim() && !imageBase64)}
+                                className="p-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 text-white hover:opacity-95 disabled:opacity-40 transition-all shrink-0 shadow-sm"
+                                title="Send doubt"
+                            >
+                                <Send className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        {/* Footer Credit */}
+                        <div className="bg-white border-t border-slate-200 py-2.5 px-4 text-center">
+                            <p className="text-xs text-slate-500">
+                                @2026 Design and Developed by{' '}
+                                <span className="font-semibold text-slate-900">Suresh Naidu</span>
+                            </p>
+                        </div>
+                    </div>
+                </footer>
+            </main>
+        </div>
+    );
+}

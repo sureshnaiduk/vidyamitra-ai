@@ -1,0 +1,14 @@
+# Visual Studio & .NET build outputs
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.vsidx
+
+# Node / React dependencies
+ClientApp/node_modules/
+node_modules/
+
+# Local secrets (just in case)
+appsettings.Development.json
