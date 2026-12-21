@@ -304,7 +304,8 @@ export default function VidyaMitraTutor() {
         setIsLoading(true);
 
         try {
-            const response = await fetch('/api/tutor/ask', {
+            const apiBase = import.meta.env.VITE_API_URL || '';
+            const response = await fetch('${apiBase}/api/tutor/ask', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

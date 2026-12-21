@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">VidyaMitra AI</string>
+    <string name="title_activity_main">VidyaMitra AI</string>
+    <string name="package_name">com.sureshnaidu.vidyamitra</string>
+    <string name="custom_url_scheme">com.sureshnaidu.vidyamitra</string>
+</resources>
