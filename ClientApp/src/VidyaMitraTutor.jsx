@@ -226,7 +226,7 @@ export default function VidyaMitraTutor() {
     );
 
     const messagesEndRef = useRef(null);
-    
+
 
 
     useEffect(() => {
@@ -669,10 +669,95 @@ export default function VidyaMitraTutor() {
                         <X className="w-5 h-5" />
                     </button>
                 </div>
-
                 {/* Learning Preferences */}
                 <div className="p-4 border-b border-slate-100 space-y-4">
+                    {/* Class & Board Selectors */}
+                    <div className="grid grid-cols-2 gap-2">
+                        <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                                Class
+                            </p>
+                            <div className="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-200">
+                                <GraduationCap className="w-4 h-4 text-teal-600 shrink-0" />
+                                <select
+                                    value={grade}
+                                    onChange={(e) => setGrade(Number(e.target.value))}
+                                    className="w-full bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                                    aria-label="Select class"
+                                >
+                                    {GRADES.map((g) => (
+                                        <option key={g} value={g}>
+                                            Class {g}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                                Board
+                            </p>
+                            <div className="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-200">
+                                <BookOpen className="w-4 h-4 text-amber-600 shrink-0" />
+                                <select
+                                    value={board}
+                                    onChange={(e) => {
+                                        setBoard(e.target.value);
+                                        clearChat();
+                                    }}
+                                    className="w-full bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                                    aria-label="Select curriculum board"
+                                >
+                                    {BOARDS.map((b) => (
+                                        <option key={b} value={b}>
+                                            {b}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Subject Selector */}
+                    <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Subject
+                        </p>
+                        <div className="grid grid-cols-2 gap-2">
+                            <button
+                                onClick={() => {
+                                    setSubject('Maths');
+                                    setTutorMode('direct'); // Step-by-Step for Maths
+                                    clearChat();            // Switch to home page
+                                }}
+                                className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all ${subject === 'Maths'
+                                    ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
+                                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                    }`}
+                            >
+                                <Calculator className="w-3.5 h-3.5" />
+                                Maths
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setSubject('Science');
+                                    setTutorMode('socratic'); // Hint Mode for Science
+                                    clearChat();              // Switch to home page
+                                }}
+                                className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all ${subject === 'Science'
+                                    ? 'border-teal-500 bg-teal-600 text-white shadow-sm'
+                                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                    }`}
+                            >
+                                <FlaskConical className="w-3.5 h-3.5" />
+                                Science
+                            </button>
+                        </div>
+                    </div>
+
                     {/* Code-Mix Toggle */}
+
                     <div className="flex items-center justify-between p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
                         <div className="pr-2">
                             <p className="text-xs font-semibold text-indigo-950">Code-Mix Mode</p>
@@ -690,34 +775,37 @@ export default function VidyaMitraTutor() {
 
                     {/* Tutor Mode Toggle */}
                     <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Tutor Mode</p>
-                        <div className="grid grid-cols-2 gap-2">
-                            <button
-                                onClick={() => setTutorMode('socratic')}
-                                className={`p-2.5 rounded-xl border text-left transition-all ${tutorMode === 'socratic'
-                                    ? 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm'
-                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                    <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-                                    Hint Mode
-                                </div>
-                                <p className="text-[10px] opacity-75 mt-0.5">Socratic guide</p>
-                            </button>
-                            <button
-                                onClick={() => setTutorMode('direct')}
-                                className={`p-2.5 rounded-xl border text-left transition-all ${tutorMode === 'direct'
-                                    ? 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm'
-                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                    <ListChecks className="w-3.5 h-3.5 text-indigo-600" />
-                                    Step-by-Step
-                                </div>
-                                <p className="text-[10px] opacity-75 mt-0.5">Full solution</p>
-                            </button>
+                        {/* Tutor Mode Toggle */}
+                        <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Tutor Mode</p>
+                            <div className="grid grid-cols-2 gap-2">
+                                <button
+                                    onClick={() => setTutorMode('socratic')}
+                                    className={`p-2.5 rounded-xl border text-left transition-all ${tutorMode === 'socratic'
+                                        ? 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm'
+                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                        }`}
+                                >
+                                    <div className="flex items-center gap-1.5 font-semibold text-xs">
+                                        <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+                                        Hint Mode
+                                    </div>
+                                    <p className="text-[10px] opacity-75 mt-0.5">Socratic guide</p>
+                                </button>
+                                <button
+                                    onClick={() => setTutorMode('direct')}
+                                    className={`p-2.5 rounded-xl border text-left transition-all ${tutorMode === 'direct'
+                                        ? 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm'
+                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                        }`}
+                                >
+                                    <div className="flex items-center gap-1.5 font-semibold text-xs">
+                                        <ListChecks className="w-3.5 h-3.5 text-indigo-600" />
+                                        Step-by-Step
+                                    </div>
+                                    <p className="text-[10px] opacity-75 mt-0.5">Full solution</p>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -788,7 +876,7 @@ export default function VidyaMitraTutor() {
           ========================================== */}
             <main className="flex-1 flex flex-col min-w-0 h-full">
                 {/* Top Control Bar */}
-                <header className="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 z-20">
+                <header className="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-20">
                     <div className="flex items-center gap-2">
                         {!sidebarOpen && (
                             <button
@@ -821,86 +909,17 @@ export default function VidyaMitraTutor() {
                                 ))}
                             </select>
                         </div>
-
-                        {/* Grade Selector */}
-                        <div className="flex items-center gap-1 bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
-                            <GraduationCap className="w-4 h-4 text-teal-600 shrink-0" />
-                            <select
-                                value={grade}
-                                onChange={(e) => setGrade(Number(e.target.value))}
-                                className="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer"
-                            >
-                                {GRADES.map((g) => (
-                                    <option key={g} value={g}>
-                                        Class {g}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
                     </div>
-                    {/* Board Selector */}
-                    <div className="flex items-center gap-1 bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
-                        <BookOpen className="w-4 h-4 text-amber-600 shrink-0" />
-                        <select
-                            value={board}
-                            onChange={(e) => {
-                                setBoard(e.target.value);
-                                clearChat(); // Optional: remove this line if you want to keep the current chat open
-                            }}
-                            className="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer"
-                            aria-label="Select curriculum board"
+
+                    {messages.length > 0 && (
+                        <button
+                            onClick={clearChat}
+                            className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-500"
+                            title="New Chat"
                         >
-                            {BOARDS.map((b) => (
-                                <option key={b} value={b}>
-                                    {b}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        {/* Subject Toggle */}
-                        <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-                            <button
-                                onClick={() => {
-                                    setSubject('Maths');
-                                    setTutorMode('direct'); // Step-by-Step for Maths
-                                    clearChat();            // Switch to home page
-                                }}
-                                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${subject === 'Maths'
-                                    ? 'bg-indigo-600 text-white shadow-sm'
-                                    : 'text-slate-600 hover:text-slate-900'
-                                    }`}
-                            >
-                                <Calculator className="w-3.5 h-3.5" />
-                                Maths
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setSubject('Science');
-                                    setTutorMode('socratic'); // Hint Mode for Science
-                                    clearChat();              // Switch to home page
-                                }}
-                                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${subject === 'Science'
-                                    ? 'bg-teal-600 text-white shadow-sm'
-                                    : 'text-slate-600 hover:text-slate-900'
-                                    }`}
-                            >
-                                <FlaskConical className="w-3.5 h-3.5" />
-                                Science
-                            </button>
-                        </div>
-
-                        {messages.length > 0 && (
-                            <button
-                                onClick={clearChat}
-                                className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-500"
-                                title="New Chat"
-                            >
-                                <RefreshCw className="w-4 h-4" />
-                            </button>
-                        )}
-                    </div>
+                            <RefreshCw className="w-4 h-4" />
+                        </button>
+                    )}
                 </header>
 
                 {/* Chat Messages Area */}
