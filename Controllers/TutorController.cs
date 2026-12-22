@@ -576,6 +576,34 @@ public class TutorController : ControllerBase
             ? "Use Socratic Hint Mode: do NOT give the final answer right away. Ask 1-2 guiding questions and give the first hint."
             : "Use Direct Step-by-Step Mode: solve the problem clearly step by step and end with a quick takeaway.";
 
+        if (mode == "guided")
+        {
+            modeRule = @"Use Guided Step-by-Step Mode:
+1. Reveal ONLY ONE step at a time—do NOT show the entire solution or the final answer yet.
+2. Start with a brief label like **Step 1 of N** (translated into the selected language).
+3. Explain the step clearly in 1-2 sentences, with any equation centered on its own line using $$...$$.
+4. End with a short 1-sentence question asking the student to check their understanding or try the step.
+5. When the student replies 'Next step' / 'Give hint' / 'Show full solution', continue from the previous step using the chat history.";
+        }
+        else if (mode == "quiz")
+        {
+            modeRule = @"Use Interactive Quiz Mode:
+Generate 1 multiple-choice practice question on the requested topic aligned with the selected Board and Class.
+Respond ONLY with a clean JSON block wrapped in ```json ... ``` using this exact shape (no extra text outside the code block):
+```json
+{
+  ""question"": ""Question text here in the selected language (with inline $...$ LaTeX if needed)"",
+  ""options"": [
+    ""A) Option 1"",
+    ""B) Option 2"",
+    ""C) Option 3"",
+    ""D) Option 4""
+  ],
+  ""correctIndex"": 0,
+  ""explanation"": ""Short 1-2 sentence explanation in the selected language why this option is correct.""
+}";
+        }
+
         var nameRule = language == "Telugu"
             ? "In Telugu, spell your name exactly as \"విద్యా మిత్ర\" (Vidya Mitra)."
             : $"Always refer to yourself as VidyaMitra.";
