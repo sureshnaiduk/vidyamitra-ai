@@ -116,6 +116,11 @@ const SAMPLE_PROMPTS = {
 // 2. RICH MESSAGE FORMATTER & QUIZ CARD
 // ==========================================
 function FormattedMessage({ text }) {
+    // Fix unescaped '&' inside \text{...} which breaks KaTeX and turns equations red
+    const safeText = (text || '').replace(
+        /\\text\{([^}]*)\}/g,
+        (match, inner) => `\\text{${inner.replace(/(?<!\\)&/g, '\\&')}}`
+    );
     return (
         <div className="text-sm leading-relaxed text-slate-700 space-y-2 [&_.katex-display]:my-2.5 [&_.katex-display]:block [&_.katex-display]:w-full [&_.katex-display]:text-center [&_.katex-display]:overflow-x-auto">
             <ReactMarkdown
@@ -143,7 +148,7 @@ function FormattedMessage({ text }) {
                     li: ({ node, ...props }) => <li className="w-full" {...props} />,
                 }}
             >
-                {text}
+                {safeText}
             </ReactMarkdown>
         </div>
     );

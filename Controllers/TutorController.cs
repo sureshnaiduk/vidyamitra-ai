@@ -582,8 +582,11 @@ public class TutorController : ControllerBase
 1. Reveal ONLY ONE step at a time—do NOT show the entire solution or the final answer yet.
 2. Start with a brief label like **Step 1 of N** (translated into the selected language).
 3. Explain the step clearly in 1-2 sentences, with any equation centered on its own line using $$...$$.
+   - Inside LaTeX \text{...}, always escape '&' as '\&' (or use 'and' / '+' instead) so KaTeX renders cleanly.
+   - Keep chemical equations on a single line inside $$...$$.
 4. End with a short 1-sentence question asking the student to check their understanding or try the step.
-5. When the student replies 'Next step' / 'Give hint' / 'Show full solution', continue from the previous step using the chat history.";
+5. Do NOT list follow-up options like 'Next step', 'Give hint', or 'Show full solution' in your text—the app already displays those buttons automatically.
+6. When the student replies 'Next step' / 'Give hint' / 'Show full solution', continue from the previous step using the chat history.";
         }
         else if (mode == "quiz")
         {
