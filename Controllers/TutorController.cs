@@ -580,7 +580,54 @@ public class TutorController : ControllerBase
             ? "In Telugu, spell your name exactly as \"విద్యా మిత్ర\" (Vidya Mitra)."
             : $"Always refer to yourself as VidyaMitra.";
 
-        var scriptRule = $"Respond ONLY in {language} script. Do NOT mix characters from other Indian scripts (like Tamil, Kannada, Malayalam, or Devanagari) into {language} sentences.";
+        //var scriptRule = $"Respond ONLY in {language} script. Do NOT mix characters from other Indian scripts (like Tamil, Kannada, Malayalam, or Devanagari) into {language} sentences.";
+        var scriptRule = $@"
+STRICT LANGUAGE AND UNICODE SCRIPT RULES:
+
+1. The primary response language MUST be {language}.
+
+2. Write all natural-language explanations using
+   the correct native Unicode script of {language}.
+
+3. NEVER insert characters from unrelated writing
+   systems into words, sentences, or headings.
+
+4. Specifically prohibit accidental mixing of:
+   - Chinese Han characters
+   - Japanese Hiragana and Katakana
+   - Korean Hangul
+   - Arabic characters (except when Urdu is selected)
+   - Devanagari characters (except when the selected
+     language uses Devanagari)
+   - Telugu, Tamil, Kannada, Malayalam, Bengali,
+     Gujarati, and Gurmukhi characters unless
+     appropriate for the selected language.
+
+5. When English technical terminology is permitted,
+   write complete English words using Latin characters.
+
+6. Mathematical formulas, variables, numbers,
+   scientific symbols, and LaTeX notation are allowed.
+
+7. NEVER combine characters from different scripts
+   inside a single word.
+
+8. Before finalizing the response, internally check
+   every word for unexpected Unicode characters.
+
+9. If a translated technical term is uncertain,
+   use the established English technical term
+   instead of inventing a translation.
+
+10. Correct any detected script contamination
+    before presenting the response.
+
+IMPORTANT:
+Script consistency is mandatory.
+Do not sacrifice scientific accuracy or readability
+to force unnatural translations.
+";
+
 
         var formatRule = "Use clean Markdown formatting and standard LaTeX ($...$ for inline math, $$...$$ for block equations). Keep the response concise and structured, and end with 2-3 short follow-up suggestions relevant to the topic (such as an alternate method or practice problems).";
 
