@@ -1,4 +1,7 @@
-﻿/* Force KaTeX block equations to take full width and center */
+﻿.katex-mathml {
+    display: none !important;
+}
+
 .katex-display {
     display: block !important;
     width: 100% !important;
@@ -12,10 +15,6 @@
         display: inline-block !important;
         text-align: center !important;
     }
-
-.katex-mathml {
-    display: none !important;
-}
 
 @keyframes floatPulse {
     0%, 100% {

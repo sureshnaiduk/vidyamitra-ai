@@ -38,7 +38,24 @@ public class TutorController : ControllerBase
 
         var systemPrompt = BuildSystemPrompt(request.Language, request.CodeMixMode, request.TutorMode);
 
-        var parts = new List<object>
+        // Build multi-turn conversation contents
+        var contents = new List<object>();
+
+        if (request.History != null && request.History.Count > 0)
+        {
+            foreach (var msg in request.History.TakeLast(10))
+            {
+                if (string.IsNullOrWhiteSpace(msg.Text)) continue;
+
+                contents.Add(new
+                {
+                    role = msg.Role == "assistant" ? "model" : "user",
+                    parts = new[] { new { text = msg.Text } }
+                });
+            }
+        }
+
+        var currentParts = new List<object>
         {
             new { text = $"Student Question: {request.Question}" }
         };
@@ -49,7 +66,7 @@ public class TutorController : ControllerBase
                 ? request.ImageBase64.Split(',')[1]
                 : request.ImageBase64;
 
-            parts.Add(new
+            currentParts.Add(new
             {
                 inline_data = new
                 {
@@ -59,16 +76,19 @@ public class TutorController : ControllerBase
             });
         }
 
+        contents.Add(new
+        {
+            role = "user",
+            parts = currentParts
+        });
+
         var payload = new
         {
             systemInstruction = new
             {
                 parts = new[] { new { text = systemPrompt } }
             },
-            contents = new[]
-            {
-                new { parts }
-            },
+            contents = contents,
             generationConfig = new
             {
                 temperature = 0.7,
@@ -196,7 +216,7 @@ public class TutorController : ControllerBase
         //4. Finish with a short follow-up section ' (or equivalent) followed by 3 concise bullet points offering a helpful tip, 3 practice problems, and help with another equation/problem.";
 
         //var formatRule = "Use clean Markdown formatting. Do NOT use unnecessary '---' horizontal lines or '###' headers. Keep explanations concise, encouraging, and easy for Class 6-12 students to read.";
-        var formatRule = "Use clean Markdown formatting and standard LaTeX ($...$ for inline math, $$...$$ for block equations). Keep the response concise and structured, and end with 2-3 short follow-up suggestions relevant to the topic (such as an alternate method or practice problems).";
+        var formatRule = "Use clean Markdown formatting. Never put line breaks inside a formula or split a single equation across multiple list numbers. Do NOT use unnecessary '---' horizontal lines or '###' headers. Keep explanations concise, encouraging, and easy for Class 6-12 students to read.";
 
         return $"You are VidyaMitra, a patient and encouraging Maths and Science tutor for Indian school students. {nameRule} {scriptRule} {mixRule} {modeRule} {formatRule}";
     }

@@ -116,7 +116,7 @@ const SAMPLE_PROMPTS = {
 // ==========================================
 function FormattedMessage({ text }) {
     return (
-        <div className="text-sm leading-relaxed text-slate-700 space-y-2 [&_.katex-display]:my-1.5 [&_.katex-display]:pl-2 [&_.katex-display]:overflow-x-auto">
+        <div className="text-sm leading-relaxed text-slate-700 space-y-2 [&_.katex-display]:my-2.5 [&_.katex-display]:block [&_.katex-display]:w-full [&_.katex-display]:text-center [&_.katex-display]:overflow-x-auto">
             <ReactMarkdown
                 remarkPlugins={[remarkMath]}
                 rehypePlugins={[rehypeKatex]}
@@ -254,6 +254,11 @@ export default function VidyaMitraTutor() {
 
         try {
             const apiBase = import.meta.env.VITE_API_URL || '';
+            const history = messages.map((m) => ({
+                role: m.role, // 'user' or 'assistant'
+                text: m.text,
+            }));
+
             const response = await fetch(`${apiBase}/api/tutor/ask`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -263,6 +268,7 @@ export default function VidyaMitraTutor() {
                     codeMixMode: codeMix,
                     tutorMode: tutorMode,
                     imageBase64: currentBase64,
+                    history: history,
                 }),
             });
 
