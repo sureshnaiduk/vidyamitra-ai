@@ -34,12 +34,12 @@ import {
 // 1. CONFIGURATION & LOCALIZATION DATA
 // ==========================================
 const LANGUAGES = [
-    { code: 'te', name: 'Telugu', native: 'తెలుగు', speechLang: 'te-IN', greeting: 'నమస్కారం! ఈరోజు మీరు ఏ Maths లేదా Science డౌట్ అడగాలనుకుంటున్నారు?' },
-    { code: 'hi', name: 'Hindi', native: 'हिन्दी', speechLang: 'hi-IN', greeting: 'नमस्ते! आज आप Maths या Science में क्या समझना चाहते हैं?' },
-    { code: 'ta', name: 'Tamil', native: 'தமிழ்', speechLang: 'ta-IN', greeting: 'வணக்கம்! இன்று நீங்கள் எந்த Maths அல்லது Science சந்தேகத்தைக் கேட்க விரும்புகிறீர்கள்?' },
-    { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', speechLang: 'kn-IN', greeting: 'ನಮಸ್ಕಾರ! ಇಂದು ನೀವು ಯಾವ Maths ಅಥವಾ Science ಪ್ರಶ್ನೆಯನ್ನು ಕೇಳಲು ಬಯಸುತ್ತೀರಿ?' },
-    { code: 'ml', name: 'Malayalam', native: 'മലയാളം', speechLang: 'ml-IN', greeting: 'നമസ്കാരം! ഇന്ന് നിങ്ങൾക്ക് ഏത് Maths അല്ലെങ്കിൽ Science സംശയമാണ് ചോദിക്കേണ്ടത്?' },
-    { code: 'en', name: 'English', native: 'English', speechLang: 'en-IN', greeting: 'Hello! Which Maths or Science concept can I help you master today?' },
+    { code: 'te', name: 'Telugu', native: 'తెలుగు', speechLang: 'te-IN', welcome: 'స్వాగతం • Welcome!', greeting: 'నమస్కారం! ఈరోజు మీరు ఏ Maths లేదా Science డౌట్ అడగాలనుకుంటున్నారు?' },
+    { code: 'hi', name: 'Hindi', native: 'हिन्दी', speechLang: 'hi-IN', welcome: 'स्वागत है • Welcome!', greeting: 'नमस्ते! आज आप Maths या Science में क्या समझना चाहते हैं?' },
+    { code: 'ta', name: 'Tamil', native: 'தமிழ்', speechLang: 'ta-IN', welcome: 'வரவேற்கிறோம் • Welcome!', greeting: 'வணக்கம்! இன்று நீங்கள் எந்த Maths அல்லது Science சந்தேகத்தைக் கேட்க விரும்புகிறீர்கள்?' },
+    { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', speechLang: 'kn-IN', welcome: 'ಸ್ವಾಗತ • Welcome!', greeting: 'ನಮಸ್ಕಾರ! ಇಂದು ನೀವು ಯಾವ Maths ಅಥವಾ Science ಪ್ರಶ್ನೆಯನ್ನು ಕೇಳಲು ಬಯಸುತ್ತೀರಿ?' },
+    { code: 'ml', name: 'Malayalam', native: 'മലയാളം', speechLang: 'ml-IN', welcome: 'സ്വാഗതം • Welcome!', greeting: 'നമസ്കാരം! ഇന്ന് നിങ്ങൾക്ക് ഏത് Maths അല്ലെങ്കിൽ Science സംശയമാണ് ചോദിക്കേണ്ടത്?' },
+    { code: 'en', name: 'English', native: 'English', speechLang: 'en-IN', welcome: 'Welcome!', greeting: 'Hello! Which Maths or Science concept can I help you master today?' },
 ];
 
 const GRADES = [6, 7, 8, 9, 10, 11, 12];
@@ -149,7 +149,18 @@ export default function VidyaMitraTutor() {
     const [splashPhase, setSplashPhase] = useState('orbit'); // 'orbit' -> 'converge' -> 'welcome'
 
     // Settings state
-    const [selectedLang, setSelectedLang] = useState(LANGUAGES[0]); // Telugu default
+    const [selectedLang, setSelectedLang] = useState(() => {
+        try {
+            const savedCode = localStorage.getItem('vidyamitra_language');
+            if (savedCode) {
+                const found = LANGUAGES.find((l) => l.code === savedCode);
+                if (found) return found;
+            }
+        } catch {
+            // Ignore storage errors
+        }
+        return LANGUAGES.find((l) => l.code === 'kn') || LANGUAGES[3]; // Kannada default
+    });
     const [grade, setGrade] = useState(10);
     const [subject, setSubject] = useState('Maths');
     const [codeMix, setCodeMix] = useState(false);
@@ -187,6 +198,16 @@ export default function VidyaMitraTutor() {
     );
 
     const messagesEndRef = useRef(null);
+    
+
+
+    useEffect(() => {
+        try {
+            localStorage.setItem('vidyamitra_language', selectedLang.code);
+        } catch {
+            // Ignore storage quota errors
+        }
+    }, [selectedLang]);
 
     // Splash screen timeline
     useEffect(() => {
@@ -546,7 +567,7 @@ export default function VidyaMitraTutor() {
                     <div className="h-8 flex items-center justify-center">
                         {splashPhase === 'welcome' ? (
                             <p className="text-amber-400 font-semibold text-lg animate-pulse tracking-wide">
-                                స్వాగతం • Welcome!
+                                {selectedLang.welcome}
                             </p>
                         ) : (
                             <div className="flex items-center gap-1.5 text-slate-400 text-xs font-medium">
@@ -792,7 +813,11 @@ export default function VidyaMitraTutor() {
                         {/* Subject Toggle */}
                         <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
                             <button
-                                onClick={() => setSubject('Maths')}
+                                onClick={() => {
+                                    setSubject('Maths');
+                                    setTutorMode('direct'); // Step-by-Step for Maths
+                                    clearChat();            // Switch to home page
+                                }}
                                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${subject === 'Maths'
                                     ? 'bg-indigo-600 text-white shadow-sm'
                                     : 'text-slate-600 hover:text-slate-900'
@@ -802,7 +827,11 @@ export default function VidyaMitraTutor() {
                                 Maths
                             </button>
                             <button
-                                onClick={() => setSubject('Science')}
+                                onClick={() => {
+                                    setSubject('Science');
+                                    setTutorMode('socratic'); // Hint Mode for Science
+                                    clearChat();              // Switch to home page
+                                }}
                                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${subject === 'Science'
                                     ? 'bg-teal-600 text-white shadow-sm'
                                     : 'text-slate-600 hover:text-slate-900'
