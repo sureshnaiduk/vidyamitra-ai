@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using VidyaMitraAI.Models;
+using System.Text.RegularExpressions; 
 
 namespace VidyaMitraAI.Controllers;
 
@@ -39,7 +40,7 @@ public class TutorController : ControllerBase
 
         var parts = new List<object>
         {
-            new { text = $"{systemPrompt}\n\nStudent Question: {request.Question}" }
+            new { text = $"Student Question: {request.Question}" }
         };
 
         if (!string.IsNullOrWhiteSpace(request.ImageBase64))
@@ -60,7 +61,19 @@ public class TutorController : ControllerBase
 
         var payload = new
         {
-            contents = new[] { new { parts } }
+            systemInstruction = new
+            {
+                parts = new[] { new { text = systemPrompt } }
+            },
+            contents = new[]
+            {
+                new { parts }
+            },
+            generationConfig = new
+            {
+                temperature = 0.7,
+                maxOutputTokens = 2048
+            }
         };
 
         var json = JsonSerializer.Serialize(payload);
@@ -73,7 +86,7 @@ public class TutorController : ControllerBase
 };
 
         var client = _httpClientFactory.CreateClient();
-        client.Timeout = TimeSpan.FromSeconds(15); // Fail fast so fallback runs quickly
+        client.Timeout = TimeSpan.FromSeconds(30); // Fail fast so fallback runs quickly
 
         HttpResponseMessage? response = null;
         string lastError = string.Empty;
@@ -135,6 +148,9 @@ public class TutorController : ControllerBase
             .GetProperty("text")
             .GetString() ?? "No response generated.";
 
+        // Ensure Telugu brand name is always spelled accurately
+        answerText = Regex.Replace(answerText, @"విద్యా?నిత్ర|విద్య\s*నిత్ర", "విద్యా మిత్ర");
+
         return Ok(new TutorResponse
         {
             Answer = answerText,
@@ -153,7 +169,13 @@ public class TutorController : ControllerBase
             ? "Use Socratic Hint Mode: do NOT give the final answer right away. Ask 1-2 guiding questions and give the first hint."
             : "Use Direct Step-by-Step Mode: solve the problem clearly step by step and end with a quick takeaway.";
 
-        return $"You are VidyaMitra, a patient and encouraging Maths and Science tutor for Indian school students. {mixRule} {modeRule}";
+        var nameRule = language == "Telugu"
+            ? "In Telugu, spell your name exactly as \"విద్యా మిత్ర\" (Vidya Mitra)."
+            : $"Always refer to yourself as VidyaMitra.";
+
+        var formatRule = "Use clean Markdown formatting and standard LaTeX ($...$ for inline math, $$...$$ for block equations). Keep the response concise and structured, and end with 2-3 short follow-up suggestions relevant to the topic (such as an alternate method or practice problems).";
+
+        return $"You are VidyaMitra, a patient and encouraging Maths and Science tutor for Indian school students. {nameRule} {mixRule} {modeRule} {formatRule}";
     }
 
     private static TutorResponse BuildDemoResponse(TutorRequest request)

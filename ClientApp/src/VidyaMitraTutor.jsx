@@ -1,3 +1,8 @@
+import ReactMarkdown from 'react-markdown';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
+
 import React, { useState, useEffect, useRef } from 'react';
 import {
     Send,
@@ -110,101 +115,28 @@ const SAMPLE_PROMPTS = {
 // 2. RICH MESSAGE FORMATTER
 // ==========================================
 function FormattedMessage({ text }) {
-    const renderLineWithBold = (line, keyPrefix) => {
-        const parts = line.split(/(\*\*.*?\*\*|`.*?`)/g);
-        return parts.map((part, idx) => {
-            if (part.startsWith('**') && part.endsWith('**')) {
-                return <strong key={`${keyPrefix}-${idx}`} className="font-semibold text-indigo-950">{part.slice(2, -2)}</strong>;
-            }
-            if (part.startsWith('`') && part.endsWith('`')) {
-                return (
-                    <code key={`${keyPrefix}-${idx}`} className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[0.9em]">
-                        {part.slice(1, -1)}
-                    </code>
-                );
-            }
-            return <span key={`${keyPrefix}-${idx}`}>{part}</span>;
-        });
-    };
-
-    const blocks = [];
-    const lines = text.split('\n');
-    let i = 0;
-
-    while (i < lines.length) {
-        const trimmed = lines[i].trim();
-
-        if (trimmed.startsWith('Formula:') || trimmed.startsWith('KEY FORMULA:') || trimmed.startsWith('సూత్రం:')) {
-            blocks.push(
-                <div key={`formula-${i}`} className="my-2.5 p-3 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 flex items-start gap-2.5">
-                    <BookOpen className="w-4 h-4 text-teal-600 mt-0.5 shrink-0" />
-                    <div className="text-sm font-medium">{renderLineWithBold(trimmed, `f-${i}`)}</div>
-                </div>
-            );
-            i++;
-            continue;
-        }
-
-        if (trimmed.startsWith('Hint:') || trimmed.startsWith('Think:') || trimmed.startsWith('చిట్కా:')) {
-            blocks.push(
-                <div key={`hint-${i}`} className="my-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2.5">
-                    <Lightbulb className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
-                    <div className="text-sm">{renderLineWithBold(trimmed, `h-${i}`)}</div>
-                </div>
-            );
-            i++;
-            continue;
-        }
-
-        if (trimmed.startsWith('Final Answer:') || trimmed.startsWith('Answer:') || trimmed.startsWith('తుది సమాధానం:')) {
-            blocks.push(
-                <div key={`ans-${i}`} className="my-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                    <div className="text-sm font-semibold">{renderLineWithBold(trimmed, `a-${i}`)}</div>
-                </div>
-            );
-            i++;
-            continue;
-        }
-
-        if (/^[-•*]\s+/.test(trimmed)) {
-            blocks.push(
-                <div key={`li-${i}`} className="flex items-start gap-2 my-1 pl-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2 shrink-0" />
-                    <p className="text-sm leading-relaxed text-slate-700">{renderLineWithBold(trimmed.replace(/^[-•*]\s+/, ''), `li-${i}`)}</p>
-                </div>
-            );
-            i++;
-            continue;
-        }
-
-        if (/^\d+\.\s+/.test(trimmed)) {
-            const match = trimmed.match(/^(\d+\.)\s+(.*)$/);
-            blocks.push(
-                <div key={`step-${i}`} className="flex items-start gap-2.5 my-1.5">
-                    <span className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                        {match[1].replace('.', '')}
-                    </span>
-                    <p className="text-sm leading-relaxed text-slate-700">{renderLineWithBold(match[2], `st-${i}`)}</p>
-                </div>
-            );
-            i++;
-            continue;
-        }
-
-        if (trimmed === '') {
-            blocks.push(<div key={`sp-${i}`} className="h-1.5" />);
-        } else {
-            blocks.push(
-                <p key={`p-${i}`} className="text-sm leading-relaxed text-slate-700 my-1">
-                    {renderLineWithBold(trimmed, `p-${i}`)}
-                </p>
-            );
-        }
-        i++;
-    }
-
-    return <div>{blocks}</div>;
+    return (
+        <div className="text-sm leading-relaxed text-slate-700 space-y-2">
+            <ReactMarkdown
+                remarkPlugins={[remarkMath]}
+                rehypePlugins={[rehypeKatex]}
+                components={{
+                    h1: ({ node, ...props }) => <h1 className="text-base font-bold text-indigo-950 mt-3 mb-1" {...props} />,
+                    h2: ({ node, ...props }) => <h2 className="text-sm font-bold text-indigo-950 mt-3 mb-1" {...props} />,
+                    h3: ({ node, ...props }) => <h3 className="text-sm font-semibold text-indigo-900 mt-2 mb-1" {...props} />,
+                    hr: () => <hr className="my-2 border-slate-200" />,
+                    strong: ({ node, ...props }) => <strong className="font-semibold text-indigo-950" {...props} />,
+                    code: ({ node, ...props }) => (
+                        <code className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[0.9em]" {...props} />
+                    ),
+                    ul: ({ node, ...props }) => <ul className="list-disc pl-5 space-y-1 my-1" {...props} />,
+                    ol: ({ node, ...props }) => <ol className="list-decimal pl-5 space-y-1 my-1" {...props} />,
+                }}
+            >
+                {text}
+            </ReactMarkdown>
+        </div>
+    );
 }
 
 // ==========================================
@@ -447,7 +379,9 @@ export default function VidyaMitraTutor() {
         }
 
         window.speechSynthesis.cancel();
-        const cleanText = msg.text.replace(/[*`#]/g, '');
+        const cleanText = msg.text
+            .replace(/[*`#]/g, '')
+            .replace(/విద్యామిత్ర/g, 'విద్యా మిత్ర');
         const utterance = new SpeechSynthesisUtterance(cleanText);
         utterance.lang = selectedLang.speechLang;
         utterance.rate = 0.95;
