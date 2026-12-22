@@ -1,4 +1,19 @@
-﻿.katex-mathml {
+﻿/* Force KaTeX block equations to take full width and center */
+.katex-display {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    margin: 0.75rem auto !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+    .katex-display > .katex {
+        display: inline-block !important;
+        text-align: center !important;
+    }
+
+.katex-mathml {
     display: none !important;
 }
 

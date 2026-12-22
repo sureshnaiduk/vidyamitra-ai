@@ -116,7 +116,7 @@ const SAMPLE_PROMPTS = {
 // ==========================================
 function FormattedMessage({ text }) {
     return (
-        <div className="text-sm leading-relaxed text-slate-700 space-y-2">
+        <div className="text-sm leading-relaxed text-slate-700 space-y-2 [&_.katex-display]:my-1.5 [&_.katex-display]:pl-2 [&_.katex-display]:overflow-x-auto">
             <ReactMarkdown
                 remarkPlugins={[remarkMath]}
                 rehypePlugins={[rehypeKatex]}
@@ -130,7 +130,8 @@ function FormattedMessage({ text }) {
                         <code className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[0.9em]" {...props} />
                     ),
                     ul: ({ node, ...props }) => <ul className="list-disc pl-5 space-y-1 my-1" {...props} />,
-                    ol: ({ node, ...props }) => <ol className="list-decimal pl-5 space-y-1 my-1" {...props} />,
+                    ol: ({ node, ...props }) => <ol className="list-decimal pl-5 space-y-2 my-1 w-full" {...props} />,
+                    li: ({ node, ...props }) => <li className="w-full" {...props} />,
                 }}
             >
                 {text}

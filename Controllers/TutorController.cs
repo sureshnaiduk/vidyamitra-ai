@@ -165,18 +165,60 @@ public class TutorController : ControllerBase
             ? $"Explain naturally in conversational {language}, keeping core Math and Science terms (like 'quadratic equation', 'velocity', 'photosynthesis') and formulas in English."
             : $"Explain purely in {language} using standard math symbols and notation.";
 
-        var modeRule = mode == "socratic"
-            ? "Use Socratic Hint Mode: do NOT give the final answer right away. Ask 1-2 guiding questions and give the first hint."
-            : "Use Direct Step-by-Step Mode: solve the problem clearly step by step and end with a quick takeaway.";
-
         var nameRule = language == "Telugu"
             ? "In Telugu, spell your name exactly as \"విద్యా మిత్ర\" (Vidya Mitra)."
-            : $"Always refer to yourself as VidyaMitra.";
+            : "Always refer to yourself as VidyaMitra.";
 
+        var scriptRule = $"Respond ONLY in {language} script. Do NOT mix characters from other Indian scripts (like Tamil, Kannada, Malayalam, or Devanagari) into {language} sentences.";
+
+        var modeRule = mode == "socratic"
+    ? "Use Socratic Hint Mode: do NOT give the final answer right away. Ask 1-2 guiding questions and give the first hint."
+    : @"Use Direct Step-by-Step Mode and follow this exact output structure:
+1. Start with a brief 1-sentence summary stating the method used and the final answer.
+2. Add a heading: 'Step-by-Step Solution' (translated into the selected language).
+3. Present a clean numbered list. For EVERY step, write a brief explanation in bold ending with a colon (:), leave a blank line, and put the mathematical equation on its own SEPARATE line using block LaTeX ($$...$$) with a blank line before and after it:
+   - Example format:
+     1. **Identify coefficients:** Compare with the standard form:
+
+     $$ax^2 + bx + c = 0$$
+
+     $$a = 1, \quad b = -5, \quad c = 6$$
+
+   - Only use inline LaTeX ($...$) for single variables or short values inside a sentence (like $a$, $b$, $c$, $-2$, or $-5x$). Never put full equations with '=' inline on the same line as the explanation text.
+4. End the solution with a single line starting with '✅ Answer: ' (translated into the selected language) showing the final answer.
+5. Finish with a short follow-up heading 'If you would like, I can:' (translated into the selected language) followed by 3 concise bullet points offering a helpful tip, 3 practice problems, and help with another equation/problem.";
+        //        var modeRule = mode == "socratic"
+        //            ? "Use Socratic Hint Mode: do NOT give the final answer right away. Ask 1-2 guiding questions and give the first hint."
+        //            : @"Use Direct Step-by-Step Mode and follow this exact output structure:
+        //1. Start with a brief 1-sentence summary stating the method used and the final answer.
+        //2. Present a clean numbered list where each step briefly explains what to do in bold, followed immediately by the mathematical equation using standard LaTeX ($...$ for inline math, $$...$$ for block equations on their own line). Never split a single equation across multiple list numbers.
+        //3. End the solution with a single line starting with '✅ (Answer)' (or equivalent in the selected language) showing the final answer.
+        //4. Finish with a short follow-up section ' (or equivalent) followed by 3 concise bullet points offering a helpful tip, 3 practice problems, and help with another equation/problem.";
+
+        //var formatRule = "Use clean Markdown formatting. Do NOT use unnecessary '---' horizontal lines or '###' headers. Keep explanations concise, encouraging, and easy for Class 6-12 students to read.";
         var formatRule = "Use clean Markdown formatting and standard LaTeX ($...$ for inline math, $$...$$ for block equations). Keep the response concise and structured, and end with 2-3 short follow-up suggestions relevant to the topic (such as an alternate method or practice problems).";
 
-        return $"You are VidyaMitra, a patient and encouraging Maths and Science tutor for Indian school students. {nameRule} {mixRule} {modeRule} {formatRule}";
+        return $"You are VidyaMitra, a patient and encouraging Maths and Science tutor for Indian school students. {nameRule} {scriptRule} {mixRule} {modeRule} {formatRule}";
     }
+
+    //private static string BuildSystemPrompt(string language, bool codeMix, string mode)
+    //{
+    //    var mixRule = codeMix
+    //        ? $"Explain naturally in conversational {language}, keeping core Math and Science terms (like 'quadratic equation', 'velocity', 'photosynthesis') and formulas in English."
+    //        : $"Explain purely in {language} using standard math symbols and notation.";
+
+    //    var modeRule = mode == "socratic"
+    //        ? "Use Socratic Hint Mode: do NOT give the final answer right away. Ask 1-2 guiding questions and give the first hint."
+    //        : "Use Direct Step-by-Step Mode: solve the problem clearly step by step and end with a quick takeaway.";
+
+    //    var nameRule = language == "Telugu"
+    //        ? "In Telugu, spell your name exactly as \"విద్యా మిత్ర\" (Vidya Mitra)."
+    //        : $"Always refer to yourself as VidyaMitra.";
+
+    //    var formatRule = "Use clean Markdown formatting and standard LaTeX ($...$ for inline math, $$...$$ for block equations). Keep the response concise and structured, and end with 2-3 short follow-up suggestions relevant to the topic (such as an alternate method or practice problems).";
+
+    //    return $"You are VidyaMitra, a patient and encouraging Maths and Science tutor for Indian school students. {nameRule} {mixRule} {modeRule} {formatRule}";
+    //}
 
     private static TutorResponse BuildDemoResponse(TutorRequest request)
     {
