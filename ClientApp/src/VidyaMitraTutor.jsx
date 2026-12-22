@@ -42,6 +42,8 @@ const LANGUAGES = [
     { code: 'en', name: 'English', native: 'English', speechLang: 'en-IN', welcome: 'Welcome!', greeting: 'Hello! Which Maths or Science concept can I help you master today?' },
 ];
 
+const BOARDS = ['NCERT', 'CBSE', 'ICSE', 'State Board'];
+
 const GRADES = [6, 7, 8, 9, 10, 11, 12];
 
 const SAMPLE_PROMPTS = {
@@ -121,6 +123,14 @@ function FormattedMessage({ text }) {
                 remarkPlugins={[remarkMath]}
                 rehypePlugins={[rehypeKatex]}
                 components={{
+                    table: ({ node, ...props }) => (
+                        <div className="overflow-x-auto my-3">
+                            <table className="w-full text-xs text-left border-collapse border border-slate-200 rounded-lg" {...props} />
+                        </div>
+                    ),
+                    thead: ({ node, ...props }) => <thead className="bg-indigo-50 text-indigo-950 font-semibold" {...props} />,
+                    th: ({ node, ...props }) => <th className="px-3 py-2 border border-slate-200" {...props} />,
+                    td: ({ node, ...props }) => <td className="px-3 py-2 border border-slate-200 text-slate-700 align-top" {...props} />,
                     h1: ({ node, ...props }) => <h1 className="text-base font-bold text-indigo-950 mt-3 mb-1" {...props} />,
                     h2: ({ node, ...props }) => <h2 className="text-sm font-bold text-indigo-950 mt-3 mb-1" {...props} />,
                     h3: ({ node, ...props }) => <h3 className="text-sm font-semibold text-indigo-900 mt-2 mb-1" {...props} />,
@@ -161,6 +171,24 @@ export default function VidyaMitraTutor() {
         }
         return LANGUAGES.find((l) => l.code === 'kn') || LANGUAGES[3]; // Kannada default
     });
+
+    const [board, setBoard] = useState(() => {
+        try {
+            const saved = localStorage.getItem('vidyamitra_board');
+            return BOARDS.includes(saved) ? saved : 'NCERT';
+        } catch {
+            return 'NCERT';
+        }
+    });
+
+    useEffect(() => {
+        try {
+            localStorage.setItem('vidyamitra_board', board);
+        } catch {
+            // Ignore storage quota errors
+        }
+    }, [board]);
+
     const [grade, setGrade] = useState(10);
     const [subject, setSubject] = useState('Maths');
     const [codeMix, setCodeMix] = useState(false);
@@ -284,8 +312,10 @@ export default function VidyaMitraTutor() {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    question: `[Class ${grade} ${subject}] ${userMessage.text}`,
+                    question: `[${board} Class ${grade} ${subject}] ${userMessage.text}`,
                     language: selectedLang.name,
+                    subject: subject,
+                    board: board,
                     codeMixMode: codeMix,
                     tutorMode: tutorMode,
                     imageBase64: currentBase64,
@@ -808,6 +838,25 @@ export default function VidyaMitraTutor() {
                             </select>
                         </div>
                     </div>
+                    {/* Board Selector */}
+                    <div className="flex items-center gap-1 bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
+                        <BookOpen className="w-4 h-4 text-amber-600 shrink-0" />
+                        <select
+                            value={board}
+                            onChange={(e) => {
+                                setBoard(e.target.value);
+                                clearChat(); // Optional: remove this line if you want to keep the current chat open
+                            }}
+                            className="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                            aria-label="Select curriculum board"
+                        >
+                            {BOARDS.map((b) => (
+                                <option key={b} value={b}>
+                                    {b}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
 
                     <div className="flex items-center gap-2">
                         {/* Subject Toggle */}
@@ -1078,7 +1127,7 @@ export default function VidyaMitraTutor() {
                                         sendMessage();
                                     }
                                 }}
-                                placeholder={`Ask your ${subject} doubt in ${selectedLang.native}...`}
+                                placeholder={`Ask your doubt ...`}
                                 className="flex-1 bg-transparent resize-none text-sm text-slate-800 placeholder-slate-400 focus:outline-none py-2.5 max-h-28"
                             />
 

@@ -9,10 +9,12 @@ public class ChatMessage
 public class TutorRequest
 {
     public string Question { get; set; } = string.Empty;
-    public string Language { get; set; } = "Telugu"; // Telugu, Hindi, Tamil, Kannada, Malayalam, English
+    public string Language { get; set; } = "Kannada";
+    public string Subject { get; set; } = "Maths";
+    public string Board { get; set; } = "NCERT"; // NCERT, CBSE, ICSE, State Board
     public bool CodeMixMode { get; set; } = false;
-    public string TutorMode { get; set; } = "direct"; // "socratic" or "direct"
-    public string? ImageBase64 { get; set; } // For Snap-and-Solve
+    public string TutorMode { get; set; } = "direct";
+    public string? ImageBase64 { get; set; }
     public List<ChatMessage> History { get; set; } = new();
 }
 
