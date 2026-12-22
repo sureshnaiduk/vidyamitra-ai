@@ -25,7 +25,6 @@ import {
     Languages,
     GraduationCap,
     RefreshCw,
-    CheckCircle2,
     HelpCircle,
     MessageSquare,
 } from 'lucide-react';
@@ -203,8 +202,8 @@ function QuizCard({ rawText, onNextQuestion }) {
             {isAnswered && (
                 <div
                     className={`p-3 rounded-xl text-xs leading-relaxed border ${isCorrect
-                            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                            : 'bg-amber-50 border-amber-200 text-amber-900'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        : 'bg-amber-50 border-amber-200 text-amber-900'
                         }`}
                 >
                     <p className="font-bold mb-1">
@@ -227,7 +226,7 @@ function QuizCard({ rawText, onNextQuestion }) {
 // 3. MAIN APPLICATION COMPONENT
 // ==========================================
 export default function VidyaMitraTutor() {
-    // Splash screen state (added without touching main UI)
+    // Splash screen state
     const [showSplash, setShowSplash] = useState(true);
     const [splashPhase, setSplashPhase] = useState('orbit'); // 'orbit' -> 'converge' -> 'welcome'
 
@@ -254,17 +253,11 @@ export default function VidyaMitraTutor() {
         }
     });
 
-    useEffect(() => {
-        try {
-            localStorage.setItem('vidyamitra_board', board);
-        } catch {
-            // Ignore storage quota errors
-        }
-    }, [board]);
-
     const [grade, setGrade] = useState(10);
     const [subject, setSubject] = useState('Maths');
     const [codeMix, setCodeMix] = useState(false);
+    const [voiceMode, setVoiceMode] = useState(false);
+    const voiceModeRef = useRef(false);
     const [tutorMode, setTutorMode] = useState('direct'); // 'direct' | 'socratic' | 'guided' | 'quiz'
 
     // Chat state
@@ -300,6 +293,16 @@ export default function VidyaMitraTutor() {
 
     const messagesEndRef = useRef(null);
 
+    // Persist board
+    useEffect(() => {
+        try {
+            localStorage.setItem('vidyamitra_board', board);
+        } catch {
+            // Ignore storage quota errors
+        }
+    }, [board]);
+
+    // Persist language
     useEffect(() => {
         try {
             localStorage.setItem('vidyamitra_language', selectedLang.code);
@@ -307,6 +310,19 @@ export default function VidyaMitraTutor() {
             // Ignore storage quota errors
         }
     }, [selectedLang]);
+
+    // Sync Hands-Free Voice Mode ref & clean up when turned off
+    useEffect(() => {
+        voiceModeRef.current = voiceMode;
+        if (!voiceMode) {
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            if (recognitionRef.current) {
+                try { recognitionRef.current.stop(); } catch { }
+            }
+            setIsListening(false);
+            setSpeakingMsgId(null);
+        }
+    }, [voiceMode]);
 
     // Splash screen timeline
     useEffect(() => {
@@ -328,6 +344,7 @@ export default function VidyaMitraTutor() {
         document.head.appendChild(link);
     }, []);
 
+    // Persist saved doubts
     useEffect(() => {
         try {
             localStorage.setItem('vidyamitra_saved_doubts', JSON.stringify(savedDoubts));
@@ -344,7 +361,9 @@ export default function VidyaMitraTutor() {
     useEffect(() => {
         return () => {
             if (window.speechSynthesis) window.speechSynthesis.cancel();
-            if (recognitionRef.current) recognitionRef.current.stop();
+            if (recognitionRef.current) {
+                try { recognitionRef.current.stop(); } catch { }
+            }
         };
     }, []);
 
@@ -415,6 +434,36 @@ export default function VidyaMitraTutor() {
             };
 
             setMessages((prev) => [...prev, aiMessage]);
+
+            // Hands-Free Voice Mode: auto-speak reply and re-open mic when done
+            if (voiceModeRef.current && window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+
+                const cleanText = aiMessage.text
+                    .replace(/```json[\s\S]*?```/gi, 'Here is a practice quiz question for you.')
+                    .replace(/\$\$?[\s\S]*?\$\$?/g, '')
+                    .replace(/[*`#]/g, '')
+                    .replace(/విద్యామిత్ర/g, 'విద్యా మిత్ర')
+                    .trim();
+
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = selectedLang.speechLang;
+                utterance.rate = 0.95;
+
+                utterance.onend = () => {
+                    setSpeakingMsgId(null);
+                    if (voiceModeRef.current) {
+                        setTimeout(() => toggleVoiceInput(), 350);
+                    }
+                };
+
+                utterance.onerror = () => {
+                    setSpeakingMsgId(null);
+                };
+
+                setSpeakingMsgId(aiMessage.id);
+                window.speechSynthesis.speak(utterance);
+            }
         } catch (err) {
             setErrorMsg(err.message || 'VidyaMitraAI Server is busy right now. Please try again in a moment.');
             console.error('Tutor API error:', err);
@@ -473,7 +522,11 @@ export default function VidyaMitraTutor() {
 
             recognition.onresult = (event) => {
                 const transcript = event.results[0][0].transcript;
-                setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+                if (voiceModeRef.current) {
+                    sendMessage(transcript);
+                } else {
+                    setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+                }
             };
 
             recognition.onerror = () => {
@@ -840,6 +893,22 @@ export default function VidyaMitraTutor() {
                             className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${codeMix ? 'bg-teal-600 justify-end' : 'bg-slate-300 justify-start'
                                 }`}
                             aria-label="Toggle Code-Mix Mode"
+                        >
+                            <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
+                        </button>
+                    </div>
+
+                    {/* Hands-Free Voice Mode Toggle */}
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-teal-50/70 border border-teal-100">
+                        <div className="pr-2">
+                            <p className="text-xs font-semibold text-teal-950">Hands-Free Voice Mode</p>
+                            <p className="text-[11px] text-slate-500">Auto-speak &amp; auto-listen</p>
+                        </div>
+                        <button
+                            onClick={() => setVoiceMode((prev) => !prev)}
+                            className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${voiceMode ? 'bg-teal-600 justify-end' : 'bg-slate-300 justify-start'
+                                }`}
+                            aria-label="Toggle Hands-Free Voice Mode"
                         >
                             <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
                         </button>
