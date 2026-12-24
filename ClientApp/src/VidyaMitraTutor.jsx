@@ -114,6 +114,7 @@ const SAMPLE_PROMPTS = {
         ],
     },
 };
+
 function MermaidDiagram({ chart, darkMode = false }) {
     const ref = useRef(null);
     const [svg, setSvg] = useState('');
@@ -149,11 +150,170 @@ function MermaidDiagram({ chart, darkMode = false }) {
         <div
             ref={ref}
             className={`my-3 p-3 rounded-xl border overflow-x-auto flex justify-center ${darkMode
-                    ? 'bg-slate-950 border-slate-700'
-                    : 'bg-white border-slate-200'
+                ? 'bg-slate-950 border-slate-700'
+                : 'bg-white border-slate-200'
                 }`}
             dangerouslySetInnerHTML={{ __html: svg }}
         />
+    );
+}
+
+function OhmsLawSim({ darkMode }) {
+    const [voltage, setVoltage] = useState(12);
+    const [resistance, setResistance] = useState(4);
+    const current = (voltage / resistance).toFixed(2);
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold">Ohm&apos;s Law Lab: V = I × R</span>
+                <span className={`px-2 py-0.5 rounded-full font-mono font-bold ${darkMode ? 'bg-teal-950 text-teal-300' : 'bg-teal-50 text-teal-700'}`}>
+                    I = {current} A
+                </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <label className="space-y-1">
+                    <div className="flex justify-between">
+                        <span>Voltage (V)</span>
+                        <span className="font-mono font-semibold">{voltage} V</span>
+                    </div>
+                    <input
+                        type="range"
+                        min="1"
+                        max="24"
+                        value={voltage}
+                        onChange={(e) => setVoltage(Number(e.target.value))}
+                        className="w-full accent-indigo-500"
+                    />
+                </label>
+
+                <label className="space-y-1">
+                    <div className="flex justify-between">
+                        <span>Resistance (R)</span>
+                        <span className="font-mono font-semibold">{resistance} Ω</span>
+                    </div>
+                    <input
+                        type="range"
+                        min="1"
+                        max="20"
+                        value={resistance}
+                        onChange={(e) => setResistance(Number(e.target.value))}
+                        className="w-full accent-teal-500"
+                    />
+                </label>
+            </div>
+
+            {/* Live Circuit Indicator */}
+            <div className="flex items-center justify-center pt-1">
+                <svg viewBox="0 0 260 90" className="w-full max-w-xs h-24">
+                    <rect x="20" y="15" width="220" height="60" rx="8" fill="none" stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="2.5" />
+                    {/* Battery */}
+                    <line x1="20" y1="35" x2="20" y2="55" stroke={darkMode ? '#0f172a' : '#ffffff'} strokeWidth="6" />
+                    <line x1="12" y1="40" x2="28" y2="40" stroke="#6366f1" strokeWidth="3" />
+                    <line x1="16" y1="50" x2="24" y2="50" stroke="#6366f1" strokeWidth="3" />
+                    {/* Bulb Brightness scales with Current */}
+                    <circle
+                        cx="130"
+                        cy="15"
+                        r="12"
+                        fill="#f59e0b"
+                        fillOpacity={Math.min(1, Number(current) / 6)}
+                        stroke={darkMode ? '#cbd5e1' : '#334155'}
+                        strokeWidth="2"
+                    />
+                    <text x="130" y="45" textAnchor="middle" fontSize="11" fill={darkMode ? '#cbd5e1' : '#334155'}>
+                        I = {voltage} / {resistance} = {current} A
+                    </text>
+                </svg>
+            </div>
+        </div>
+    );
+}
+
+function QuadraticSim({ darkMode }) {
+    const [a, setA] = useState(1);
+    const [b, setB] = useState(-2);
+    const [c, setC] = useState(-3);
+
+    // Map math coordinates [-10..10] to SVG [0..240, 0..160]
+    const w = 240, h = 160;
+    const toX = (x) => ((x + 8) / 16) * w;
+    const toY = (y) => h - ((y + 10) / 22) * h;
+
+    const points = [];
+    for (let x = -8; x <= 8; x += 0.25) {
+        const y = a * x * x + b * x + c;
+        if (y >= -12 && y <= 14) {
+            points.push(`${toX(x).toFixed(1)},${toY(y).toFixed(1)}`);
+        }
+    }
+
+    const disc = b * b - 4 * a * c;
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-mono font-semibold">
+                    y = {a}x² {b >= 0 ? `+ ${b}` : b}x {c >= 0 ? `+ ${c}` : c}
+                </span>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${darkMode ? 'bg-indigo-950 text-indigo-300' : 'bg-indigo-50 text-indigo-700'}`}>
+                    {disc > 0 ? '2 Real Roots' : disc === 0 ? '1 Real Root' : 'No Real Roots'} (D = {disc})
+                </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-[11px]">
+                {[
+                    { label: 'a', val: a, set: setA, min: -3, max: 3, step: 0.5 },
+                    { label: 'b', val: b, set: setB, min: -6, max: 6, step: 1 },
+                    { label: 'c', val: c, set: setC, min: -6, max: 6, step: 1 },
+                ].map((ctrl) => (
+                    <label key={ctrl.label} className="space-y-1">
+                        <div className="flex justify-between font-mono">
+                            <span>{ctrl.label}</span>
+                            <span>{ctrl.val}</span>
+                        </div>
+                        <input
+                            type="range"
+                            min={ctrl.min}
+                            max={ctrl.max}
+                            step={ctrl.step}
+                            value={ctrl.val}
+                            onChange={(e) => ctrl.set(Number(e.target.value))}
+                            className="w-full accent-indigo-500"
+                        />
+                    </label>
+                ))}
+            </div>
+
+            <div className="flex justify-center">
+                <svg viewBox={`0 0 ${w} ${h}`} className={`w-full max-w-xs h-40 rounded-lg border ${darkMode ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-200'}`}>
+                    {/* Axes */}
+                    <line x1={0} y1={toY(0)} x2={w} y2={toY(0)} stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="1" />
+                    <line x1={toX(0)} y1={0} x2={toX(0)} y2={h} stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="1" />
+                    {/* Parabola */}
+                    {points.length > 1 && (
+                        <polyline fill="none" stroke="#14b8a6" strokeWidth="2.2" points={points.join(' ')} />
+                    )}
+                </svg>
+            </div>
+        </div>
+    );
+}
+
+function SimulationCard({ type, darkMode = false }) {
+    const cleanType = (type || '').trim().toLowerCase();
+
+    return (
+        <div
+            className={`my-3 p-3.5 rounded-xl border ${darkMode
+                ? 'bg-slate-950/90 border-slate-700 text-slate-200'
+                : 'bg-slate-50 border-slate-200 text-slate-800'
+                }`}
+        >
+            {cleanType === 'ohms-law' && <OhmsLawSim darkMode={darkMode} />}
+            {cleanType === 'quadratic' && <QuadraticSim darkMode={darkMode} />}
+        </div>
     );
 }
 
@@ -241,15 +401,22 @@ function FormattedMessage({ text, darkMode = false }) {
                         />
                     ),
                     code: ({ node, inline, className, children, ...props }) => {
-                        const match = /language-mermaid/.exec(className || '');
-                        if (!inline && match) {
+                        const langMatch = /language-(\w+)/.exec(className || '');
+                        const lang = langMatch ? langMatch[1] : '';
+
+                        if (!inline && lang === 'mermaid') {
                             return <MermaidDiagram chart={String(children)} darkMode={darkMode} />;
                         }
+
+                        if (!inline && lang === 'simulation') {
+                            return <SimulationCard darkMode={darkMode} type={String(children)} />;
+                        }
+
                         return (
                             <code
                                 className={`px-1.5 py-0.5 rounded font-mono text-[0.9em] ${darkMode
-                                        ? 'bg-slate-800 text-teal-300'
-                                        : 'bg-indigo-50 text-indigo-700'
+                                    ? 'bg-slate-800 text-teal-300'
+                                    : 'bg-indigo-50 text-indigo-700'
                                     }`}
                                 {...props}
                             >
@@ -334,12 +501,12 @@ function QuizCard({ rawText, onNextQuestion, darkMode = false }) {
             {isAnswered && (
                 <div
                     className={`p-3 rounded-xl text-xs leading-relaxed border ${isCorrect
-                            ? darkMode
-                                ? 'bg-emerald-950/50 border-emerald-800 text-emerald-200'
-                                : 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                            : darkMode
-                                ? 'bg-amber-950/50 border-amber-800 text-amber-200'
-                                : 'bg-amber-50 border-amber-200 text-amber-900'
+                        ? darkMode
+                            ? 'bg-emerald-950/50 border-emerald-800 text-emerald-200'
+                            : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        : darkMode
+                            ? 'bg-amber-950/50 border-amber-800 text-amber-200'
+                            : 'bg-amber-50 border-amber-200 text-amber-900'
                         }`}
                 >
                     <p className="font-bold mb-1">
@@ -954,7 +1121,6 @@ export default function VidyaMitraTutor() {
                     className={`p-4 border-b space-y-4 ${darkMode ? 'border-slate-800' : 'border-slate-100'
                         }`}
                 >
-                    
                     {/* Class & Board Selectors */}
                     <div className="grid grid-cols-2 gap-2">
                         <div>
@@ -963,8 +1129,8 @@ export default function VidyaMitraTutor() {
                             </p>
                             <div
                                 className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 border ${darkMode
-                                        ? 'bg-slate-800 border-slate-700'
-                                        : 'bg-slate-50 border-slate-200'
+                                    ? 'bg-slate-800 border-slate-700'
+                                    : 'bg-slate-50 border-slate-200'
                                     }`}
                             >
                                 <GraduationCap className="w-4 h-4 text-teal-500 shrink-0" />
@@ -990,8 +1156,8 @@ export default function VidyaMitraTutor() {
                             </p>
                             <div
                                 className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 border ${darkMode
-                                        ? 'bg-slate-800 border-slate-700'
-                                        : 'bg-slate-50 border-slate-200'
+                                    ? 'bg-slate-800 border-slate-700'
+                                    : 'bg-slate-50 border-slate-200'
                                     }`}
                             >
                                 <BookOpen className="w-4 h-4 text-amber-500 shrink-0" />
@@ -1018,8 +1184,8 @@ export default function VidyaMitraTutor() {
                     {/* Code-Mix Toggle */}
                     <div
                         className={`flex items-center justify-between p-3 rounded-xl border ${darkMode
-                                ? 'bg-indigo-950/40 border-indigo-800/60'
-                                : 'bg-indigo-50/70 border-indigo-100'
+                            ? 'bg-indigo-950/40 border-indigo-800/60'
+                            : 'bg-indigo-50/70 border-indigo-100'
                             }`}
                     >
                         <div className="pr-2">
@@ -1043,8 +1209,8 @@ export default function VidyaMitraTutor() {
                     {/* Hands-Free Voice Mode Toggle */}
                     <div
                         className={`flex items-center justify-between p-3 rounded-xl border ${darkMode
-                                ? 'bg-teal-950/40 border-teal-800/60'
-                                : 'bg-teal-50/70 border-teal-100'
+                            ? 'bg-teal-950/40 border-teal-800/60'
+                            : 'bg-teal-50/70 border-teal-100'
                             }`}
                     >
                         <div className="pr-2">
@@ -1068,8 +1234,8 @@ export default function VidyaMitraTutor() {
                     {/* Theme Toggle (Light / Dark) */}
                     <div
                         className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${darkMode
-                                ? 'bg-slate-800/80 border-slate-700'
-                                : 'bg-slate-50 border-slate-200'
+                            ? 'bg-slate-800/80 border-slate-700'
+                            : 'bg-slate-50 border-slate-200'
                             }`}
                     >
                         <div className="pr-2 flex items-center gap-2">
@@ -1104,12 +1270,12 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setTutorMode('socratic')}
                                 className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'socratic'
-                                        ? darkMode
-                                            ? 'border-amber-500 bg-amber-950/50 text-amber-200 shadow-sm'
-                                            : 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm'
-                                        : darkMode
-                                            ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                            : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                    ? darkMode
+                                        ? 'border-amber-500 bg-amber-950/50 text-amber-200 shadow-sm'
+                                        : 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm'
+                                    : darkMode
+                                        ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                                     }`}
                             >
                                 <div className="flex items-center gap-1.5 font-semibold text-xs">
@@ -1122,12 +1288,12 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setTutorMode('direct')}
                                 className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'direct'
-                                        ? darkMode
-                                            ? 'border-indigo-500 bg-indigo-950/60 text-indigo-200 shadow-sm'
-                                            : 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm'
-                                        : darkMode
-                                            ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                            : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                    ? darkMode
+                                        ? 'border-indigo-500 bg-indigo-950/60 text-indigo-200 shadow-sm'
+                                        : 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm'
+                                    : darkMode
+                                        ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                                     }`}
                             >
                                 <div className="flex items-center gap-1.5 font-semibold text-xs">
@@ -1140,12 +1306,12 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setTutorMode('guided')}
                                 className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'guided'
-                                        ? darkMode
-                                            ? 'border-teal-500 bg-teal-950/60 text-teal-200 shadow-sm'
-                                            : 'border-teal-500 bg-teal-50 text-teal-900 shadow-sm'
-                                        : darkMode
-                                            ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                            : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                    ? darkMode
+                                        ? 'border-teal-500 bg-teal-950/60 text-teal-200 shadow-sm'
+                                        : 'border-teal-500 bg-teal-50 text-teal-900 shadow-sm'
+                                    : darkMode
+                                        ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                                     }`}
                             >
                                 <div className="flex items-center gap-1.5 font-semibold text-xs">
@@ -1158,12 +1324,12 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setTutorMode('quiz')}
                                 className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'quiz'
-                                        ? darkMode
-                                            ? 'border-violet-500 bg-violet-950/60 text-violet-200 shadow-sm'
-                                            : 'border-violet-500 bg-violet-50 text-violet-900 shadow-sm'
-                                        : darkMode
-                                            ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                            : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                    ? darkMode
+                                        ? 'border-violet-500 bg-violet-950/60 text-violet-200 shadow-sm'
+                                        : 'border-violet-500 bg-violet-50 text-violet-900 shadow-sm'
+                                    : darkMode
+                                        ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                                     }`}
                             >
                                 <div className="flex items-center gap-1.5 font-semibold text-xs">
@@ -1188,8 +1354,8 @@ export default function VidyaMitraTutor() {
                     {savedDoubts.length === 0 ? (
                         <div
                             className={`text-center py-8 px-4 rounded-xl border border-dashed ${darkMode
-                                    ? 'bg-slate-800/50 border-slate-700'
-                                    : 'bg-slate-50 border-slate-200'
+                                ? 'bg-slate-800/50 border-slate-700'
+                                : 'bg-slate-50 border-slate-200'
                                 }`}
                         >
                             <Bookmark
@@ -1206,15 +1372,15 @@ export default function VidyaMitraTutor() {
                                 <div
                                     key={item.id}
                                     className={`p-3 rounded-xl border transition-colors ${darkMode
-                                            ? 'bg-slate-800/70 border-slate-700 hover:border-indigo-500'
-                                            : 'bg-slate-50 border-slate-200 hover:border-indigo-200'
+                                        ? 'bg-slate-800/70 border-slate-700 hover:border-indigo-500'
+                                        : 'bg-slate-50 border-slate-200 hover:border-indigo-200'
                                         }`}
                                 >
                                     <div className="flex items-center justify-between mb-1">
                                         <span
                                             className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${darkMode
-                                                    ? 'bg-indigo-950 text-indigo-300'
-                                                    : 'bg-indigo-100 text-indigo-700'
+                                                ? 'bg-indigo-950 text-indigo-300'
+                                                : 'bg-indigo-100 text-indigo-700'
                                                 }`}
                                         >
                                             {item.title} • {item.lang}
@@ -1273,8 +1439,8 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setSidebarOpen(true)}
                                 className={`p-2 rounded-lg transition-colors shrink-0 ${darkMode
-                                        ? 'hover:bg-slate-800 text-slate-300'
-                                        : 'hover:bg-slate-100 text-slate-600'
+                                    ? 'hover:bg-slate-800 text-slate-300'
+                                    : 'hover:bg-slate-100 text-slate-600'
                                     }`}
                                 aria-label="Open menu"
                             >
@@ -1285,8 +1451,8 @@ export default function VidyaMitraTutor() {
                         {/* Language Selector */}
                         <div
                             className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 border ${darkMode
-                                    ? 'bg-slate-800 border-slate-700'
-                                    : 'bg-slate-100 border-slate-200'
+                                ? 'bg-slate-800 border-slate-700'
+                                : 'bg-slate-100 border-slate-200'
                                 }`}
                         >
                             <Languages className="w-4 h-4 text-indigo-500 shrink-0" />
@@ -1319,10 +1485,10 @@ export default function VidyaMitraTutor() {
                                     clearChat();
                                 }}
                                 className={`flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${subject === 'Maths'
-                                        ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
-                                        : darkMode
-                                            ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
-                                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                    ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
+                                    : darkMode
+                                        ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
+                                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                                     }`}
                             >
                                 <Calculator className="w-3.5 h-3.5" />
@@ -1335,10 +1501,10 @@ export default function VidyaMitraTutor() {
                                     clearChat();
                                 }}
                                 className={`flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${subject === 'Science'
-                                        ? 'border-teal-500 bg-teal-600 text-white shadow-sm'
-                                        : darkMode
-                                            ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
-                                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                    ? 'border-teal-500 bg-teal-600 text-white shadow-sm'
+                                    : darkMode
+                                        ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
+                                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                                     }`}
                             >
                                 <FlaskConical className="w-3.5 h-3.5" />
@@ -1351,8 +1517,8 @@ export default function VidyaMitraTutor() {
                         <button
                             onClick={clearChat}
                             className={`p-2 rounded-xl border transition-colors shrink-0 ${darkMode
-                                    ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300'
-                                    : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-500'
+                                ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300'
+                                : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-500'
                                 }`}
                             title="New Chat"
                         >
@@ -1396,8 +1562,8 @@ export default function VidyaMitraTutor() {
                                         key={idx}
                                         onClick={() => sendMessage(sample.text)}
                                         className={`p-4 rounded-2xl border transition-all group flex flex-col justify-between ${darkMode
-                                                ? 'bg-slate-900 border-slate-700 hover:border-indigo-400 hover:bg-slate-800/80'
-                                                : 'bg-white border-slate-200 hover:border-indigo-400 hover:shadow-md'
+                                            ? 'bg-slate-900 border-slate-700 hover:border-indigo-400 hover:bg-slate-800/80'
+                                            : 'bg-white border-slate-200 hover:border-indigo-400 hover:shadow-md'
                                             }`}
                                     >
                                         <div>
@@ -1426,7 +1592,7 @@ export default function VidyaMitraTutor() {
                             </div>
                         </div>
                     ) : (
-                            <div className="max-w-5xl mx-auto w-full space-y-5">
+                        <div className="max-w-5xl mx-auto w-full space-y-5">
                             {messages.map((msg) => (
                                 <div
                                     key={msg.id}
@@ -1434,10 +1600,10 @@ export default function VidyaMitraTutor() {
                                 >
                                     <div
                                         className={`min-w-0 max-w-[92%] sm:max-w-[85%] lg:max-w-[82%] break-words rounded-2xl px-4 py-3 shadow-sm ${msg.role === 'user'
-                                                ? 'bg-indigo-600 text-white rounded-br-sm'
-                                                : darkMode
-                                                    ? 'bg-slate-900 border border-slate-700 text-slate-100 rounded-bl-sm'
-                                                    : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
+                                            ? 'bg-indigo-600 text-white rounded-br-sm'
+                                            : darkMode
+                                                ? 'bg-slate-900 border border-slate-700 text-slate-100 rounded-bl-sm'
+                                                : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
                                             }`}
                                     >
                                         {msg.image && (
@@ -1467,8 +1633,8 @@ export default function VidyaMitraTutor() {
                                                     </span>
                                                     <span
                                                         className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${darkMode
-                                                                ? 'bg-slate-800 text-slate-300'
-                                                                : 'bg-slate-100 text-slate-500'
+                                                            ? 'bg-slate-800 text-slate-300'
+                                                            : 'bg-slate-100 text-slate-500'
                                                             }`}
                                                     >
                                                         {msg.mode === 'socratic'
@@ -1481,13 +1647,13 @@ export default function VidyaMitraTutor() {
                                                     </span>
                                                 </div>
 
-                                                    {msg.mode === 'quiz' || (msg.text && msg.text.includes('"correctIndex"')) ? (
-                                                        <QuizCard
-                                                            rawText={msg.text}
-                                                            darkMode={darkMode}
-                                                            onNextQuestion={() => sendMessage('Give me another practice quiz question on this topic.')}
-                                                        />
-                                                    ) : (
+                                                {msg.mode === 'quiz' || (msg.text && msg.text.includes('"correctIndex"')) ? (
+                                                    <QuizCard
+                                                        rawText={msg.text}
+                                                        darkMode={darkMode}
+                                                        onNextQuestion={() => sendMessage('Give me another practice quiz question on this topic.')}
+                                                    />
+                                                ) : (
                                                     <>
                                                         <FormattedMessage text={msg.text} darkMode={darkMode} />
 
@@ -1506,8 +1672,8 @@ export default function VidyaMitraTutor() {
                                                                 <button
                                                                     onClick={() => sendMessage('Give me a hint for this step')}
                                                                     className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${darkMode
-                                                                            ? 'bg-amber-950/50 border-amber-800 text-amber-200 hover:bg-amber-900/60'
-                                                                            : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+                                                                        ? 'bg-amber-950/50 border-amber-800 text-amber-200 hover:bg-amber-900/60'
+                                                                        : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
                                                                         }`}
                                                                 >
                                                                     💡 Give Hint
@@ -1515,8 +1681,8 @@ export default function VidyaMitraTutor() {
                                                                 <button
                                                                     onClick={() => sendMessage('Show full solution')}
                                                                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${darkMode
-                                                                            ? 'bg-slate-800 text-slate-200 hover:bg-slate-700'
-                                                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                                                        ? 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                                                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                                                                         }`}
                                                                 >
                                                                     Show Full Solution
@@ -1531,10 +1697,10 @@ export default function VidyaMitraTutor() {
                                         {/* Message Footer Actions */}
                                         <div
                                             className={`mt-2 pt-1.5 flex items-center justify-between text-[10px] ${msg.role === 'user'
-                                                    ? 'text-indigo-200'
-                                                    : darkMode
-                                                        ? 'text-slate-400 border-t border-slate-800'
-                                                        : 'text-slate-400 border-t border-slate-50'
+                                                ? 'text-indigo-200'
+                                                : darkMode
+                                                    ? 'text-slate-400 border-t border-slate-800'
+                                                    : 'text-slate-400 border-t border-slate-50'
                                                 }`}
                                         >
                                             <span>{msg.timestamp}</span>
@@ -1543,12 +1709,12 @@ export default function VidyaMitraTutor() {
                                                     <button
                                                         onClick={() => toggleSpeak(msg)}
                                                         className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${speakingMsgId === msg.id
-                                                                ? darkMode
-                                                                    ? 'bg-teal-900/60 text-teal-300 font-semibold'
-                                                                    : 'bg-teal-100 text-teal-700 font-semibold'
-                                                                : darkMode
-                                                                    ? 'hover:bg-slate-800 text-slate-400'
-                                                                    : 'hover:bg-slate-100 text-slate-500'
+                                                            ? darkMode
+                                                                ? 'bg-teal-900/60 text-teal-300 font-semibold'
+                                                                : 'bg-teal-100 text-teal-700 font-semibold'
+                                                            : darkMode
+                                                                ? 'hover:bg-slate-800 text-slate-400'
+                                                                : 'hover:bg-slate-100 text-slate-500'
                                                             }`}
                                                         title="Listen to explanation"
                                                     >
@@ -1567,12 +1733,12 @@ export default function VidyaMitraTutor() {
                                                     <button
                                                         onClick={() => toggleSaveDoubt(msg)}
                                                         className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${isSaved(msg.id)
-                                                                ? darkMode
-                                                                    ? 'bg-indigo-900/60 text-indigo-300 font-semibold'
-                                                                    : 'bg-indigo-100 text-indigo-700 font-semibold'
-                                                                : darkMode
-                                                                    ? 'hover:bg-slate-800 text-slate-400'
-                                                                    : 'hover:bg-slate-100 text-slate-500'
+                                                            ? darkMode
+                                                                ? 'bg-indigo-900/60 text-indigo-300 font-semibold'
+                                                                : 'bg-indigo-100 text-indigo-700 font-semibold'
+                                                            : darkMode
+                                                                ? 'hover:bg-slate-800 text-slate-400'
+                                                                : 'hover:bg-slate-100 text-slate-500'
                                                             }`}
                                                         title="Save to bookmarks"
                                                     >
@@ -1599,8 +1765,8 @@ export default function VidyaMitraTutor() {
                                 <div className="flex justify-start">
                                     <div
                                         className={`rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm border flex items-center gap-2.5 text-sm ${darkMode
-                                                ? 'bg-slate-900 border-slate-700 text-slate-300'
-                                                : 'bg-white border-slate-200 text-slate-500'
+                                            ? 'bg-slate-900 border-slate-700 text-slate-300'
+                                            : 'bg-white border-slate-200 text-slate-500'
                                             }`}
                                     >
                                         <div className="flex gap-1">
@@ -1640,8 +1806,8 @@ export default function VidyaMitraTutor() {
                         {imagePreview && (
                             <div
                                 className={`mb-2.5 inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl border ${darkMode
-                                        ? 'bg-indigo-950/60 border-indigo-800 text-indigo-200'
-                                        : 'bg-indigo-50 border-indigo-200 text-indigo-900'
+                                    ? 'bg-indigo-950/60 border-indigo-800 text-indigo-200'
+                                    : 'bg-indigo-50 border-indigo-200 text-indigo-900'
                                     }`}
                             >
                                 <img src={imagePreview} alt="Preview" className="w-10 h-10 rounded-lg object-cover" />
@@ -1652,8 +1818,8 @@ export default function VidyaMitraTutor() {
                                         setImageBase64(null);
                                     }}
                                     className={`p-1 rounded-full ${darkMode
-                                            ? 'hover:bg-indigo-900 text-indigo-300'
-                                            : 'hover:bg-indigo-200 text-indigo-700'
+                                        ? 'hover:bg-indigo-900 text-indigo-300'
+                                        : 'hover:bg-indigo-200 text-indigo-700'
                                         }`}
                                 >
                                     <X className="w-3.5 h-3.5" />
@@ -1664,8 +1830,8 @@ export default function VidyaMitraTutor() {
                         {/* Single Dark/Light Aware Input Bar */}
                         <div
                             className={`flex items-end gap-2 border rounded-2xl p-2 focus-within:border-indigo-500 focus-within:ring-2 transition-all ${darkMode
-                                    ? 'bg-slate-800 border-slate-700 focus-within:ring-indigo-500/20'
-                                    : 'bg-slate-50 border-slate-200 focus-within:ring-indigo-100'
+                                ? 'bg-slate-800 border-slate-700 focus-within:ring-indigo-500/20'
+                                : 'bg-slate-50 border-slate-200 focus-within:ring-indigo-100'
                                 }`}
                         >
                             {/* Snap-and-Solve Photo Upload */}
@@ -1679,8 +1845,8 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => fileInputRef.current?.click()}
                                 className={`p-2.5 rounded-xl transition-colors shrink-0 ${darkMode
-                                        ? 'text-slate-400 hover:text-indigo-400 hover:bg-slate-700'
-                                        : 'text-slate-500 hover:text-indigo-600 hover:bg-indigo-50'
+                                    ? 'text-slate-400 hover:text-indigo-400 hover:bg-slate-700'
+                                    : 'text-slate-500 hover:text-indigo-600 hover:bg-indigo-50'
                                     }`}
                                 title="Upload textbook problem photo"
                             >
@@ -1691,10 +1857,10 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={toggleVoiceInput}
                                 className={`p-2.5 rounded-xl transition-colors shrink-0 ${isListening
-                                        ? 'bg-rose-500 text-white animate-pulse'
-                                        : darkMode
-                                            ? 'text-slate-400 hover:text-teal-400 hover:bg-slate-700'
-                                            : 'text-slate-500 hover:text-teal-600 hover:bg-teal-50'
+                                    ? 'bg-rose-500 text-white animate-pulse'
+                                    : darkMode
+                                        ? 'text-slate-400 hover:text-teal-400 hover:bg-slate-700'
+                                        : 'text-slate-500 hover:text-teal-600 hover:bg-teal-50'
                                     }`}
                                 title={`Speak in ${selectedLang.name}`}
                             >
