@@ -1,3 +1,4 @@
+import mermaid from 'mermaid';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -113,6 +114,48 @@ const SAMPLE_PROMPTS = {
         ],
     },
 };
+function MermaidDiagram({ chart, darkMode = false }) {
+    const ref = useRef(null);
+    const [svg, setSvg] = useState('');
+
+    useEffect(() => {
+        if (!chart) return;
+        let cancelled = false;
+
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: darkMode ? 'dark' : 'default',
+            securityLevel: 'loose',
+        });
+
+        const id = `mermaid-${Math.random().toString(36).slice(2, 9)}`;
+        mermaid
+            .render(id, chart.trim())
+            .then(({ svg: rendered }) => {
+                if (!cancelled) setSvg(rendered);
+            })
+            .catch(() => {
+                if (!cancelled) setSvg('');
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [chart, darkMode]);
+
+    if (!svg) return null;
+
+    return (
+        <div
+            ref={ref}
+            className={`my-3 p-3 rounded-xl border overflow-x-auto flex justify-center ${darkMode
+                    ? 'bg-slate-950 border-slate-700'
+                    : 'bg-white border-slate-200'
+                }`}
+            dangerouslySetInnerHTML={{ __html: svg }}
+        />
+    );
+}
 
 // ==========================================
 // 2. RICH MESSAGE FORMATTER & QUIZ CARD
@@ -197,15 +240,23 @@ function FormattedMessage({ text, darkMode = false }) {
                             {...props}
                         />
                     ),
-                    code: ({ node, ...props }) => (
-                        <code
-                            className={`px-1.5 py-0.5 rounded font-mono text-[0.9em] ${darkMode
-                                    ? 'bg-slate-800 text-teal-300'
-                                    : 'bg-indigo-50 text-indigo-700'
-                                }`}
-                            {...props}
-                        />
-                    ),
+                    code: ({ node, inline, className, children, ...props }) => {
+                        const match = /language-mermaid/.exec(className || '');
+                        if (!inline && match) {
+                            return <MermaidDiagram chart={String(children)} darkMode={darkMode} />;
+                        }
+                        return (
+                            <code
+                                className={`px-1.5 py-0.5 rounded font-mono text-[0.9em] ${darkMode
+                                        ? 'bg-slate-800 text-teal-300'
+                                        : 'bg-indigo-50 text-indigo-700'
+                                    }`}
+                                {...props}
+                            >
+                                {children}
+                            </code>
+                        );
+                    },
                     ul: ({ node, ...props }) => <ul className="list-disc pl-5 space-y-1 my-1" {...props} />,
                     ol: ({ node, ...props }) => <ol className="list-decimal pl-5 space-y-2 my-1 w-full" {...props} />,
                     li: ({ node, ...props }) => <li className="w-full" {...props} />,

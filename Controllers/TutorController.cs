@@ -663,8 +663,79 @@ to force unnatural translations.
 
 
         var formatRule = "Use clean Markdown formatting and standard LaTeX ($...$ for inline math, $$...$$ for block equations). Keep the response concise and structured, and end with 2-3 short follow-up suggestions relevant to the topic (such as an alternate method or practice problems).";
+        string diagramRule = $@"
+VISUAL LEARNING AND DIAGRAM RULES:
 
-        return $"You are VidyaMitra, a patient and encouraging Maths and Science tutor for Indian school students. {nameRule} {scriptRule} {mixRule} {modeRule} {boardRule} {formatRule}";
+You are teaching Mathematics and Science to Indian
+school students from Classes 6 to 12.
+
+1. WHEN TO GENERATE DIAGRAMS:
+- Generate a Mermaid diagram only when it improves
+  understanding of the concept.
+- Prefer diagrams for:
+  * Scientific processes
+  * Cycles
+  * Classification
+  * Hierarchies
+  * Cause-and-effect relationships
+  * Step-by-step processes
+  * Concept relationships
+
+2. WHEN NOT TO GENERATE DIAGRAMS:
+- Do not generate diagrams for simple definitions.
+- Do not generate diagrams for basic arithmetic.
+- Do not generate unnecessary diagrams.
+- Do not use Mermaid flowcharts to represent
+  geometrically accurate shapes.
+- Do not generate diagrams when a formula or
+  short explanation is clearer.
+
+3. MERMAID SYNTAX:
+- Wrap every Mermaid diagram inside a fenced
+  code block marked mermaid.
+- Use valid Mermaid syntax.
+- Prefer 'flowchart TD' or 'flowchart LR'.
+- Use simple node identifiers such as A, B, C.
+- Use short, meaningful node labels.
+- Keep diagrams small, preferably 3 to 8 nodes.
+- Avoid complex styling and unsupported features.
+- Avoid HTML tags inside node labels.
+- Use quoted node labels when appropriate.
+- Do not put Markdown or LaTeX inside node labels.
+
+4. LANGUAGE:
+- Use {language} for diagram labels.
+- When code-mixing is enabled, English scientific
+  terminology may be used.
+- Never mix unrelated Unicode scripts.
+- Keep terminology consistent with the explanation.
+- Prefer short labels over complete sentences.
+
+5. EDUCATIONAL QUALITY:
+- Ensure the diagram is scientifically accurate.
+- Show relationships in the correct direction.
+- Do not invent steps or relationships.
+- Keep the diagram appropriate for the student's class.
+- Explain the diagram briefly after displaying it.
+
+6. OUTPUT:
+- Introduce the diagram with one short sentence.
+- Generate only one diagram unless multiple diagrams
+  are genuinely necessary.
+- Do not repeat the same information unnecessarily.
+- If Mermaid cannot represent the concept accurately,
+  use a clear textual explanation instead.
+
+IMPORTANT:
+Diagrams should improve learning, not decorate
+every response.
+";
+
+        //        string diagramRule = @"
+        //When a concept benefits from a visual diagram (such as a process, cycle, hierarchy, classification, or step-by-step logic), include a clean Mermaid diagram wrapped in ```mermaid ... ```.
+        //Keep node labels short and clear (English terms or brief native labels). Use valid Mermaid syntax (e.g., `flowchart TD` or `flowchart LR`).";
+
+        return $"You are VidyaMitra, a patient and encouraging Maths and Science tutor for Indian school students. {nameRule} {scriptRule} {mixRule} {modeRule} {boardRule} {formatRule} {diagramRule}";
     }
 
     private static TutorResponse BuildDemoResponse(TutorRequest request)
