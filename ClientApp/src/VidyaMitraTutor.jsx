@@ -27,6 +27,8 @@ import {
     RefreshCw,
     HelpCircle,
     MessageSquare,
+    Sun,
+    Moon,
 } from 'lucide-react';
 
 // ==========================================
@@ -115,33 +117,94 @@ const SAMPLE_PROMPTS = {
 // ==========================================
 // 2. RICH MESSAGE FORMATTER & QUIZ CARD
 // ==========================================
-function FormattedMessage({ text }) {
+function FormattedMessage({ text, darkMode = false }) {
     // Fix unescaped '&' inside \text{...} which breaks KaTeX and turns equations red
     const safeText = (text || '').replace(
         /\\text\{([^}]*)\}/g,
         (match, inner) => `\\text{${inner.replace(/(?<!\\)&/g, '\\&')}}`
     );
+
     return (
-        <div className="text-sm leading-relaxed text-slate-700 space-y-2 [&_.katex-display]:my-2.5 [&_.katex-display]:block [&_.katex-display]:w-full [&_.katex-display]:text-center [&_.katex-display]:overflow-x-auto">
+        <div
+            className={`text-sm leading-relaxed space-y-2 break-words [&_.katex-display]:my-2.5 [&_.katex-display]:block [&_.katex-display]:w-full [&_.katex-display]:text-center [&_.katex-display]:overflow-x-auto ${darkMode ? 'text-slate-200 [&_.katex]:text-slate-100' : 'text-slate-700'
+                }`}
+        >
             <ReactMarkdown
                 remarkPlugins={[remarkMath]}
                 rehypePlugins={[rehypeKatex]}
                 components={{
                     table: ({ node, ...props }) => (
                         <div className="overflow-x-auto my-3">
-                            <table className="w-full text-xs text-left border-collapse border border-slate-200 rounded-lg" {...props} />
+                            <table
+                                className={`w-full text-xs text-left border-collapse rounded-lg border ${darkMode ? 'border-slate-700' : 'border-slate-200'
+                                    }`}
+                                {...props}
+                            />
                         </div>
                     ),
-                    thead: ({ node, ...props }) => <thead className="bg-indigo-50 text-indigo-950 font-semibold" {...props} />,
-                    th: ({ node, ...props }) => <th className="px-3 py-2 border border-slate-200" {...props} />,
-                    td: ({ node, ...props }) => <td className="px-3 py-2 border border-slate-200 text-slate-700 align-top" {...props} />,
-                    h1: ({ node, ...props }) => <h1 className="text-base font-bold text-indigo-950 mt-3 mb-1" {...props} />,
-                    h2: ({ node, ...props }) => <h2 className="text-sm font-bold text-indigo-950 mt-3 mb-1" {...props} />,
-                    h3: ({ node, ...props }) => <h3 className="text-sm font-semibold text-indigo-900 mt-2 mb-1" {...props} />,
-                    hr: () => <hr className="my-2 border-slate-200" />,
-                    strong: ({ node, ...props }) => <strong className="font-semibold text-indigo-950" {...props} />,
+                    thead: ({ node, ...props }) => (
+                        <thead
+                            className={
+                                darkMode
+                                    ? 'bg-slate-800 text-indigo-300 font-semibold'
+                                    : 'bg-indigo-50 text-indigo-950 font-semibold'
+                            }
+                            {...props}
+                        />
+                    ),
+                    th: ({ node, ...props }) => (
+                        <th
+                            className={`px-3 py-2 border ${darkMode ? 'border-slate-700' : 'border-slate-200'
+                                }`}
+                            {...props}
+                        />
+                    ),
+                    td: ({ node, ...props }) => (
+                        <td
+                            className={`px-3 py-2 border align-top ${darkMode ? 'border-slate-700 text-slate-200' : 'border-slate-200 text-slate-700'
+                                }`}
+                            {...props}
+                        />
+                    ),
+                    h1: ({ node, ...props }) => (
+                        <h1
+                            className={`text-base font-bold mt-3 mb-1 ${darkMode ? 'text-indigo-300' : 'text-indigo-950'
+                                }`}
+                            {...props}
+                        />
+                    ),
+                    h2: ({ node, ...props }) => (
+                        <h2
+                            className={`text-sm font-bold mt-3 mb-1 ${darkMode ? 'text-indigo-300' : 'text-indigo-950'
+                                }`}
+                            {...props}
+                        />
+                    ),
+                    h3: ({ node, ...props }) => (
+                        <h3
+                            className={`text-sm font-semibold mt-2 mb-1 ${darkMode ? 'text-teal-300' : 'text-indigo-900'
+                                }`}
+                            {...props}
+                        />
+                    ),
+                    hr: () => (
+                        <hr className={`my-2 ${darkMode ? 'border-slate-700' : 'border-slate-200'}`} />
+                    ),
+                    strong: ({ node, ...props }) => (
+                        <strong
+                            className={`font-semibold ${darkMode ? 'text-indigo-300' : 'text-indigo-950'
+                                }`}
+                            {...props}
+                        />
+                    ),
                     code: ({ node, ...props }) => (
-                        <code className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[0.9em]" {...props} />
+                        <code
+                            className={`px-1.5 py-0.5 rounded font-mono text-[0.9em] ${darkMode
+                                    ? 'bg-slate-800 text-teal-300'
+                                    : 'bg-indigo-50 text-indigo-700'
+                                }`}
+                            {...props}
+                        />
                     ),
                     ul: ({ node, ...props }) => <ul className="list-disc pl-5 space-y-1 my-1" {...props} />,
                     ol: ({ node, ...props }) => <ol className="list-decimal pl-5 space-y-2 my-1 w-full" {...props} />,
@@ -154,19 +217,23 @@ function FormattedMessage({ text }) {
     );
 }
 
-function QuizCard({ rawText, onNextQuestion }) {
+function QuizCard({ rawText, onNextQuestion, darkMode = false }) {
     const [selectedIdx, setSelectedIdx] = useState(null);
 
     let quiz = null;
     try {
-        const match = rawText.match(/```json\s*([\s\S]*?)```/i) || [null, rawText];
-        quiz = JSON.parse(match[1].trim());
+        // 1. Try fenced ```json ... ``` block first
+        const fenced = rawText.match(/```json\s*([\s\S]*?)```/i);
+        // 2. Otherwise grab the first { ... } JSON object anywhere in the text
+        const braced = rawText.match(/\{[\s\S]*\}/);
+        const jsonStr = fenced ? fenced[1].trim() : braced ? braced[0].trim() : rawText.trim();
+        quiz = JSON.parse(jsonStr);
     } catch {
-        return <FormattedMessage text={rawText} />;
+        return <FormattedMessage text={rawText} darkMode={darkMode} />;
     }
 
     if (!quiz || !Array.isArray(quiz.options)) {
-        return <FormattedMessage text={rawText} />;
+        return <FormattedMessage text={rawText} darkMode={darkMode} />;
     }
 
     const isAnswered = selectedIdx !== null;
@@ -174,20 +241,29 @@ function QuizCard({ rawText, onNextQuestion }) {
 
     return (
         <div className="space-y-3">
-            <div className="text-sm font-medium text-slate-900">
-                <FormattedMessage text={quiz.question} />
+            <div className={`text-sm font-medium ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+                <FormattedMessage text={quiz.question} darkMode={darkMode} />
             </div>
 
             <div className="space-y-2">
                 {quiz.options.map((opt, idx) => {
-                    let btnStyle = 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
+                    let btnStyle = darkMode
+                        ? 'border-slate-700 bg-slate-800 hover:border-indigo-400 hover:bg-slate-700/80 text-slate-200'
+                        : 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
+
                     if (isAnswered) {
                         if (idx === quiz.correctIndex) {
-                            btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                            btnStyle = darkMode
+                                ? 'border-emerald-500 bg-emerald-950/60 text-emerald-200 font-semibold'
+                                : 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
                         } else if (idx === selectedIdx) {
-                            btnStyle = 'border-rose-400 bg-rose-50 text-rose-900';
+                            btnStyle = darkMode
+                                ? 'border-rose-500 bg-rose-950/60 text-rose-200'
+                                : 'border-rose-400 bg-rose-50 text-rose-900';
                         } else {
-                            btnStyle = 'border-slate-100 bg-slate-50 text-slate-400 opacity-75';
+                            btnStyle = darkMode
+                                ? 'border-slate-800 bg-slate-900 text-slate-500 opacity-75'
+                                : 'border-slate-100 bg-slate-50 text-slate-400 opacity-75';
                         }
                     }
 
@@ -198,7 +274,7 @@ function QuizCard({ rawText, onNextQuestion }) {
                             onClick={() => setSelectedIdx(idx)}
                             className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition-all ${btnStyle}`}
                         >
-                            <FormattedMessage text={opt} />
+                            <FormattedMessage text={opt} darkMode={darkMode} />
                         </button>
                     );
                 })}
@@ -207,14 +283,18 @@ function QuizCard({ rawText, onNextQuestion }) {
             {isAnswered && (
                 <div
                     className={`p-3 rounded-xl text-xs leading-relaxed border ${isCorrect
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                        : 'bg-amber-50 border-amber-200 text-amber-900'
+                            ? darkMode
+                                ? 'bg-emerald-950/50 border-emerald-800 text-emerald-200'
+                                : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                            : darkMode
+                                ? 'bg-amber-950/50 border-amber-800 text-amber-200'
+                                : 'bg-amber-50 border-amber-200 text-amber-900'
                         }`}
                 >
                     <p className="font-bold mb-1">
                         {isCorrect ? '🎉 Correct! Great job!' : '💡 Not quite — here is the explanation:'}
                     </p>
-                    <FormattedMessage text={quiz.explanation} />
+                    <FormattedMessage text={quiz.explanation} darkMode={darkMode} />
                     <button
                         onClick={onNextQuestion}
                         className="mt-2.5 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition-colors"
@@ -264,6 +344,16 @@ export default function VidyaMitraTutor() {
     const [voiceMode, setVoiceMode] = useState(false);
     const voiceModeRef = useRef(false);
     const [tutorMode, setTutorMode] = useState('direct'); // 'direct' | 'socratic' | 'guided' | 'quiz'
+
+    // Dark Theme (default ON for first-time visitors)
+    const [darkMode, setDarkMode] = useState(() => {
+        try {
+            const saved = localStorage.getItem('vidyamitra_theme');
+            return saved ? saved === 'dark' : true;
+        } catch {
+            return true;
+        }
+    });
 
     // Chat state
     const [messages, setMessages] = useState([]);
@@ -315,6 +405,15 @@ export default function VidyaMitraTutor() {
             // Ignore storage quota errors
         }
     }, [selectedLang]);
+
+    // Persist theme
+    useEffect(() => {
+        try {
+            localStorage.setItem('vidyamitra_theme', darkMode ? 'dark' : 'light');
+        } catch {
+            // Ignore storage quota errors
+        }
+    }, [darkMode]);
 
     // Sync Hands-Free Voice Mode ref & clean up when turned off
     useEffect(() => {
@@ -619,7 +718,7 @@ export default function VidyaMitraTutor() {
     const activeSamples = SAMPLE_PROMPTS[subject][selectedLang.code] || SAMPLE_PROMPTS[subject].en;
 
     // ==========================================
-    // ANIMATED SPLASH SCREEN
+    // ANIMATED SPLASH SCREEN (unchanged)
     // ==========================================
     if (showSplash) {
         const orbitingItems = [
@@ -749,7 +848,7 @@ export default function VidyaMitraTutor() {
                     </button>
 
                     <p className="fixed bottom-6 text-[10px] text-slate-500 tracking-wider">
-                        @2026 Design and Developed by <span className="text-slate-300 font-semibold">Suresh Naidu</span>
+                        @2026 Design and Developed by <span className="text-slate-300 font-semibold">Rohith Naidu Kakarla</span>
                     </p>
                 </div>
             </div>
@@ -758,7 +857,8 @@ export default function VidyaMitraTutor() {
 
     return (
         <div
-            className="h-screen w-full flex bg-slate-50 text-slate-900 overflow-hidden"
+            className={`h-dvh w-screen max-w-full flex overflow-hidden transition-colors duration-200 ${darkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
+                }`}
             style={{
                 fontFamily: "'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Malayalam', sans-serif",
             }}
@@ -775,13 +875,11 @@ export default function VidyaMitraTutor() {
           SIDEBAR: SETTINGS & SAVED DOUBTS
           ========================================== */}
             <aside
-                className={`fixed lg:relative inset-y-0 left-0 z-40 bg-white border-r border-slate-200 flex flex-col transition-all duration-300 ease-in-out shrink-0 ${sidebarOpen
-                    ? 'translate-x-0 w-80'
-                    : '-translate-x-full lg:translate-x-0 lg:w-0 lg:overflow-hidden lg:border-r-0'
-                    }`}
+                className={`fixed lg:relative inset-y-0 left-0 z-40 border-r flex flex-col transition-all duration-300 ease-in-out shrink-0 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+                    } ${sidebarOpen ? 'translate-x-0 w-80' : '-translate-x-full lg:translate-x-0 lg:w-0 lg:overflow-hidden lg:border-r-0'}`}
             >
                 {/* Brand Header */}
-                <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-700 to-teal-600 text-white whitespace-nowrap">
+                <div className="p-4 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-indigo-700 to-teal-600 text-white whitespace-nowrap">
                     <div className="flex items-center gap-2.5">
                         <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
                             <Sparkles className="w-5 h-5 text-white" />
@@ -801,23 +899,32 @@ export default function VidyaMitraTutor() {
                 </div>
 
                 {/* Learning Preferences */}
-                <div className="p-4 border-b border-slate-100 space-y-4">
+                <div
+                    className={`p-4 border-b space-y-4 ${darkMode ? 'border-slate-800' : 'border-slate-100'
+                        }`}
+                >
                     {/* Class & Board Selectors */}
                     <div className="grid grid-cols-2 gap-2">
                         <div>
                             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                                 Class
                             </p>
-                            <div className="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-200">
-                                <GraduationCap className="w-4 h-4 text-teal-600 shrink-0" />
+                            <div
+                                className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 border ${darkMode
+                                        ? 'bg-slate-800 border-slate-700'
+                                        : 'bg-slate-50 border-slate-200'
+                                    }`}
+                            >
+                                <GraduationCap className="w-4 h-4 text-teal-500 shrink-0" />
                                 <select
                                     value={grade}
                                     onChange={(e) => setGrade(Number(e.target.value))}
-                                    className="w-full bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                                    className={`w-full bg-transparent text-xs font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'
+                                        }`}
                                     aria-label="Select class"
                                 >
                                     {GRADES.map((g) => (
-                                        <option key={g} value={g}>
+                                        <option key={g} value={g} className={darkMode ? 'bg-slate-900 text-slate-100' : ''}>
                                             Class {g}
                                         </option>
                                     ))}
@@ -829,19 +936,25 @@ export default function VidyaMitraTutor() {
                             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                                 Board
                             </p>
-                            <div className="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-200">
-                                <BookOpen className="w-4 h-4 text-amber-600 shrink-0" />
+                            <div
+                                className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 border ${darkMode
+                                        ? 'bg-slate-800 border-slate-700'
+                                        : 'bg-slate-50 border-slate-200'
+                                    }`}
+                            >
+                                <BookOpen className="w-4 h-4 text-amber-500 shrink-0" />
                                 <select
                                     value={board}
                                     onChange={(e) => {
                                         setBoard(e.target.value);
                                         clearChat();
                                     }}
-                                    className="w-full bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                                    className={`w-full bg-transparent text-xs font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'
+                                        }`}
                                     aria-label="Select curriculum board"
                                 >
                                     {BOARDS.map((b) => (
-                                        <option key={b} value={b}>
+                                        <option key={b} value={b} className={darkMode ? 'bg-slate-900 text-slate-100' : ''}>
                                             {b}
                                         </option>
                                     ))}
@@ -850,52 +963,24 @@ export default function VidyaMitraTutor() {
                         </div>
                     </div>
 
-                    {/* Subject Selector */}
-                    <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                            Subject
-                        </p>
-                        <div className="grid grid-cols-2 gap-2">
-                            <button
-                                onClick={() => {
-                                    setSubject('Maths');
-                                    setTutorMode('direct'); // Step-by-Step for Maths
-                                    clearChat();            // Switch to home page
-                                }}
-                                className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all ${subject === 'Maths'
-                                    ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
-                                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                                    }`}
-                            >
-                                <Calculator className="w-3.5 h-3.5" />
-                                Maths
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setSubject('Science');
-                                    setTutorMode('socratic'); // Hint Mode for Science
-                                    clearChat();              // Switch to home page
-                                }}
-                                className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all ${subject === 'Science'
-                                    ? 'border-teal-500 bg-teal-600 text-white shadow-sm'
-                                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                                    }`}
-                            >
-                                <FlaskConical className="w-3.5 h-3.5" />
-                                Science
-                            </button>
-                        </div>
-                    </div>
-
                     {/* Code-Mix Toggle */}
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                    <div
+                        className={`flex items-center justify-between p-3 rounded-xl border ${darkMode
+                                ? 'bg-indigo-950/40 border-indigo-800/60'
+                                : 'bg-indigo-50/70 border-indigo-100'
+                            }`}
+                    >
                         <div className="pr-2">
-                            <p className="text-xs font-semibold text-indigo-950">Code-Mix Mode</p>
-                            <p className="text-[11px] text-slate-500">Keep STEM terms in English</p>
+                            <p className={`text-xs font-semibold ${darkMode ? 'text-indigo-200' : 'text-indigo-950'}`}>
+                                Code-Mix Mode
+                            </p>
+                            <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                                Keep STEM terms in English
+                            </p>
                         </div>
                         <button
                             onClick={() => setCodeMix(!codeMix)}
-                            className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${codeMix ? 'bg-teal-600 justify-end' : 'bg-slate-300 justify-start'
+                            className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${codeMix ? 'bg-teal-600 justify-end' : darkMode ? 'bg-slate-700 justify-start' : 'bg-slate-300 justify-start'
                                 }`}
                             aria-label="Toggle Code-Mix Mode"
                         >
@@ -904,16 +989,57 @@ export default function VidyaMitraTutor() {
                     </div>
 
                     {/* Hands-Free Voice Mode Toggle */}
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-teal-50/70 border border-teal-100">
+                    <div
+                        className={`flex items-center justify-between p-3 rounded-xl border ${darkMode
+                                ? 'bg-teal-950/40 border-teal-800/60'
+                                : 'bg-teal-50/70 border-teal-100'
+                            }`}
+                    >
                         <div className="pr-2">
-                            <p className="text-xs font-semibold text-teal-950">Hands-Free Voice Mode</p>
-                            <p className="text-[11px] text-slate-500">Auto-speak &amp; auto-listen</p>
+                            <p className={`text-xs font-semibold ${darkMode ? 'text-teal-200' : 'text-teal-950'}`}>
+                                Hands-Free Voice Mode
+                            </p>
+                            <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                                Auto-speak &amp; auto-listen
+                            </p>
                         </div>
                         <button
                             onClick={() => setVoiceMode((prev) => !prev)}
-                            className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${voiceMode ? 'bg-teal-600 justify-end' : 'bg-slate-300 justify-start'
+                            className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${voiceMode ? 'bg-teal-600 justify-end' : darkMode ? 'bg-slate-700 justify-start' : 'bg-slate-300 justify-start'
                                 }`}
                             aria-label="Toggle Hands-Free Voice Mode"
+                        >
+                            <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
+                        </button>
+                    </div>
+
+                    {/* Theme Toggle (Light / Dark) */}
+                    <div
+                        className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${darkMode
+                                ? 'bg-slate-800/80 border-slate-700'
+                                : 'bg-slate-50 border-slate-200'
+                            }`}
+                    >
+                        <div className="pr-2 flex items-center gap-2">
+                            {darkMode ? (
+                                <Moon className="w-4 h-4 text-amber-400 shrink-0" />
+                            ) : (
+                                <Sun className="w-4 h-4 text-amber-500 shrink-0" />
+                            )}
+                            <div>
+                                <p className={`text-xs font-semibold ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}>
+                                    {darkMode ? 'Dark Mode' : 'Light Mode'}
+                                </p>
+                                <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                                    Switch app theme
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            onClick={() => setDarkMode((prev) => !prev)}
+                            className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${darkMode ? 'bg-indigo-600 justify-end' : 'bg-slate-300 justify-start'
+                                }`}
+                            aria-label="Toggle Dark Mode"
                         >
                             <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
                         </button>
@@ -926,8 +1052,12 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setTutorMode('socratic')}
                                 className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'socratic'
-                                    ? 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm'
-                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                        ? darkMode
+                                            ? 'border-amber-500 bg-amber-950/50 text-amber-200 shadow-sm'
+                                            : 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm'
+                                        : darkMode
+                                            ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                            : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                                     }`}
                             >
                                 <div className="flex items-center gap-1.5 font-semibold text-xs">
@@ -940,12 +1070,16 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setTutorMode('direct')}
                                 className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'direct'
-                                    ? 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm'
-                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                        ? darkMode
+                                            ? 'border-indigo-500 bg-indigo-950/60 text-indigo-200 shadow-sm'
+                                            : 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm'
+                                        : darkMode
+                                            ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                            : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                                     }`}
                             >
                                 <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                    <ListChecks className="w-3.5 h-3.5 text-indigo-600" />
+                                    <ListChecks className="w-3.5 h-3.5 text-indigo-500" />
                                     Step-by-Step
                                 </div>
                                 <p className="text-[10px] opacity-75 mt-0.5">Full solution</p>
@@ -954,12 +1088,16 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setTutorMode('guided')}
                                 className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'guided'
-                                    ? 'border-teal-500 bg-teal-50 text-teal-900 shadow-sm'
-                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                        ? darkMode
+                                            ? 'border-teal-500 bg-teal-950/60 text-teal-200 shadow-sm'
+                                            : 'border-teal-500 bg-teal-50 text-teal-900 shadow-sm'
+                                        : darkMode
+                                            ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                            : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                                     }`}
                             >
                                 <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                    <BookOpen className="w-3.5 h-3.5 text-teal-600" />
+                                    <BookOpen className="w-3.5 h-3.5 text-teal-500" />
                                     Guided
                                 </div>
                                 <p className="text-[10px] opacity-75 mt-0.5">1 step at a time</p>
@@ -968,12 +1106,16 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={() => setTutorMode('quiz')}
                                 className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'quiz'
-                                    ? 'border-violet-500 bg-violet-50 text-violet-900 shadow-sm'
-                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                        ? darkMode
+                                            ? 'border-violet-500 bg-violet-950/60 text-violet-200 shadow-sm'
+                                            : 'border-violet-500 bg-violet-50 text-violet-900 shadow-sm'
+                                        : darkMode
+                                            ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                            : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                                     }`}
                             >
                                 <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                    <HelpCircle className="w-3.5 h-3.5 text-violet-600" />
+                                    <HelpCircle className="w-3.5 h-3.5 text-violet-500" />
                                     Quiz Mode
                                 </div>
                                 <p className="text-[10px] opacity-75 mt-0.5">Practice MCQs</p>
@@ -992,9 +1134,17 @@ export default function VidyaMitraTutor() {
                     </div>
 
                     {savedDoubts.length === 0 ? (
-                        <div className="text-center py-8 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200">
-                            <Bookmark className="w-6 h-6 text-slate-300 mx-auto mb-2" />
-                            <p className="text-xs text-slate-500">
+                        <div
+                            className={`text-center py-8 px-4 rounded-xl border border-dashed ${darkMode
+                                    ? 'bg-slate-800/50 border-slate-700'
+                                    : 'bg-slate-50 border-slate-200'
+                                }`}
+                        >
+                            <Bookmark
+                                className={`w-6 h-6 mx-auto mb-2 ${darkMode ? 'text-slate-600' : 'text-slate-300'
+                                    }`}
+                            />
+                            <p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                                 Tap the bookmark icon on any tutor answer to save formulas and explanations here.
                             </p>
                         </div>
@@ -1003,10 +1153,18 @@ export default function VidyaMitraTutor() {
                             {savedDoubts.map((item) => (
                                 <div
                                     key={item.id}
-                                    className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-indigo-200 transition-colors"
+                                    className={`p-3 rounded-xl border transition-colors ${darkMode
+                                            ? 'bg-slate-800/70 border-slate-700 hover:border-indigo-500'
+                                            : 'bg-slate-50 border-slate-200 hover:border-indigo-200'
+                                        }`}
                                 >
                                     <div className="flex items-center justify-between mb-1">
-                                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                                        <span
+                                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${darkMode
+                                                    ? 'bg-indigo-950 text-indigo-300'
+                                                    : 'bg-indigo-100 text-indigo-700'
+                                                }`}
+                                        >
                                             {item.title} • {item.lang}
                                         </span>
                                         <button
@@ -1017,7 +1175,12 @@ export default function VidyaMitraTutor() {
                                             <Trash2 className="w-3.5 h-3.5" />
                                         </button>
                                     </div>
-                                    <p className="text-xs text-slate-700 line-clamp-3 leading-relaxed">{item.preview}</p>
+                                    <p
+                                        className={`text-xs line-clamp-3 leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'
+                                            }`}
+                                    >
+                                        {item.preview}
+                                    </p>
                                     <button
                                         onClick={() => {
                                             setMessages((prev) => [
@@ -1032,7 +1195,8 @@ export default function VidyaMitraTutor() {
                                             ]);
                                             if (window.innerWidth < 1024) setSidebarOpen(false);
                                         }}
-                                        className="mt-2 text-[11px] font-medium text-teal-700 hover:underline"
+                                        className={`mt-2 text-[11px] font-medium hover:underline ${darkMode ? 'text-teal-400' : 'text-teal-700'
+                                            }`}
                                     >
                                         Open in chat →
                                     </button>
@@ -1046,14 +1210,20 @@ export default function VidyaMitraTutor() {
             {/* ==========================================
           MAIN CHAT WORKSPACE
           ========================================== */}
-            <main className="flex-1 flex flex-col min-w-0 h-full">
+            <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
                 {/* Top Control Bar */}
-                <header className="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-20">
-                    <div className="flex items-center gap-2">
+                <header
+                    className={`border-b px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-20 shrink-0 transition-colors ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+                        }`}
+                >
+                    <div className="flex items-center gap-2 min-w-0">
                         {!sidebarOpen && (
                             <button
                                 onClick={() => setSidebarOpen(true)}
-                                className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+                                className={`p-2 rounded-lg transition-colors shrink-0 ${darkMode
+                                        ? 'hover:bg-slate-800 text-slate-300'
+                                        : 'hover:bg-slate-100 text-slate-600'
+                                    }`}
                                 aria-label="Open menu"
                             >
                                 <Menu className="w-5 h-5" />
@@ -1061,8 +1231,13 @@ export default function VidyaMitraTutor() {
                         )}
 
                         {/* Language Selector */}
-                        <div className="flex items-center gap-1.5 bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
-                            <Languages className="w-4 h-4 text-indigo-600 shrink-0" />
+                        <div
+                            className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 border ${darkMode
+                                    ? 'bg-slate-800 border-slate-700'
+                                    : 'bg-slate-100 border-slate-200'
+                                }`}
+                        >
+                            <Languages className="w-4 h-4 text-indigo-500 shrink-0" />
                             <select
                                 value={selectedLang.code}
                                 onChange={(e) => {
@@ -1072,21 +1247,61 @@ export default function VidyaMitraTutor() {
                                         clearChat(); // Switches back to the Home page
                                     }
                                 }}
-                                className="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                                className={`bg-transparent text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'
+                                    }`}
                             >
                                 {LANGUAGES.map((l) => (
-                                    <option key={l.code} value={l.code}>
+                                    <option key={l.code} value={l.code} className={darkMode ? 'bg-slate-900 text-slate-100' : ''}>
                                         {l.native} ({l.name})
                                     </option>
                                 ))}
                             </select>
+                        </div>
+
+                        {/* Subject Selector */}
+                        <div className="hidden sm:grid grid-cols-2 gap-2">
+                            <button
+                                onClick={() => {
+                                    setSubject('Maths');
+                                    setTutorMode('direct');
+                                    clearChat();
+                                }}
+                                className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${subject === 'Maths'
+                                        ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
+                                        : darkMode
+                                            ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
+                                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                    }`}
+                            >
+                                <Calculator className="w-3.5 h-3.5" />
+                                Maths
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setSubject('Science');
+                                    setTutorMode('socratic');
+                                    clearChat();
+                                }}
+                                className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${subject === 'Science'
+                                        ? 'border-teal-500 bg-teal-600 text-white shadow-sm'
+                                        : darkMode
+                                            ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
+                                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                    }`}
+                            >
+                                <FlaskConical className="w-3.5 h-3.5" />
+                                Science
+                            </button>
                         </div>
                     </div>
 
                     {messages.length > 0 && (
                         <button
                             onClick={clearChat}
-                            className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-500"
+                            className={`p-2 rounded-xl border transition-colors shrink-0 ${darkMode
+                                    ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300'
+                                    : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-500'
+                                }`}
                             title="New Chat"
                         >
                             <RefreshCw className="w-4 h-4" />
@@ -1095,19 +1310,28 @@ export default function VidyaMitraTutor() {
                 </header>
 
                 {/* Chat Messages Area */}
-                <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-5 space-y-5">
+                <div
+                    className={`flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-6 py-5 transition-colors ${darkMode ? 'bg-slate-950' : 'bg-slate-50'
+                        }`}
+                >
                     {messages.length === 0 ? (
-                        <div className="max-w-2xl mx-auto pt-4 sm:pt-10 text-center">
-                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-indigo-200 mb-5">
+                        <div className="max-w-4xl mx-auto w-full pt-4 sm:pt-10 text-center">
+                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-indigo-500/20 mb-5">
                                 <MessageSquare className="w-8 h-8" />
                             </div>
-                            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
+                            <h2
+                                className={`text-xl sm:text-2xl font-bold mb-2 ${darkMode ? 'text-slate-100' : 'text-slate-900'
+                                    }`}
+                            >
                                 {selectedLang.greeting}
                             </h2>
-                            <p className="text-sm text-slate-500 mb-6 max-w-lg mx-auto">
+                            <p
+                                className={`text-sm mb-6 max-w-lg mx-auto ${darkMode ? 'text-slate-400' : 'text-slate-500'
+                                    }`}
+                            >
                                 Ask a doubt by typing, speaking, or snapping a photo of your textbook problem.
                                 {codeMix && (
-                                    <span className="inline-block ml-1.5 text-teal-700 font-medium">
+                                    <span className="inline-block ml-1.5 text-teal-400 font-medium">
                                         (Code-Mix ON)
                                     </span>
                                 )}
@@ -1119,16 +1343,30 @@ export default function VidyaMitraTutor() {
                                     <button
                                         key={idx}
                                         onClick={() => sendMessage(sample.text)}
-                                        className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md transition-all group flex flex-col justify-between"
+                                        className={`p-4 rounded-2xl border transition-all group flex flex-col justify-between ${darkMode
+                                                ? 'bg-slate-900 border-slate-700 hover:border-indigo-400 hover:bg-slate-800/80'
+                                                : 'bg-white border-slate-200 hover:border-indigo-400 hover:shadow-md'
+                                            }`}
                                     >
                                         <div>
-                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 mb-1.5">
+                                            <span
+                                                className={`inline-flex items-center gap-1 text-[11px] font-semibold mb-1.5 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'
+                                                    }`}
+                                            >
                                                 <HelpCircle className="w-3.5 h-3.5" />
                                                 {sample.label}
                                             </span>
-                                            <p className="text-xs text-slate-700 leading-relaxed">{sample.text}</p>
+                                            <p
+                                                className={`text-xs leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'
+                                                    }`}
+                                            >
+                                                {sample.text}
+                                            </p>
                                         </div>
-                                        <span className="mt-3 text-[11px] font-semibold text-teal-600 group-hover:translate-x-0.5 transition-transform inline-block">
+                                        <span
+                                            className={`mt-3 text-[11px] font-semibold group-hover:translate-x-0.5 transition-transform inline-block ${darkMode ? 'text-teal-400' : 'text-teal-600'
+                                                }`}
+                                        >
                                             Ask now →
                                         </span>
                                     </button>
@@ -1136,16 +1374,18 @@ export default function VidyaMitraTutor() {
                             </div>
                         </div>
                     ) : (
-                        <div className="max-w-3xl mx-auto space-y-5">
+                            <div className="max-w-5xl mx-auto w-full space-y-5">
                             {messages.map((msg) => (
                                 <div
                                     key={msg.id}
-                                    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                                    className={`flex w-full min-w-0 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                                 >
                                     <div
-                                        className={`max-w-[88%] sm:max-w-[80%] rounded-2xl px-4 py-3 shadow-sm ${msg.role === 'user'
-                                            ? 'bg-indigo-600 text-white rounded-br-sm'
-                                            : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
+                                        className={`min-w-0 max-w-[92%] sm:max-w-[85%] lg:max-w-[82%] break-words rounded-2xl px-4 py-3 shadow-sm ${msg.role === 'user'
+                                                ? 'bg-indigo-600 text-white rounded-br-sm'
+                                                : darkMode
+                                                    ? 'bg-slate-900 border border-slate-700 text-slate-100 rounded-bl-sm'
+                                                    : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
                                             }`}
                                     >
                                         {msg.image && (
@@ -1160,12 +1400,25 @@ export default function VidyaMitraTutor() {
                                             <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
                                         ) : (
                                             <div>
-                                                <div className="flex items-center gap-2 mb-1.5 pb-1.5 border-b border-slate-100">
-                                                    <span className="w-5 h-5 rounded-md bg-gradient-to-br from-indigo-600 to-teal-500 text-white flex items-center justify-center">
+                                                <div
+                                                    className={`flex items-center gap-2 mb-1.5 pb-1.5 border-b ${darkMode ? 'border-slate-800' : 'border-slate-100'
+                                                        }`}
+                                                >
+                                                    <span className="w-5 h-5 rounded-md bg-gradient-to-br from-indigo-600 to-teal-500 text-white flex items-center justify-center shrink-0">
                                                         <Sparkles className="w-3 h-3" />
                                                     </span>
-                                                    <span className="text-xs font-bold text-indigo-950">VidyaMitra AI</span>
-                                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-medium">
+                                                    <span
+                                                        className={`text-xs font-bold ${darkMode ? 'text-indigo-300' : 'text-indigo-950'
+                                                            }`}
+                                                    >
+                                                        VidyaMitra AI
+                                                    </span>
+                                                    <span
+                                                        className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${darkMode
+                                                                ? 'bg-slate-800 text-slate-300'
+                                                                : 'bg-slate-100 text-slate-500'
+                                                            }`}
+                                                    >
                                                         {msg.mode === 'socratic'
                                                             ? 'Hint Mode'
                                                             : msg.mode === 'guided'
@@ -1176,18 +1429,22 @@ export default function VidyaMitraTutor() {
                                                     </span>
                                                 </div>
 
-                                                {msg.mode === 'quiz' ? (
-                                                    <QuizCard
-                                                        rawText={msg.text}
-                                                        onNextQuestion={() => sendMessage('Give me another practice quiz question on this topic.')}
-                                                    />
-                                                ) : (
+                                                    {msg.mode === 'quiz' || (msg.text && msg.text.includes('"correctIndex"')) ? (
+                                                        <QuizCard
+                                                            rawText={msg.text}
+                                                            darkMode={darkMode}
+                                                            onNextQuestion={() => sendMessage('Give me another practice quiz question on this topic.')}
+                                                        />
+                                                    ) : (
                                                     <>
-                                                        <FormattedMessage text={msg.text} />
+                                                        <FormattedMessage text={msg.text} darkMode={darkMode} />
 
                                                         {/* Guided Step-by-Step Action Buttons */}
                                                         {msg.mode === 'guided' && !isLoading && (
-                                                            <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-2">
+                                                            <div
+                                                                className={`mt-3 pt-2.5 border-t flex flex-wrap gap-2 ${darkMode ? 'border-slate-800' : 'border-slate-100'
+                                                                    }`}
+                                                            >
                                                                 <button
                                                                     onClick={() => sendMessage('Next step')}
                                                                     className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 transition-colors"
@@ -1196,13 +1453,19 @@ export default function VidyaMitraTutor() {
                                                                 </button>
                                                                 <button
                                                                     onClick={() => sendMessage('Give me a hint for this step')}
-                                                                    className="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition-colors"
+                                                                    className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${darkMode
+                                                                            ? 'bg-amber-950/50 border-amber-800 text-amber-200 hover:bg-amber-900/60'
+                                                                            : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+                                                                        }`}
                                                                 >
                                                                     💡 Give Hint
                                                                 </button>
                                                                 <button
                                                                     onClick={() => sendMessage('Show full solution')}
-                                                                    className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors"
+                                                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${darkMode
+                                                                            ? 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                                                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                                                        }`}
                                                                 >
                                                                     Show Full Solution
                                                                 </button>
@@ -1215,7 +1478,11 @@ export default function VidyaMitraTutor() {
 
                                         {/* Message Footer Actions */}
                                         <div
-                                            className={`mt-2 pt-1.5 flex items-center justify-between text-[10px] ${msg.role === 'user' ? 'text-indigo-200' : 'text-slate-400 border-t border-slate-50'
+                                            className={`mt-2 pt-1.5 flex items-center justify-between text-[10px] ${msg.role === 'user'
+                                                    ? 'text-indigo-200'
+                                                    : darkMode
+                                                        ? 'text-slate-400 border-t border-slate-800'
+                                                        : 'text-slate-400 border-t border-slate-50'
                                                 }`}
                                         >
                                             <span>{msg.timestamp}</span>
@@ -1224,8 +1491,12 @@ export default function VidyaMitraTutor() {
                                                     <button
                                                         onClick={() => toggleSpeak(msg)}
                                                         className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${speakingMsgId === msg.id
-                                                            ? 'bg-teal-100 text-teal-700 font-semibold'
-                                                            : 'hover:bg-slate-100 text-slate-500'
+                                                                ? darkMode
+                                                                    ? 'bg-teal-900/60 text-teal-300 font-semibold'
+                                                                    : 'bg-teal-100 text-teal-700 font-semibold'
+                                                                : darkMode
+                                                                    ? 'hover:bg-slate-800 text-slate-400'
+                                                                    : 'hover:bg-slate-100 text-slate-500'
                                                             }`}
                                                         title="Listen to explanation"
                                                     >
@@ -1244,8 +1515,12 @@ export default function VidyaMitraTutor() {
                                                     <button
                                                         onClick={() => toggleSaveDoubt(msg)}
                                                         className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${isSaved(msg.id)
-                                                            ? 'bg-indigo-100 text-indigo-700 font-semibold'
-                                                            : 'hover:bg-slate-100 text-slate-500'
+                                                                ? darkMode
+                                                                    ? 'bg-indigo-900/60 text-indigo-300 font-semibold'
+                                                                    : 'bg-indigo-100 text-indigo-700 font-semibold'
+                                                                : darkMode
+                                                                    ? 'hover:bg-slate-800 text-slate-400'
+                                                                    : 'hover:bg-slate-100 text-slate-500'
                                                             }`}
                                                         title="Save to bookmarks"
                                                     >
@@ -1270,7 +1545,12 @@ export default function VidyaMitraTutor() {
 
                             {isLoading && (
                                 <div className="flex justify-start">
-                                    <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm flex items-center gap-2.5 text-sm text-slate-500">
+                                    <div
+                                        className={`rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm border flex items-center gap-2.5 text-sm ${darkMode
+                                                ? 'bg-slate-900 border-slate-700 text-slate-300'
+                                                : 'bg-white border-slate-200 text-slate-500'
+                                            }`}
+                                    >
                                         <div className="flex gap-1">
                                             <span className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '0ms' }} />
                                             <span className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '150ms' }} />
@@ -1288,7 +1568,7 @@ export default function VidyaMitraTutor() {
 
                 {/* Error Toast */}
                 {errorMsg && (
-                    <div className="max-w-3xl mx-auto w-full px-4 mb-2">
+                    <div className="max-w-5xl mx-auto w-full px-4 mb-2 shrink-0">
                         <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-3 py-2 rounded-xl flex items-center justify-between">
                             <span>{errorMsg}</span>
                             <button onClick={() => setErrorMsg('')} className="p-0.5 hover:bg-rose-100 rounded">
@@ -1299,26 +1579,43 @@ export default function VidyaMitraTutor() {
                 )}
 
                 {/* Composer Input Bar */}
-                <footer className="bg-white border-t border-slate-200 p-3 sm:p-4">
-                    <div className="max-w-3xl mx-auto">
+                <footer
+                    className={`border-t p-3 sm:p-4 shrink-0 transition-colors ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+                        }`}
+                >
+                    <div className="max-w-5xl mx-auto w-full">
                         {/* Image Preview Pill */}
                         {imagePreview && (
-                            <div className="mb-2.5 inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                            <div
+                                className={`mb-2.5 inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl border ${darkMode
+                                        ? 'bg-indigo-950/60 border-indigo-800 text-indigo-200'
+                                        : 'bg-indigo-50 border-indigo-200 text-indigo-900'
+                                    }`}
+                            >
                                 <img src={imagePreview} alt="Preview" className="w-10 h-10 rounded-lg object-cover" />
-                                <span className="text-xs font-medium text-indigo-900">Photo attached (Snap-and-Solve)</span>
+                                <span className="text-xs font-medium">Photo attached (Snap-and-Solve)</span>
                                 <button
                                     onClick={() => {
                                         setImagePreview(null);
                                         setImageBase64(null);
                                     }}
-                                    className="p-1 rounded-full hover:bg-indigo-200 text-indigo-700"
+                                    className={`p-1 rounded-full ${darkMode
+                                            ? 'hover:bg-indigo-900 text-indigo-300'
+                                            : 'hover:bg-indigo-200 text-indigo-700'
+                                        }`}
                                 >
                                     <X className="w-3.5 h-3.5" />
                                 </button>
                             </div>
                         )}
 
-                        <div className="flex items-end gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
+                        {/* Single Dark/Light Aware Input Bar */}
+                        <div
+                            className={`flex items-end gap-2 border rounded-2xl p-2 focus-within:border-indigo-500 focus-within:ring-2 transition-all ${darkMode
+                                    ? 'bg-slate-800 border-slate-700 focus-within:ring-indigo-500/20'
+                                    : 'bg-slate-50 border-slate-200 focus-within:ring-indigo-100'
+                                }`}
+                        >
                             {/* Snap-and-Solve Photo Upload */}
                             <input
                                 type="file"
@@ -1329,7 +1626,10 @@ export default function VidyaMitraTutor() {
                             />
                             <button
                                 onClick={() => fileInputRef.current?.click()}
-                                className="p-2.5 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors shrink-0"
+                                className={`p-2.5 rounded-xl transition-colors shrink-0 ${darkMode
+                                        ? 'text-slate-400 hover:text-indigo-400 hover:bg-slate-700'
+                                        : 'text-slate-500 hover:text-indigo-600 hover:bg-indigo-50'
+                                    }`}
                                 title="Upload textbook problem photo"
                             >
                                 <Camera className="w-5 h-5" />
@@ -1339,8 +1639,10 @@ export default function VidyaMitraTutor() {
                             <button
                                 onClick={toggleVoiceInput}
                                 className={`p-2.5 rounded-xl transition-colors shrink-0 ${isListening
-                                    ? 'bg-rose-500 text-white animate-pulse'
-                                    : 'text-slate-500 hover:text-teal-600 hover:bg-teal-50'
+                                        ? 'bg-rose-500 text-white animate-pulse'
+                                        : darkMode
+                                            ? 'text-slate-400 hover:text-teal-400 hover:bg-slate-700'
+                                            : 'text-slate-500 hover:text-teal-600 hover:bg-teal-50'
                                     }`}
                                 title={`Speak in ${selectedLang.name}`}
                             >
@@ -1358,8 +1660,9 @@ export default function VidyaMitraTutor() {
                                         sendMessage();
                                     }
                                 }}
-                                placeholder={`Ask your doubt ...`}
-                                className="flex-1 bg-transparent resize-none text-sm text-slate-800 placeholder-slate-400 focus:outline-none py-2.5 max-h-28"
+                                placeholder="Ask your doubt ..."
+                                className={`flex-1 bg-transparent resize-none text-sm placeholder-slate-400 focus:outline-none py-2.5 max-h-28 ${darkMode ? 'text-slate-100' : 'text-slate-800'
+                                    }`}
                             />
 
                             {/* Send Button */}
@@ -1374,10 +1677,15 @@ export default function VidyaMitraTutor() {
                         </div>
 
                         {/* Footer Credit */}
-                        <div className="bg-white border-t border-slate-200 py-2.5 px-4 text-center">
-                            <p className="text-xs text-slate-500">
+                        <div
+                            className={`border-t py-2.5 px-4 text-center mt-2 transition-colors ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+                                }`}
+                        >
+                            <p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                                 @2026 Design and Developed by{' '}
-                                <span className="font-semibold text-slate-900">Suresh Naidu</span>
+                                <span className={`font-semibold ${darkMode ? 'text-slate-200' : 'text-slate-900'}`}>
+                                    Suresh Naidu Kakarla
+                                </span>
                             </p>
                         </div>
                     </div>

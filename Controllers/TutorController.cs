@@ -592,7 +592,9 @@ public class TutorController : ControllerBase
         {
             modeRule = @"Use Interactive Quiz Mode:
 Generate 1 multiple-choice practice question on the requested topic aligned with the selected Board and Class.
-Respond ONLY with a clean JSON block wrapped in ```json ... ``` using this exact shape (no extra text outside the code block):
+IMPORTANT: Respond ONLY with a valid JSON object wrapped in ```json ... ```.
+Do NOT write any greeting, explanation, intro sentence, or extra text before or after the JSON block.
+Use this exact structure:
 ```json
 {
   ""question"": ""Question text here in the selected language (with inline $...$ LaTeX if needed)"",
