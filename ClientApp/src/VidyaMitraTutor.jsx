@@ -903,6 +903,7 @@ export default function VidyaMitraTutor() {
                     className={`p-4 border-b space-y-4 ${darkMode ? 'border-slate-800' : 'border-slate-100'
                         }`}
                 >
+                    
                     {/* Class & Board Selectors */}
                     <div className="grid grid-cols-2 gap-2">
                         <div>
@@ -1216,7 +1217,7 @@ export default function VidyaMitraTutor() {
                     className={`border-b px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-20 shrink-0 transition-colors ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                         }`}
                 >
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
                         {!sidebarOpen && (
                             <button
                                 onClick={() => setSidebarOpen(true)}
@@ -1259,14 +1260,14 @@ export default function VidyaMitraTutor() {
                         </div>
 
                         {/* Subject Selector */}
-                        <div className="hidden sm:grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-1.5 sm:gap-2 shrink-0">
                             <button
                                 onClick={() => {
                                     setSubject('Maths');
                                     setTutorMode('direct');
                                     clearChat();
                                 }}
-                                className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${subject === 'Maths'
+                                className={`flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${subject === 'Maths'
                                         ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
                                         : darkMode
                                             ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -1282,7 +1283,7 @@ export default function VidyaMitraTutor() {
                                     setTutorMode('socratic');
                                     clearChat();
                                 }}
-                                className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${subject === 'Science'
+                                className={`flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${subject === 'Science'
                                         ? 'border-teal-500 bg-teal-600 text-white shadow-sm'
                                         : darkMode
                                             ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
