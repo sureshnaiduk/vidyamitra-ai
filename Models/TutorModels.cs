@@ -24,4 +24,5 @@ public class TutorResponse
     public string Language { get; set; } = string.Empty;
     public List<string> KeyFormulas { get; set; } = new();
     public bool IsDemo { get; set; }
+    public bool IsTruncated { get; set; }
 }

@@ -7,6 +7,7 @@ import 'katex/dist/katex.min.css';
 import React, { useState, useEffect, useRef } from 'react';
 import {
     Send,
+    Square,
     Mic,
     MicOff,
     Camera,
@@ -31,6 +32,7 @@ import {
     Sun,
     Moon,
 } from 'lucide-react';
+
 
 // ==========================================
 // 1. CONFIGURATION & LOCALIZATION DATA
@@ -562,6 +564,17 @@ export default function VidyaMitraTutor() {
     const [voiceMode, setVoiceMode] = useState(false);
     const voiceModeRef = useRef(false);
     const [tutorMode, setTutorMode] = useState('direct'); // 'direct' | 'socratic' | 'guided' | 'quiz'
+    const abortControllerRef = useRef(null);
+    const stoppedByUserRef = useRef(false);
+
+    const stopGeneration = () => {
+        stoppedByUserRef.current = true;
+        if (abortControllerRef.current) {
+            abortControllerRef.current.abort();
+            abortControllerRef.current = null;
+        }
+        setIsLoading(false);
+    };
 
     // Dark Theme (default ON for first-time visitors)
     const [darkMode, setDarkMode] = useState(() => {
@@ -578,6 +591,7 @@ export default function VidyaMitraTutor() {
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
+    const [failedRequest, setFailedRequest] = useState(null);
 
     // Image upload state (Snap-and-Solve)
     const [imagePreview, setImagePreview] = useState(null);
@@ -691,9 +705,35 @@ export default function VidyaMitraTutor() {
         };
     }, []);
 
+    const retryMessage = (aiMsgId) => {
+        if (isLoading) return;
+
+        const msgIndex = messages.findIndex((m) => m.id === aiMsgId);
+        if (msgIndex <= 0) return;
+
+        // Find the user message right before this AI reply
+        let userMsg = null;
+        for (let i = msgIndex - 1; i >= 0; i--) {
+            if (messages[i].role === 'user') {
+                userMsg = messages[i];
+                break;
+            }
+        }
+        if (!userMsg) return;
+
+        // Remove the old truncated AI message (and anything after it)
+        setMessages((prev) => prev.slice(0, msgIndex));
+
+        // Re-send the same question (small timeout ensures state updates cleanly)
+        setTimeout(() => {
+            sendMessage(userMsg.text);
+        }, 0);
+    };
+
     // ==========================================
     // 4. ASP.NET CORE BACKEND INTEGRATION
     // ==========================================
+    
     const sendMessage = async (overrideText) => {
         const textToSend = (overrideText !== undefined ? overrideText : input).trim();
         if (!textToSend && !imageBase64) return;
@@ -715,6 +755,12 @@ export default function VidyaMitraTutor() {
         setImageBase64(null);
         setIsLoading(true);
 
+        // Setup AbortController for Stop button + 45s timeout
+        stoppedByUserRef.current = false;
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
+        const timeoutId = setTimeout(() => controller.abort(), 45000);
+
         try {
             const apiBase = import.meta.env.VITE_API_URL || '';
             const history = messages.map((m) => ({
@@ -725,6 +771,7 @@ export default function VidyaMitraTutor() {
             const response = await fetch(`${apiBase}/api/tutor/ask`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
+                signal: controller.signal,
                 body: JSON.stringify({
                     question: `[${board} Class ${grade} ${subject}] ${userMessage.text}`,
                     language: selectedLang.name,
@@ -737,18 +784,22 @@ export default function VidyaMitraTutor() {
                 }),
             });
 
+            clearTimeout(timeoutId);
+            abortControllerRef.current = null;
+
             if (!response.ok) {
                 if (response.status === 429 || response.status === 503) {
                     throw new Error('VidyaMitraAI Server is busy right now. Please try again in a few seconds.');
                 }
                 throw new Error('VidyaMitraAI Server is busy. Please try again in a moment.');
             }
-
+            
             const data = await response.json();
             const aiMessage = {
                 id: (Date.now() + 1).toString(),
                 role: 'assistant',
                 text: data.answer,
+                isTruncated: Boolean(data.isTruncated),
                 lang: selectedLang.name,
                 subject,
                 grade,
@@ -789,7 +840,37 @@ export default function VidyaMitraTutor() {
                 window.speechSynthesis.speak(utterance);
             }
         } catch (err) {
-            setErrorMsg(err.message || 'VidyaMitraAI Server is busy right now. Please try again in a moment.');
+            clearTimeout(timeoutId);
+            abortControllerRef.current = null;
+
+            // If user clicked Stop manually, show a calm message and don't log an error
+            if (err.name === 'AbortError' && stoppedByUserRef.current) {
+                setErrorMsg('Response stopped.');
+                setFailedRequest({
+                    text: userMessage.text,
+                    base64: currentBase64,
+                    preview: userMessage.image,
+                });
+                return;
+            }
+
+            const isTimeout = err.name === 'AbortError';
+            const isOffline = !navigator.onLine;
+
+            setErrorMsg(
+                isOffline
+                    ? 'No internet connection. Please check your network and tap Retry.'
+                    : isTimeout
+                        ? 'Request took too long on your connection. Please tap Retry.'
+                        : err.message || 'VidyaMitraAI Server is busy right now. Please try again in a moment.'
+            );
+
+            // Save the failed request so the user can retry without retyping
+            setFailedRequest({
+                text: userMessage.text,
+                base64: currentBase64,
+                preview: userMessage.image,
+            });
             console.error('Tutor API error:', err);
         } finally {
             setIsLoading(false);
@@ -1068,7 +1149,7 @@ export default function VidyaMitraTutor() {
                     </button>
 
                     <p className="fixed bottom-6 text-[10px] text-slate-500 tracking-wider">
-                        @2026 Design and Developed by <span className="text-slate-300 font-semibold">Rohith Naidu Kakarla</span>
+                        @2026 Design and Developed by <span className="text-slate-300 font-semibold">Suresh Naidu Kakarla</span>
                     </p>
                 </div>
             </div>
@@ -1515,23 +1596,40 @@ export default function VidyaMitraTutor() {
                         </div>
                     </div>
 
-                    {messages.length > 0 && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                        {/* Dark / Light Mode Toggle */}
                         <button
-                            onClick={clearChat}
+                            onClick={() => setDarkMode((prev) => !prev)}
                             className={`p-2 rounded-xl border transition-colors shrink-0 ${darkMode
-                                ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300'
-                                : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-500'
+                                ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-amber-400'
+                                : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-600'
                                 }`}
-                            title="New Chat"
+                            title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                            aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                         >
-                            <RefreshCw className="w-4 h-4" />
+                            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                         </button>
-                    )}
+
+                        {/* New Chat / Refresh */}
+                        {messages.length > 0 && (
+                            <button
+                                onClick={clearChat}
+                                className={`p-2 rounded-xl border transition-colors shrink-0 ${darkMode
+                                    ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300'
+                                    : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-500'
+                                    }`}
+                                title="New Chat"
+                                aria-label="New Chat"
+                            >
+                                <RefreshCw className="w-4 h-4" />
+                            </button>
+                        )}
+                    </div>
                 </header>
 
                 {/* Chat Messages Area */}
                 <div
-                    className={`flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-6 py-5 transition-colors ${darkMode ? 'bg-slate-950' : 'bg-slate-50'
+                    className={`flex-1 overflow-y-auto overflow-x-hidden px-5 sm:px-6 py-5 transition-colors ${darkMode ? 'bg-slate-950' : 'bg-slate-50'
                         }`}
                 >
                     {messages.length === 0 ? (
@@ -1708,6 +1806,35 @@ export default function VidyaMitraTutor() {
                                             <span>{msg.timestamp}</span>
                                             {msg.role === 'assistant' && (
                                                 <div className="flex items-center gap-1">
+                                                    {msg.isTruncated && (
+                                                        <>
+                                                            {/* Continue (if truncated) */}
+                                                            <button
+                                                                onClick={() => sendMessage('Continue from where you stopped.')}
+                                                                disabled={isLoading}
+                                                                className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors disabled:opacity-40 ${darkMode
+                                                                    ? 'hover:bg-slate-800 text-teal-400'
+                                                                    : 'hover:bg-slate-100 text-teal-600'
+                                                                    }`}
+                                                                title="Continue truncated response"
+                                                            >
+                                                                Continue →
+                                                            </button>
+                                                        </>
+                                                    )}
+                                                    {/* Retry / Resubmit */}
+                                                    <button
+                                                        onClick={() => retryMessage(msg.id)}
+                                                        disabled={isLoading}
+                                                        className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors disabled:opacity-40 ${darkMode
+                                                            ? 'hover:bg-slate-800 text-slate-400'
+                                                            : 'hover:bg-slate-100 text-slate-500'
+                                                            }`}
+                                                        title="Regenerate this answer"
+                                                    >
+                                                        <RefreshCw className="w-3.5 h-3.5" />
+                                                        Retry
+                                                    </button>
                                                     <button
                                                         onClick={() => toggleSpeak(msg)}
                                                         className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${speakingMsgId === msg.id
@@ -1800,7 +1927,7 @@ export default function VidyaMitraTutor() {
 
                 {/* Composer Input Bar */}
                 <footer
-                    className={`border-t p-3 sm:p-4 shrink-0 transition-colors ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+                    className={`border-t p-5 sm:p-4 shrink-0 transition-colors ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                         }`}
                 >
                     <div className="max-w-5xl mx-auto w-full">
@@ -1885,15 +2012,31 @@ export default function VidyaMitraTutor() {
                                     }`}
                             />
 
-                            {/* Send Button */}
-                            <button
-                                onClick={() => sendMessage()}
-                                disabled={isLoading || (!input.trim() && !imageBase64)}
-                                className="p-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 text-white hover:opacity-95 disabled:opacity-40 transition-all shrink-0 shadow-sm"
-                                title="Send doubt"
-                            >
-                                <Send className="w-5 h-5" />
-                            </button>
+                            {/* Send / Stop Button */}
+                            {isLoading ? (
+                                <button
+                                    type="button"
+                                    onClick={stopGeneration}
+                                    className={`p-2.5 rounded-xl border flex items-center justify-center transition-all shrink-0 shadow-sm ${darkMode
+                                            ? 'bg-slate-800 border-slate-700 text-slate-100 hover:bg-slate-700'
+                                            : 'bg-slate-100 border-slate-200 text-slate-800 hover:bg-slate-200'
+                                        }`}
+                                    title="Stop generating"
+                                    aria-label="Stop generating"
+                                >
+                                    <Square className="w-5 h-5 fill-current" />
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => sendMessage()}
+                                    disabled={!input.trim() && !imageBase64}
+                                    className="p-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 text-white hover:opacity-95 disabled:opacity-40 transition-all shrink-0 shadow-sm"
+                                    title="Send doubt"
+                                >
+                                    <Send className="w-5 h-5" />
+                                </button>
+                            )}
                         </div>
 
                         {/* Footer Credit */}
@@ -1928,8 +2071,8 @@ export default function VidyaMitraTutor() {
                 >
                     <div
                         className={`w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden ${darkMode
-                                ? 'bg-slate-900 border-slate-700 text-slate-100'
-                                : 'bg-white border-slate-200 text-slate-900'
+                            ? 'bg-slate-900 border-slate-700 text-slate-100'
+                            : 'bg-white border-slate-200 text-slate-900'
                             }`}
                         onClick={(e) => e.stopPropagation()}
                     >

@@ -1,0 +1,1 @@
+import{v as r}from"./index-DGims_Kv.js";async function n(i,o,c,s){if(!i.ascii&&!o.loadAscii)return;const t=i[r];t&&!s.has(i)&&s.set(i,await t());const e=i.ascii?.bind(i)??c.hook;if(e||!o.loadAscii)return e;const a=await o.loadAscii();if(typeof a!="function")throw new TypeError(`The ascii entry of "${o.id}" has no ascii function`);return c.hook=a,a}export{n as loadAscii};

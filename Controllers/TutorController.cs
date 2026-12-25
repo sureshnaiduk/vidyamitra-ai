@@ -161,14 +161,18 @@ public class TutorController : ControllerBase
 
         var responseBody = await response.Content.ReadAsStringAsync();
         using var doc = JsonDocument.Parse(responseBody);
-        var answerText = doc.RootElement
-            .GetProperty("candidates")[0]
+
+        var candidate = doc.RootElement.GetProperty("candidates")[0];
+
+        var answerText = candidate
             .GetProperty("content")
             .GetProperty("parts")[0]
             .GetProperty("text")
             .GetString() ?? "No response generated.";
 
-        // Ensure Telugu brand name is always spelled accurately
+        bool isTruncated = candidate.TryGetProperty("finishReason", out var finishReasonProp)
+            && finishReasonProp.GetString() == "MAX_TOKENS";
+
         // Ensure Telugu brand name is always spelled accurately
         answerText = Regex.Replace(answerText, @"విద్యా?నిత్ర|విద్య\s*నిత్ర", "విద్యా మిత్ర");
 
@@ -182,7 +186,8 @@ public class TutorController : ControllerBase
         {
             Answer = answerText,
             Language = request.Language,
-            IsDemo = false
+            IsDemo = false,
+            IsTruncated = isTruncated
         });
     }
 
