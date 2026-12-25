@@ -604,6 +604,8 @@ export default function VidyaMitraTutor() {
         typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
     );
 
+    const [showUpdates, setShowUpdates] = useState(false);
+
     const messagesEndRef = useRef(null);
 
     // Persist board
@@ -1899,16 +1901,93 @@ export default function VidyaMitraTutor() {
                             className={`border-t py-2.5 px-4 text-center mt-2 transition-colors ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                                 }`}
                         >
-                            <p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                                @2026 Design and Developed by{' '}
-                                <span className={`font-semibold ${darkMode ? 'text-slate-200' : 'text-slate-900'}`}>
-                                    Suresh Naidu Kakarla
+                            <p className={`text-xs flex flex-wrap items-center justify-center gap-2 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                                <span>
+                                    @2026 Design and Developed by{' '}
+                                    <span className={`font-semibold ${darkMode ? 'text-slate-200' : 'text-slate-900'}`}>
+                                        Suresh Naidu Kakarla
+                                    </span>
                                 </span>
+                                <span className="opacity-40">•</span>
+                                <button
+                                    onClick={() => setShowUpdates(true)}
+                                    className={`font-semibold underline-offset-2 hover:underline ${darkMode ? 'text-teal-400' : 'text-indigo-600'
+                                        }`}
+                                >
+                                    v1.0 • What&apos;s New &amp; v2 Roadmap
+                                </button>
                             </p>
                         </div>
                     </div>
                 </footer>
             </main>
+            {showUpdates && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+                    onClick={() => setShowUpdates(false)}
+                >
+                    <div
+                        className={`w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden ${darkMode
+                                ? 'bg-slate-900 border-slate-700 text-slate-100'
+                                : 'bg-white border-slate-200 text-slate-900'
+                            }`}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Header */}
+                        <div className="px-5 py-4 bg-gradient-to-r from-indigo-700 to-teal-600 text-white flex items-center justify-between">
+                            <div>
+                                <h3 className="font-bold text-base">VidyaMitra AI • Release Notes</h3>
+                                <p className="text-[11px] text-indigo-100">Current Release: v1.0.0</p>
+                            </div>
+                            <button
+                                onClick={() => setShowUpdates(false)}
+                                className="p-1.5 rounded-lg hover:bg-white/20"
+                                aria-label="Close release notes"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        {/* Content */}
+                        <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto text-sm">
+                            {/* v1.0 Features */}
+                            <div>
+                                <span className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2.5 ${darkMode ? 'bg-teal-950 text-teal-300' : 'bg-teal-50 text-teal-700'
+                                    }`}>
+                                    ✅ Live in v1.0
+                                </span>
+                                <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'
+                                    }`}>
+                                    <li><strong>Local-Language STEM Tutor</strong> (Telugu, Hindi, Tamil, Kannada, Malayalam &amp; English) for Classes 6–12</li>
+                                    <li><strong>Multi-Board Support</strong>: NCERT, CBSE, ICSE, and State Board</li>
+                                    <li><strong>4 Tutor Modes</strong>: Step-by-Step, Hint (Socratic), Guided, and Interactive Quiz (MCQs)</li>
+                                    <li><strong>Snap-and-Solve</strong>: Upload textbook problem photos for instant help</li>
+                                    <li><strong>Voice Input &amp; Read-Aloud</strong> with Hands-Free Voice Mode</li>
+                                    <li><strong>Visual Learning</strong>: Crisp LaTeX math equations, Mermaid flowcharts &amp; diagrams</li>
+                                    <li><strong>Interactive Labs</strong>: Live Ohm&apos;s Law &amp; Quadratic Equation simulations</li>
+                                    <li><strong>Code-Mix Mode</strong> (STEM terms in English), Saved Doubts bookmarks &amp; Dark/Light theme</li>
+                                </ul>
+                            </div>
+
+                            {/* v2 Roadmap */}
+                            <div className={`pt-4 border-t ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+                                <span className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2.5 ${darkMode ? 'bg-indigo-950 text-indigo-300' : 'bg-indigo-50 text-indigo-700'
+                                    }`}>
+                                    🚀 Coming Soon in v2
+                                </span>
+                                <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'
+                                    }`}>
+                                    <li><strong>More Subjects</strong>: Physics, Chemistry, Biology, Social Studies, English &amp; Computer Science</li>
+                                    <li><strong>More Indian Languages</strong>: Marathi, Bengali, Gujarati, Punjabi, Odia &amp; Urdu</li>
+                                    <li><strong>Labeled Textbook Diagrams</strong>: Anatomical &amp; scientific illustrations (e.g., Human Body, Plant Cell)</li>
+                                    <li><strong>More Interactive Simulations</strong>: Mirror ray diagrams, Pendulum &amp; Pythagoras lab</li>
+                                    <li><strong>Study Tools</strong>: Flashcards from Saved Doubts, Export/Print Notes (PDF) &amp; Chat History</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
