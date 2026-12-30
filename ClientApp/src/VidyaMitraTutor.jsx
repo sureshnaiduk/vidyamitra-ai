@@ -566,6 +566,7 @@ export default function VidyaMitraTutor() {
     const [tutorMode, setTutorMode] = useState('direct'); // 'direct' | 'socratic' | 'guided' | 'quiz'
     const abortControllerRef = useRef(null);
     const stoppedByUserRef = useRef(false);
+    const [sidebarTab, setSidebarTab] = useState('settings'); // 'settings' | 'saved'
 
     const stopGeneration = () => {
         stoppedByUserRef.current = true;
@@ -1173,14 +1174,14 @@ export default function VidyaMitraTutor() {
             )}
 
             {/* ==========================================
-          SIDEBAR: SETTINGS & SAVED DOUBTS
-          ========================================== */}
+    SIDEBAR: SETTINGS & SAVED DOUBTS
+    ========================================== */}
             <aside
                 className={`fixed lg:relative inset-y-0 left-0 z-40 border-r flex flex-col transition-all duration-300 ease-in-out shrink-0 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                     } ${sidebarOpen ? 'translate-x-0 w-80' : '-translate-x-full lg:translate-x-0 lg:w-0 lg:overflow-hidden lg:border-r-0'}`}
             >
                 {/* Brand Header */}
-                <div className="p-4 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-indigo-700 to-teal-600 text-white whitespace-nowrap">
+                <div className="p-4 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-indigo-700 to-teal-600 text-white whitespace-nowrap shrink-0">
                     <div className="flex items-center gap-2.5">
                         <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
                             <Sparkles className="w-5 h-5 text-white" />
@@ -1191,6 +1192,7 @@ export default function VidyaMitraTutor() {
                         </div>
                     </div>
                     <button
+                        type="button"
                         onClick={() => setSidebarOpen(false)}
                         className="p-1.5 rounded-lg hover:bg-white/20"
                         aria-label="Close sidebar"
@@ -1199,310 +1201,376 @@ export default function VidyaMitraTutor() {
                     </button>
                 </div>
 
-                {/* Learning Preferences */}
+                {/* Two Main Regions: Settings | Saved Doubts */}
                 <div
-                    className={`p-4 border-b space-y-4 ${darkMode ? 'border-slate-800' : 'border-slate-100'
+                    className={`grid grid-cols-2 gap-1 p-1.5 mx-4 mt-3 rounded-xl border shrink-0 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'
                         }`}
                 >
-                    {/* Class & Board Selectors */}
-                    <div className="grid grid-cols-2 gap-2">
-                        <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                                Class
-                            </p>
-                            <div
-                                className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 border ${darkMode
-                                    ? 'bg-slate-800 border-slate-700'
-                                    : 'bg-slate-50 border-slate-200'
-                                    }`}
-                            >
-                                <GraduationCap className="w-4 h-4 text-teal-500 shrink-0" />
-                                <select
-                                    value={grade}
-                                    onChange={(e) => setGrade(Number(e.target.value))}
-                                    className={`w-full bg-transparent text-xs font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'
-                                        }`}
-                                    aria-label="Select class"
-                                >
-                                    {GRADES.map((g) => (
-                                        <option key={g} value={g} className={darkMode ? 'bg-slate-900 text-slate-100' : ''}>
-                                            Class {g}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
-
-                        <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                                Board
-                            </p>
-                            <div
-                                className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 border ${darkMode
-                                    ? 'bg-slate-800 border-slate-700'
-                                    : 'bg-slate-50 border-slate-200'
-                                    }`}
-                            >
-                                <BookOpen className="w-4 h-4 text-amber-500 shrink-0" />
-                                <select
-                                    value={board}
-                                    onChange={(e) => {
-                                        setBoard(e.target.value);
-                                        clearChat();
-                                    }}
-                                    className={`w-full bg-transparent text-xs font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'
-                                        }`}
-                                    aria-label="Select curriculum board"
-                                >
-                                    {BOARDS.map((b) => (
-                                        <option key={b} value={b} className={darkMode ? 'bg-slate-900 text-slate-100' : ''}>
-                                            {b}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Code-Mix Toggle */}
-                    <div
-                        className={`flex items-center justify-between p-3 rounded-xl border ${darkMode
-                            ? 'bg-indigo-950/40 border-indigo-800/60'
-                            : 'bg-indigo-50/70 border-indigo-100'
+                    <button
+                        type="button"
+                        onClick={() => setSidebarTab('settings')}
+                        className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${sidebarTab === 'settings'
+                                ? darkMode
+                                    ? 'bg-slate-800 text-white shadow-sm'
+                                    : 'bg-white text-slate-900 shadow-sm'
+                                : darkMode
+                                    ? 'text-slate-400 hover:text-slate-200'
+                                    : 'text-slate-500 hover:text-slate-700'
                             }`}
                     >
-                        <div className="pr-2">
-                            <p className={`text-xs font-semibold ${darkMode ? 'text-indigo-200' : 'text-indigo-950'}`}>
-                                Code-Mix Mode
-                            </p>
-                            <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                                Keep STEM terms in English
-                            </p>
-                        </div>
-                        <button
-                            onClick={() => setCodeMix(!codeMix)}
-                            className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${codeMix ? 'bg-teal-600 justify-end' : darkMode ? 'bg-slate-700 justify-start' : 'bg-slate-300 justify-start'
-                                }`}
-                            aria-label="Toggle Code-Mix Mode"
-                        >
-                            <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
-                        </button>
-                    </div>
+                        Settings
+                    </button>
 
-                    {/* Hands-Free Voice Mode Toggle */}
-                    <div
-                        className={`flex items-center justify-between p-3 rounded-xl border ${darkMode
-                            ? 'bg-teal-950/40 border-teal-800/60'
-                            : 'bg-teal-50/70 border-teal-100'
+                    <button
+                        type="button"
+                        onClick={() => setSidebarTab('saved')}
+                        className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${sidebarTab === 'saved'
+                                ? darkMode
+                                    ? 'bg-slate-800 text-white shadow-sm'
+                                    : 'bg-white text-slate-900 shadow-sm'
+                                : darkMode
+                                    ? 'text-slate-400 hover:text-slate-200'
+                                    : 'text-slate-500 hover:text-slate-700'
                             }`}
                     >
-                        <div className="pr-2">
-                            <p className={`text-xs font-semibold ${darkMode ? 'text-teal-200' : 'text-teal-950'}`}>
-                                Hands-Free Voice Mode
-                            </p>
-                            <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                                Auto-speak &amp; auto-listen
-                            </p>
-                        </div>
-                        <button
-                            onClick={() => setVoiceMode((prev) => !prev)}
-                            className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${voiceMode ? 'bg-teal-600 justify-end' : darkMode ? 'bg-slate-700 justify-start' : 'bg-slate-300 justify-start'
-                                }`}
-                            aria-label="Toggle Hands-Free Voice Mode"
-                        >
-                            <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
-                        </button>
-                    </div>
-
-                    {/* Theme Toggle (Light / Dark) */}
-                    <div
-                        className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${darkMode
-                            ? 'bg-slate-800/80 border-slate-700'
-                            : 'bg-slate-50 border-slate-200'
-                            }`}
-                    >
-                        <div className="pr-2 flex items-center gap-2">
-                            {darkMode ? (
-                                <Moon className="w-4 h-4 text-amber-400 shrink-0" />
-                            ) : (
-                                <Sun className="w-4 h-4 text-amber-500 shrink-0" />
-                            )}
-                            <div>
-                                <p className={`text-xs font-semibold ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}>
-                                    {darkMode ? 'Dark Mode' : 'Light Mode'}
-                                </p>
-                                <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                                    Switch app theme
-                                </p>
-                            </div>
-                        </div>
-                        <button
-                            onClick={() => setDarkMode((prev) => !prev)}
-                            className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${darkMode ? 'bg-indigo-600 justify-end' : 'bg-slate-300 justify-start'
-                                }`}
-                            aria-label="Toggle Dark Mode"
-                        >
-                            <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
-                        </button>
-                    </div>
-
-                    {/* Tutor Mode Toggle */}
-                    <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Tutor Mode</p>
-                        <div className="grid grid-cols-2 gap-2">
-                            <button
-                                onClick={() => setTutorMode('socratic')}
-                                className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'socratic'
-                                    ? darkMode
-                                        ? 'border-amber-500 bg-amber-950/50 text-amber-200 shadow-sm'
-                                        : 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm'
-                                    : darkMode
-                                        ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                    <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-                                    Hint Mode
-                                </div>
-                                <p className="text-[10px] opacity-75 mt-0.5">Socratic guide</p>
-                            </button>
-
-                            <button
-                                onClick={() => setTutorMode('direct')}
-                                className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'direct'
-                                    ? darkMode
-                                        ? 'border-indigo-500 bg-indigo-950/60 text-indigo-200 shadow-sm'
-                                        : 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm'
-                                    : darkMode
-                                        ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                    <ListChecks className="w-3.5 h-3.5 text-indigo-500" />
-                                    Step-by-Step
-                                </div>
-                                <p className="text-[10px] opacity-75 mt-0.5">Full solution</p>
-                            </button>
-
-                            <button
-                                onClick={() => setTutorMode('guided')}
-                                className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'guided'
-                                    ? darkMode
-                                        ? 'border-teal-500 bg-teal-950/60 text-teal-200 shadow-sm'
-                                        : 'border-teal-500 bg-teal-50 text-teal-900 shadow-sm'
-                                    : darkMode
-                                        ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                    <BookOpen className="w-3.5 h-3.5 text-teal-500" />
-                                    Guided
-                                </div>
-                                <p className="text-[10px] opacity-75 mt-0.5">1 step at a time</p>
-                            </button>
-
-                            <button
-                                onClick={() => setTutorMode('quiz')}
-                                className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'quiz'
-                                    ? darkMode
-                                        ? 'border-violet-500 bg-violet-950/60 text-violet-200 shadow-sm'
-                                        : 'border-violet-500 bg-violet-50 text-violet-900 shadow-sm'
-                                    : darkMode
-                                        ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                    <HelpCircle className="w-3.5 h-3.5 text-violet-500" />
-                                    Quiz Mode
-                                </div>
-                                <p className="text-[10px] opacity-75 mt-0.5">Practice MCQs</p>
-                            </button>
-                        </div>
-                    </div>
+                        <Bookmark className="w-3.5 h-3.5" />
+                        Saved ({savedDoubts.length})
+                    </button>
                 </div>
 
-                {/* Saved Doubts & Formulas */}
+                {/* Active Tab Region */}
                 <div className="flex-1 overflow-y-auto p-4">
-                    <div className="flex items-center justify-between mb-3">
-                        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                            <Bookmark className="w-3.5 h-3.5" />
-                            Saved Doubts ({savedDoubts.length})
-                        </h2>
-                    </div>
-
-                    {savedDoubts.length === 0 ? (
-                        <div
-                            className={`text-center py-8 px-4 rounded-xl border border-dashed ${darkMode
-                                ? 'bg-slate-800/50 border-slate-700'
-                                : 'bg-slate-50 border-slate-200'
-                                }`}
-                        >
-                            <Bookmark
-                                className={`w-6 h-6 mx-auto mb-2 ${darkMode ? 'text-slate-600' : 'text-slate-300'
-                                    }`}
-                            />
-                            <p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                                Tap the bookmark icon on any tutor answer to save formulas and explanations here.
-                            </p>
-                        </div>
-                    ) : (
-                        <div className="space-y-2.5">
-                            {savedDoubts.map((item) => (
-                                <div
-                                    key={item.id}
-                                    className={`p-3 rounded-xl border transition-colors ${darkMode
-                                        ? 'bg-slate-800/70 border-slate-700 hover:border-indigo-500'
-                                        : 'bg-slate-50 border-slate-200 hover:border-indigo-200'
-                                        }`}
-                                >
-                                    <div className="flex items-center justify-between mb-1">
-                                        <span
-                                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${darkMode
-                                                ? 'bg-indigo-950 text-indigo-300'
-                                                : 'bg-indigo-100 text-indigo-700'
-                                                }`}
-                                        >
-                                            {item.title} • {item.lang}
-                                        </span>
-                                        <button
-                                            onClick={() => deleteSavedDoubt(item.id)}
-                                            className="text-slate-400 hover:text-rose-500 p-0.5"
-                                            title="Remove bookmark"
-                                        >
-                                            <Trash2 className="w-3.5 h-3.5" />
-                                        </button>
-                                    </div>
-                                    <p
-                                        className={`text-xs line-clamp-3 leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'
-                                            }`}
-                                    >
-                                        {item.preview}
+                    {sidebarTab === 'settings' ? (
+                        /* Learning Preferences */
+                        <div className="space-y-4">
+                            {/* Class & Board Selectors */}
+                            <div className="grid grid-cols-2 gap-2">
+                                <div>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                                        Class
                                     </p>
-                                    <button
-                                        onClick={() => {
-                                            setMessages((prev) => [
-                                                ...prev,
-                                                {
-                                                    id: Date.now().toString(),
-                                                    role: 'assistant',
-                                                    text: item.fullText,
-                                                    lang: item.lang,
-                                                    timestamp: 'Saved Note',
-                                                },
-                                            ]);
-                                            if (window.innerWidth < 1024) setSidebarOpen(false);
-                                        }}
-                                        className={`mt-2 text-[11px] font-medium hover:underline ${darkMode ? 'text-teal-400' : 'text-teal-700'
+                                    <div
+                                        className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 border ${darkMode
+                                                ? 'bg-slate-800 border-slate-700'
+                                                : 'bg-slate-50 border-slate-200'
                                             }`}
                                     >
-                                        Open in chat →
+                                        <GraduationCap className="w-4 h-4 text-teal-500 shrink-0" />
+                                        <select
+                                            value={grade}
+                                            onChange={(e) => setGrade(Number(e.target.value))}
+                                            className={`w-full bg-transparent text-xs font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'
+                                                }`}
+                                            aria-label="Select class"
+                                        >
+                                            {GRADES.map((g) => (
+                                                <option
+                                                    key={g}
+                                                    value={g}
+                                                    className={darkMode ? 'bg-slate-900 text-slate-100' : ''}
+                                                >
+                                                    Class {g}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                                        Board
+                                    </p>
+                                    <div
+                                        className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 border ${darkMode
+                                                ? 'bg-slate-800 border-slate-700'
+                                                : 'bg-slate-50 border-slate-200'
+                                            }`}
+                                    >
+                                        <BookOpen className="w-4 h-4 text-amber-500 shrink-0" />
+                                        <select
+                                            value={board}
+                                            onChange={(e) => {
+                                                setBoard(e.target.value);
+                                                clearChat();
+                                            }}
+                                            className={`w-full bg-transparent text-xs font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'
+                                                }`}
+                                            aria-label="Select curriculum board"
+                                        >
+                                            {BOARDS.map((b) => (
+                                                <option
+                                                    key={b}
+                                                    value={b}
+                                                    className={darkMode ? 'bg-slate-900 text-slate-100' : ''}
+                                                >
+                                                    {b}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Code-Mix Toggle */}
+                            <div
+                                className={`flex items-center justify-between p-3 rounded-xl border ${darkMode
+                                        ? 'bg-indigo-950/40 border-indigo-800/60'
+                                        : 'bg-indigo-50/70 border-indigo-100'
+                                    }`}
+                            >
+                                <div className="pr-2">
+                                    <p className={`text-xs font-semibold ${darkMode ? 'text-indigo-200' : 'text-indigo-950'}`}>
+                                        Code-Mix Mode
+                                    </p>
+                                    <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                                        Keep STEM terms in English
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setCodeMix(!codeMix)}
+                                    className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${codeMix
+                                            ? 'bg-teal-600 justify-end'
+                                            : darkMode
+                                                ? 'bg-slate-700 justify-start'
+                                                : 'bg-slate-300 justify-start'
+                                        }`}
+                                    aria-label="Toggle Code-Mix Mode"
+                                >
+                                    <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
+                                </button>
+                            </div>
+
+                            {/* Hands-Free Voice Mode Toggle */}
+                            <div
+                                className={`flex items-center justify-between p-3 rounded-xl border ${darkMode
+                                        ? 'bg-teal-950/40 border-teal-800/60'
+                                        : 'bg-teal-50/70 border-teal-100'
+                                    }`}
+                            >
+                                <div className="pr-2">
+                                    <p className={`text-xs font-semibold ${darkMode ? 'text-teal-200' : 'text-teal-950'}`}>
+                                        Hands-Free Voice Mode
+                                    </p>
+                                    <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                                        Auto-speak &amp; auto-listen
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setVoiceMode((prev) => !prev)}
+                                    className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${voiceMode
+                                            ? 'bg-teal-600 justify-end'
+                                            : darkMode
+                                                ? 'bg-slate-700 justify-start'
+                                                : 'bg-slate-300 justify-start'
+                                        }`}
+                                    aria-label="Toggle Hands-Free Voice Mode"
+                                >
+                                    <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
+                                </button>
+                            </div>
+
+                            {/* Theme Toggle (Light / Dark) */}
+                            <div
+                                className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${darkMode
+                                        ? 'bg-slate-800/80 border-slate-700'
+                                        : 'bg-slate-50 border-slate-200'
+                                    }`}
+                            >
+                                <div className="pr-2 flex items-center gap-2">
+                                    {darkMode ? (
+                                        <Moon className="w-4 h-4 text-amber-400 shrink-0" />
+                                    ) : (
+                                        <Sun className="w-4 h-4 text-amber-500 shrink-0" />
+                                    )}
+                                    <div>
+                                        <p className={`text-xs font-semibold ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}>
+                                            {darkMode ? 'Dark Mode' : 'Light Mode'}
+                                        </p>
+                                        <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                                            Switch app theme
+                                        </p>
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setDarkMode((prev) => !prev)}
+                                    className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${darkMode ? 'bg-indigo-600 justify-end' : 'bg-slate-300 justify-start'
+                                        }`}
+                                    aria-label="Toggle Dark Mode"
+                                >
+                                    <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
+                                </button>
+                            </div>
+
+                            {/* Tutor Mode Toggle */}
+                            <div>
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                                    Tutor Mode
+                                </p>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setTutorMode('socratic')}
+                                        className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'socratic'
+                                                ? darkMode
+                                                    ? 'border-amber-500 bg-amber-950/50 text-amber-200 shadow-sm'
+                                                    : 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm'
+                                                : darkMode
+                                                    ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                            }`}
+                                    >
+                                        <div className="flex items-center gap-1.5 font-semibold text-xs">
+                                            <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+                                            Hint Mode
+                                        </div>
+                                        <p className="text-[10px] opacity-75 mt-0.5">Socratic guide</p>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setTutorMode('direct')}
+                                        className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'direct'
+                                                ? darkMode
+                                                    ? 'border-indigo-500 bg-indigo-950/60 text-indigo-200 shadow-sm'
+                                                    : 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm'
+                                                : darkMode
+                                                    ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                            }`}
+                                    >
+                                        <div className="flex items-center gap-1.5 font-semibold text-xs">
+                                            <ListChecks className="w-3.5 h-3.5 text-indigo-500" />
+                                            Step-by-Step
+                                        </div>
+                                        <p className="text-[10px] opacity-75 mt-0.5">Full solution</p>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setTutorMode('guided')}
+                                        className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'guided'
+                                                ? darkMode
+                                                    ? 'border-teal-500 bg-teal-950/60 text-teal-200 shadow-sm'
+                                                    : 'border-teal-500 bg-teal-50 text-teal-900 shadow-sm'
+                                                : darkMode
+                                                    ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                            }`}
+                                    >
+                                        <div className="flex items-center gap-1.5 font-semibold text-xs">
+                                            <BookOpen className="w-3.5 h-3.5 text-teal-500" />
+                                            Guided
+                                        </div>
+                                        <p className="text-[10px] opacity-75 mt-0.5">1 step at a time</p>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setTutorMode('quiz')}
+                                        className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'quiz'
+                                                ? darkMode
+                                                    ? 'border-violet-500 bg-violet-950/60 text-violet-200 shadow-sm'
+                                                    : 'border-violet-500 bg-violet-50 text-violet-900 shadow-sm'
+                                                : darkMode
+                                                    ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                            }`}
+                                    >
+                                        <div className="flex items-center gap-1.5 font-semibold text-xs">
+                                            <HelpCircle className="w-3.5 h-3.5 text-violet-500" />
+                                            Quiz Mode
+                                        </div>
+                                        <p className="text-[10px] opacity-75 mt-0.5">Practice MCQs</p>
                                     </button>
                                 </div>
-                            ))}
+                            </div>
+                        </div>
+                    ) : (
+                        /* Saved Doubts & Formulas */
+                        <div className="h-full flex flex-col">
+                            <div className="flex items-center justify-between mb-3 shrink-0">
+                                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                                    <Bookmark className="w-3.5 h-3.5" />
+                                    Saved Doubts ({savedDoubts.length})
+                                </h2>
+                            </div>
+
+                            {savedDoubts.length === 0 ? (
+                                <div
+                                    className={`text-center py-8 px-4 rounded-xl border border-dashed ${darkMode
+                                            ? 'bg-slate-800/50 border-slate-700'
+                                            : 'bg-slate-50 border-slate-200'
+                                        }`}
+                                >
+                                    <Bookmark
+                                        className={`w-6 h-6 mx-auto mb-2 ${darkMode ? 'text-slate-600' : 'text-slate-300'
+                                            }`}
+                                    />
+                                    <p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                                        Tap the bookmark icon on any tutor answer to save formulas and explanations here.
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="space-y-2.5">
+                                    {savedDoubts.map((item) => (
+                                        <div
+                                            key={item.id}
+                                            className={`p-3 rounded-xl border transition-colors ${darkMode
+                                                    ? 'bg-slate-800/70 border-slate-700 hover:border-indigo-500'
+                                                    : 'bg-slate-50 border-slate-200 hover:border-indigo-200'
+                                                }`}
+                                        >
+                                            <div className="flex items-center justify-between mb-1">
+                                                <span
+                                                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${darkMode
+                                                            ? 'bg-indigo-950 text-indigo-300'
+                                                            : 'bg-indigo-100 text-indigo-700'
+                                                        }`}
+                                                >
+                                                    {item.title} • {item.lang}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => deleteSavedDoubt(item.id)}
+                                                    className="text-slate-400 hover:text-rose-500 p-0.5"
+                                                    title="Remove bookmark"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
+                                            <p
+                                                className={`text-xs line-clamp-3 leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'
+                                                    }`}
+                                            >
+                                                {item.preview}
+                                            </p>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setMessages((prev) => [
+                                                        ...prev,
+                                                        {
+                                                            id: Date.now().toString(),
+                                                            role: 'assistant',
+                                                            text: item.fullText,
+                                                            lang: item.lang,
+                                                            timestamp: 'Saved Note',
+                                                        },
+                                                    ]);
+                                                    if (window.innerWidth < 1024) setSidebarOpen(false);
+                                                }}
+                                                className={`mt-2 text-[11px] font-medium hover:underline ${darkMode ? 'text-teal-400' : 'text-teal-700'
+                                                    }`}
+                                            >
+                                                Open in chat →
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     )}
                 </div>
