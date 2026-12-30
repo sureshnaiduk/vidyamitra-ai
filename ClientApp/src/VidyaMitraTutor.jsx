@@ -1149,7 +1149,7 @@ export default function VidyaMitraTutor() {
                     </button>
 
                     <p className="fixed bottom-6 text-[10px] text-slate-500 tracking-wider">
-                        @2026 Design and Developed by <span className="text-slate-300 font-semibold">Suresh Naidu Kakarla</span>
+                        @2026 Design and Developed by <span className="text-slate-300 font-semibold">Rohith Naidu Kakarla</span>
                     </p>
                 </div>
             </div>
@@ -2048,7 +2048,7 @@ export default function VidyaMitraTutor() {
                                 <span>
                                     @2026 Design and Developed by{' '}
                                     <span className={`font-semibold ${darkMode ? 'text-slate-200' : 'text-slate-900'}`}>
-                                        Suresh Naidu Kakarla
+                                        Rohith Naidu Kakarla
                                     </span>
                                 </span>
                                 <span className="opacity-40">•</span>
