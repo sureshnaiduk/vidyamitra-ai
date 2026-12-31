@@ -1,6 +1,7 @@
 import mermaid from 'mermaid';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
+import remarkGfm from 'remark-gfm';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 
@@ -20,6 +21,11 @@ import {
     BookOpen,
     Calculator,
     FlaskConical,
+    Atom,
+    Dna,
+    Globe,
+    BookText,
+    Code2,
     Lightbulb,
     ListChecks,
     Menu,
@@ -31,23 +37,48 @@ import {
     MessageSquare,
     Sun,
     Moon,
+    Layers,
+    Printer,
+    History,
+    ChevronLeft,
+    ChevronRight,
+    Shuffle,
+    ZoomIn,
+    ZoomOut,
 } from 'lucide-react';
 
 
 // ==========================================
 // 1. CONFIGURATION & LOCALIZATION DATA
 // ==========================================
+const APP_VERSION = 'v2.0.0';
+
 const LANGUAGES = [
-    { code: 'te', name: 'Telugu', native: 'తెలుగు', speechLang: 'te-IN', welcome: 'స్వాగతం • Welcome!', greeting: 'నమస్కారం! ఈరోజు మీరు ఏ Maths లేదా Science డౌట్ అడగాలనుకుంటున్నారు?' },
-    { code: 'hi', name: 'Hindi', native: 'हिन्दी', speechLang: 'hi-IN', welcome: 'स्वागत है • Welcome!', greeting: 'नमस्ते! आज आप Maths या Science में क्या समझना चाहते हैं?' },
-    { code: 'ta', name: 'Tamil', native: 'தமிழ்', speechLang: 'ta-IN', welcome: 'வரவேற்கிறோம் • Welcome!', greeting: 'வணக்கம்! இன்று நீங்கள் எந்த Maths அல்லது Science சந்தேகத்தைக் கேட்க விரும்புகிறீர்கள்?' },
-    { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', speechLang: 'kn-IN', welcome: 'ಸ್ವಾಗತ • Welcome!', greeting: 'ನಮಸ್ಕಾರ! ಇಂದು ನೀವು ಯಾವ Maths ಅಥವಾ Science ಪ್ರಶ್ನೆಯನ್ನು ಕೇಳಲು ಬಯಸುತ್ತೀರಿ?' },
-    { code: 'ml', name: 'Malayalam', native: 'മലയാളം', speechLang: 'ml-IN', welcome: 'സ്വാഗതം • Welcome!', greeting: 'നമസ്കാരം! ഇന്ന് നിങ്ങൾക്ക് ഏത് Maths അല്ലെങ്കിൽ Science സംശയമാണ് ചോദിക്കേണ്ടത്?' },
-    { code: 'en', name: 'English', native: 'English', speechLang: 'en-IN', welcome: 'Welcome!', greeting: 'Hello! Which Maths or Science concept can I help you master today?' },
+    { code: 'te', name: 'Telugu', native: 'తెలుగు', speechLang: 'te-IN', welcome: 'స్వాగతం • Welcome!', greeting: 'నమస్కారం! ఈరోజు మీరు ఏ డౌట్ అడగాలనుకుంటున్నారు?', nextLabel: 'తదుపరి అన్వేషించండి' },
+    { code: 'hi', name: 'Hindi', native: 'हिन्दी', speechLang: 'hi-IN', welcome: 'स्वागत है • Welcome!', greeting: 'नमस्ते! आज आप क्या समझना चाहते हैं?', nextLabel: 'आगे जानें' },
+    { code: 'ta', name: 'Tamil', native: 'தமிழ்', speechLang: 'ta-IN', welcome: 'வரவேற்கிறோம் • Welcome!', greeting: 'வணக்கம்! இன்று நீங்கள் எந்த சந்தேகத்தைக் கேட்க விரும்புகிறீர்கள்?', nextLabel: 'மேலும் அறிய' },
+    { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', speechLang: 'kn-IN', welcome: 'ಸ್ವಾಗತ • Welcome!', greeting: 'ನಮಸ್ಕಾರ! ಇಂದು ನೀವು ಯಾವ ಪ್ರಶ್ನೆಯನ್ನು ಕೇಳಲು ಬಯಸುತ್ತೀರಿ?', nextLabel: 'ಮುಂದೆ ನೋಡಿ' },
+    { code: 'ml', name: 'Malayalam', native: 'മലയാളം', speechLang: 'ml-IN', welcome: 'സ്വാഗതം • Welcome!', greeting: 'നമസ്കാരം! ഇന്ന് നിങ്ങൾക്ക് ഏത് സംശയമാണ് ചോദിക്കേണ്ടത്?', nextLabel: 'അടുത്തത് അറിയുക' },
+    { code: 'en', name: 'English', native: 'English', speechLang: 'en-IN', welcome: 'Welcome!', greeting: 'Hello! Which concept can I help you master today?', nextLabel: 'Explore next' },
+    { code: 'mr', name: 'Marathi', native: 'मराठी', speechLang: 'mr-IN', welcome: 'स्वागत आहे • Welcome!', greeting: 'नमस्कार! आज तुम्हाला कोणता प्रश्न विचारायचा आहे?', nextLabel: 'पुढे जाणून घ्या' },
+    { code: 'bn', name: 'Bengali', native: 'বাংলা', speechLang: 'bn-IN', welcome: 'স্বাগতম • Welcome!', greeting: 'নমস্কার! আজ আপনি কোন বিষয়টি বুঝতে চান?', nextLabel: 'আরও জানুন' },
+    { code: 'gu', name: 'Gujarati', native: 'ગુજરાતી', speechLang: 'gu-IN', welcome: 'સ્વાગત છે • Welcome!', greeting: 'નમસ્તે! આજે તમે કયો પ્રશ્ન પૂછવા માંગો છો?', nextLabel: 'આગળ જાણો' },
+    { code: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ', speechLang: 'pa-IN', welcome: 'ਜੀ ਆਇਆਂ ਨੂੰ • Welcome!', greeting: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ! ਅੱਜ ਤੁਸੀਂ ਕਿਹੜਾ ਸਵਾਲ ਪੁੱਛਣਾ ਚਾਹੁੰਦੇ ਹੋ?', nextLabel: 'ਅੱਗੇ ਜਾਣੋ' },
+    { code: 'or', name: 'Odia', native: 'ଓଡ଼ିଆ', speechLang: 'or-IN', welcome: 'ସ୍ୱାଗତ • Welcome!', greeting: 'ନମସ୍କାର! ଆଜି ଆପଣ କେଉଁ ପ୍ରଶ୍ନ ପଚାରିବାକୁ ଚାହୁଁଛନ୍ତି?', nextLabel: 'ଆଗକୁ ଜାଣନ୍ତୁ' },
+    { code: 'ur', name: 'Urdu', native: 'اردو', speechLang: 'ur-IN', dir: 'rtl', welcome: 'خوش آمدید • Welcome!', greeting: 'السلام علیکم! آج آپ کون سا سوال پوچھنا چاہتے ہیں؟', nextLabel: 'مزید جانیں' },
+];
+
+const SUBJECTS = [
+    { id: 'Maths', label: 'Maths', icon: Calculator, defaultMode: 'direct', activeClass: 'border-indigo-500 bg-indigo-600 text-white' },
+    { id: 'Physics', label: 'Physics', icon: Atom, defaultMode: 'direct', activeClass: 'border-sky-500 bg-sky-600 text-white' },
+    { id: 'Chemistry', label: 'Chemistry', icon: FlaskConical, defaultMode: 'direct', activeClass: 'border-emerald-500 bg-emerald-600 text-white' },
+    { id: 'Biology', label: 'Biology', icon: Dna, defaultMode: 'socratic', activeClass: 'border-lime-500 bg-lime-600 text-white' },
+    { id: 'Social Studies', label: 'Social Studies', icon: Globe, defaultMode: 'socratic', activeClass: 'border-amber-500 bg-amber-600 text-white' },
+    { id: 'English', label: 'English', icon: BookText, defaultMode: 'socratic', activeClass: 'border-rose-500 bg-rose-600 text-white' },
+    { id: 'Computer Science', label: 'Computer Science', icon: Code2, defaultMode: 'direct', activeClass: 'border-violet-500 bg-violet-600 text-white' },
 ];
 
 const BOARDS = ['NCERT', 'CBSE', 'ICSE', 'State Board'];
-
 const GRADES = [6, 7, 8, 9, 10, 11, 12];
 
 const SAMPLE_PROMPTS = {
@@ -77,42 +108,412 @@ const SAMPLE_PROMPTS = {
             { label: 'Pythagoras Theorem', text: 'Pythagoras theorem എന്നാൽ എന്താണ്? ഒരു real-life ഉദാഹരണത്തിലൂടെ വിശദീകരിക്കാമോ?' },
             { label: 'Trigonometry Basics', text: 'sin θ, cos θ, tan θ എന്നിവ എളുപ്പത്തിൽ ഓർമ്മിക്കുന്നത് എങ്ങനെ?' },
         ],
+        mr: [
+            { label: 'Quadratic Equations', text: 'x² - 5x + 6 = 0 हे quadratic equation सोप्या पद्धतीने कसे सोडवायचे?' },
+            { label: 'Pythagoras Theorem', text: 'Pythagoras theorem म्हणजे काय? एका दैनंदिन उदाहरणासह स्पष्ट करा.' },
+            { label: 'Trigonometry Basics', text: 'sin θ, cos θ, tan θ सहज कसे लक्षात ठेवायचे?' },
+        ],
+        bn: [
+            { label: 'Quadratic Equations', text: 'x² - 5x + 6 = 0 এই quadratic equation সহজে কীভাবে সমাধান করব?' },
+            { label: 'Pythagoras Theorem', text: 'Pythagoras theorem কী? একটি বাস্তব উদাহরণসহ ব্যাখ্যা করো।' },
+            { label: 'Trigonometry Basics', text: 'sin θ, cos θ, tan θ সহজে মনে রাখার উপায় কী?' },
+        ],
+        gu: [
+            { label: 'Quadratic Equations', text: 'x² - 5x + 6 = 0 આ quadratic equation સરળતાથી કેવી રીતે ઉકેલવું?' },
+            { label: 'Pythagoras Theorem', text: 'Pythagoras theorem શું છે? એક રોજિંદા ઉદાહરણ સાથે સમજાવો.' },
+            { label: 'Trigonometry Basics', text: 'sin θ, cos θ, tan θ સરળતાથી કેવી રીતે યાદ રાખવા?' },
+        ],
+        pa: [
+            { label: 'Quadratic Equations', text: 'x² - 5x + 6 = 0 ਇਸ quadratic equation ਨੂੰ ਆਸਾਨੀ ਨਾਲ ਕਿਵੇਂ ਹੱਲ ਕਰੀਏ?' },
+            { label: 'Pythagoras Theorem', text: 'Pythagoras theorem ਕੀ ਹੈ? ਇੱਕ ਰੋਜ਼ਾਨਾ ਉਦਾਹਰਣ ਨਾਲ ਸਮਝਾਓ।' },
+            { label: 'Trigonometry Basics', text: 'sin θ, cos θ, tan θ ਨੂੰ ਆਸਾਨੀ ਨਾਲ ਕਿਵੇਂ ਯਾਦ ਰੱਖੀਏ?' },
+        ],
+        or: [
+            { label: 'Quadratic Equations', text: 'x² - 5x + 6 = 0 ଏହି quadratic equation କୁ ସହଜରେ କିପରି ସମାଧାନ କରିବି?' },
+            { label: 'Pythagoras Theorem', text: 'Pythagoras theorem କଣ? ଏକ ଦୈନନ୍ଦିନ ଉଦାହରଣ ସହିତ ବୁଝାନ୍ତୁ।' },
+            { label: 'Trigonometry Basics', text: 'sin θ, cos θ, tan θ କୁ ସହଜରେ କିପରି ମନେ ରଖିବି?' },
+        ],
+        ur: [
+            { label: 'Quadratic Equations', text: 'x² - 5x + 6 = 0 اس quadratic equation کو آسانی سے کیسے حل کریں؟' },
+            { label: 'Pythagoras Theorem', text: 'Pythagoras theorem کیا ہے؟ ایک روزمرہ مثال کے ساتھ وضاحت کریں۔' },
+            { label: 'Trigonometry Basics', text: 'sin θ, cos θ, tan θ کو آسانی سے کیسے یاد رکھیں؟' },
+        ],
         en: [
             { label: 'Quadratic Equations', text: 'How do I easily solve the quadratic equation x² - 5x + 6 = 0?' },
-            { label: 'Pythagoras Theorem', text: 'Explain Pythagoras theorem with a simple real-life example.' },
+            { label: 'Pythagoras Theorem', text: 'Explain Pythagoras theorem with a simple real-life example and simulation.' },
             { label: 'Trigonometry Basics', text: 'What is the easiest trick to remember sin θ, cos θ, and tan θ?' },
         ],
     },
-    Science: {
+    Physics: {
         te: [
-            { label: 'Photosynthesis', text: 'Photosynthesis అంటే ఏమిటి? మొక్కలు ఆహారం ఎలా తయారు చేసుకుంటాయి?' },
-            { label: "Newton's Laws", text: "Newton's 3 laws of motion ని రోజువారీ ఉదాహరణలతో వివరించండి." },
             { label: "Ohm's Law", text: "Ohm's Law (V = IR) అంటే ఏమిటి? Circuit లో ఇది ఎలా పనిచేస్తుంది?" },
+            { label: 'Mirror Ray Diagram', text: 'Concave mirror లో image formation ని ray diagram తో వివరించండి.' },
+            { label: 'Simple Pendulum', text: 'Simple pendulum లో string length మారితే time period ఎలా మారుతుంది?' },
         ],
         hi: [
-            { label: 'Photosynthesis', text: 'Photosynthesis क्या होता है? पौधे अपना भोजन कैसे बनाते हैं?' },
-            { label: "Newton's Laws", text: "Newton's 3 laws of motion को रोज़मर्रा के उदाहरणों के साथ समझाएँ।" },
             { label: "Ohm's Law", text: "Ohm's Law (V = IR) क्या है और यह circuit में कैसे काम करता है?" },
+            { label: 'Mirror Ray Diagram', text: 'Concave mirror में image formation को ray diagram के साथ समझाएँ।' },
+            { label: 'Simple Pendulum', text: 'Simple pendulum की लंबाई बदलने से उसका time period कैसे बदलता है?' },
         ],
         ta: [
-            { label: 'Photosynthesis', text: 'Photosynthesis என்றால் என்ன? தாவரங்கள் எப்படி உணவு தயாரிக்கின்றன?' },
-            { label: "Newton's Laws", text: "Newton's 3 laws of motion-ஐ அன்றாட உதாரணங்களுடன் விளக்குங்கள்." },
             { label: "Ohm's Law", text: "Ohm's Law (V = IR) என்றால் என்ன? இது circuit-ல் எப்படி செயல்படுகிறது?" },
+            { label: 'Mirror Ray Diagram', text: 'Concave mirror-ல் image formation-ஐ ray diagram மூலம் விளக்குங்கள்.' },
+            { label: 'Simple Pendulum', text: 'Simple pendulum கயிற்றின் நீளம் மாறினால் time period எப்படி மாறும்?' },
         ],
         kn: [
-            { label: 'Photosynthesis', text: 'Photosynthesis ಎಂದರೇನು? ಸಸ್ಯಗಳು ತಮ್ಮ ಆಹಾರವನ್ನು ಹೇಗೆ ತಯಾರಿಸುತ್ತವೆ?' },
-            { label: "Newton's Laws", text: "Newton's 3 laws of motion ಅನ್ನು ದೈನಂದಿನ ಉದಾಹರಣೆಗಳೊಂದಿಗೆ ವಿವರಿಸಿ." },
             { label: "Ohm's Law", text: "Ohm's Law (V = IR) ಎಂದರೇನು? ಇದು circuit ನಲ್ಲಿ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?" },
+            { label: 'Mirror Ray Diagram', text: 'Concave mirror ನಲ್ಲಿ image formation ಅನ್ನು ray diagram ಮೂಲಕ ವಿವರಿಸಿ.' },
+            { label: 'Simple Pendulum', text: 'Simple pendulum ನ ದಾರದ ಉದ್ದ ಬದಲಾದರೆ time period ಹೇಗೆ ಬದಲಾಗುತ್ತದೆ?' },
         ],
         ml: [
-            { label: 'Photosynthesis', text: 'Photosynthesis എന്നാൽ എന്താണ്? സസ്യങ്ങൾ എങ്ങനെയാണ് ആഹാരം ഉണ്ടാക്കുന്നത്?' },
-            { label: "Newton's Laws", text: "Newton's 3 laws of motion നിത്യജീവിതത്തിലെ ഉദാഹരണങ്ങളിലൂടെ വിശദീകരിക്കാമോ?" },
             { label: "Ohm's Law", text: "Ohm's Law (V = IR) എന്നാൽ എന്താണ്? ഇത് circuit-ൽ എങ്ങനെ പ്രവർത്തിക്കുന്നു?" },
+            { label: 'Mirror Ray Diagram', text: 'Concave mirror-ലെ image formation ഒരു ray diagram ഉപയോഗിച്ച് വിശദീകരിക്കുക.' },
+            { label: 'Simple Pendulum', text: 'Simple pendulum-ന്റെ നീളം മാറിയാൽ time period എങ്ങനെ മാറും?' },
+        ],
+        mr: [
+            { label: "Ohm's Law", text: "Ohm's Law (V = IR) म्हणजे काय आणि ते circuit मध्ये कसे काम करते?" },
+            { label: 'Mirror Ray Diagram', text: 'Concave mirror मध्ये image formation चे ray diagram सह स्पष्टीकरण द्या.' },
+            { label: 'Simple Pendulum', text: 'Simple pendulum ची लांबी बदलल्यास त्याचा time period कसा बदलतो?' },
+        ],
+        bn: [
+            { label: "Ohm's Law", text: "Ohm's Law (V = IR) কী এবং এটি circuit-এ কীভাবে কাজ করে?" },
+            { label: 'Mirror Ray Diagram', text: 'Concave mirror-এ image formation একটি ray diagram-এর মাধ্যমে ব্যাখ্যা করো।' },
+            { label: 'Simple Pendulum', text: 'Simple pendulum-এর দৈর্ঘ্য পরিবর্তন হলে তার time period কীভাবে পরিবর্তিত হয়?' },
+        ],
+        gu: [
+            { label: "Ohm's Law", text: "Ohm's Law (V = IR) શું છે અને તે circuit માં કેવી રીતે કામ કરે છે?" },
+            { label: 'Mirror Ray Diagram', text: 'Concave mirror માં image formation ને ray diagram સાથે સમજાવો.' },
+            { label: 'Simple Pendulum', text: 'Simple pendulum ની લંબાઈ બદલવાથી તેનો time period કેવી રીતે બદલાય છે?' },
+        ],
+        pa: [
+            { label: "Ohm's Law", text: "Ohm's Law (V = IR) ਕੀ ਹੈ ਅਤੇ ਇਹ circuit ਵਿੱਚ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ?" },
+            { label: 'Mirror Ray Diagram', text: 'Concave mirror ਵਿੱਚ image formation ਨੂੰ ray diagram ਨਾਲ ਸਮਝਾਓ।' },
+            { label: 'Simple Pendulum', text: 'Simple pendulum ਦੀ ਲੰਬਾਈ ਬਦਲਣ ਨਾਲ ਉਸਦਾ time period ਕਿਵੇਂ ਬਦਲਦਾ ਹੈ?' },
+        ],
+        or: [
+            { label: "Ohm's Law", text: "Ohm's Law (V = IR) କଣ ଏବଂ ଏହା circuit ରେ କିପରି କାମ କରେ?" },
+            { label: 'Mirror Ray Diagram', text: 'Concave mirror ରେ image formation କୁ ray diagram ସହିତ ବୁଝାନ୍ତୁ।' },
+            { label: 'Simple Pendulum', text: 'Simple pendulum ର ଦୈର୍ଘ୍ୟ ବଦଳିଲେ ଏହାର time period କିପରି ବଦଳେ?' },
+        ],
+        ur: [
+            { label: "Ohm's Law", text: "Ohm's Law (V = IR) کیا ہے اور یہ circuit میں کیسے کام کرتا ہے؟" },
+            { label: 'Mirror Ray Diagram', text: 'Concave mirror میں image formation کو ray diagram کے ساتھ واضح کریں۔' },
+            { label: 'Simple Pendulum', text: 'Simple pendulum کی لمبائی بدلنے سے اس کا time period کیسے بدلتا ہے؟' },
         ],
         en: [
-            { label: 'Photosynthesis', text: 'What is photosynthesis and how do plants make their food?' },
-            { label: "Newton's Laws", text: "Explain Newton's 3 laws of motion with everyday examples." },
             { label: "Ohm's Law", text: "What is Ohm's Law (V = IR) and how does it work in a circuit?" },
+            { label: 'Mirror Ray Diagram', text: 'Explain image formation by a concave mirror using a ray diagram.' },
+            { label: 'Simple Pendulum', text: 'How does string length affect the time period of a simple pendulum?' },
+        ],
+    },
+    Chemistry: {
+        te: [
+            { label: 'Balancing Equations', text: 'H₂ + O₂ → H₂O అనే chemical equation ని step by step గా ఎలా balance చేయాలి?' },
+            { label: 'Acids & Bases', text: 'pH scale అంటే ఏమిటి? Acids మరియు bases ఎలా react అవుతాయి?' },
+            { label: 'Periodic Trends', text: 'Periodic table లో ఒక period మరియు group లో atomic size ఎలా మారుతుంది?' },
+        ],
+        hi: [
+            { label: 'Balancing Equations', text: 'H₂ + O₂ → H₂O इस chemical equation को step by step कैसे balance करें?' },
+            { label: 'Acids & Bases', text: 'pH scale क्या होता है और acids तथा bases आपस में कैसे react करते हैं?' },
+            { label: 'Periodic Trends', text: 'Periodic table में एक period और group में atomic size कैसे बदलता है?' },
+        ],
+        ta: [
+            { label: 'Balancing Equations', text: 'H₂ + O₂ → H₂O என்ற chemical equation-ஐ step by step எப்படி balance செய்வது?' },
+            { label: 'Acids & Bases', text: 'pH scale என்றால் என்ன? Acids மற்றும் bases எப்படி react செய்கின்றன?' },
+            { label: 'Periodic Trends', text: 'Periodic table-ல் ஒரு period மற்றும் group-ல் atomic size எப்படி மாறுகிறது?' },
+        ],
+        kn: [
+            { label: 'Balancing Equations', text: 'H₂ + O₂ → H₂O ಈ chemical equation ಅನ್ನು step by step ಹೇಗೆ balance ಮಾಡುವುದು?' },
+            { label: 'Acids & Bases', text: 'pH scale ಎಂದರೇನು? Acids ಮತ್ತು bases ಹೇಗೆ react ಆಗುತ್ತವೆ?' },
+            { label: 'Periodic Trends', text: 'Periodic table ನಲ್ಲಿ ಒಂದು period ಮತ್ತು group ನಲ್ಲಿ atomic size ಹೇಗೆ ಬದಲಾಗುತ್ತದೆ?' },
+        ],
+        ml: [
+            { label: 'Balancing Equations', text: 'H₂ + O₂ → H₂O എന്ന chemical equation step by step എങ്ങനെ balance ചെയ്യാം?' },
+            { label: 'Acids & Bases', text: 'pH scale എന്നാൽ എന്താണ്? Acids-ഉം bases-ഉം എങ്ങനെയാണ് react ചെയ്യുന്നത്?' },
+            { label: 'Periodic Trends', text: 'Periodic table-ൽ ഒരു period-ലും group-ലും atomic size എങ്ങനെ മാറുന്നു?' },
+        ],
+        mr: [
+            { label: 'Balancing Equations', text: 'H₂ + O₂ → H₂O हे chemical equation step by step कसे balance करायचे?' },
+            { label: 'Acids & Bases', text: 'pH scale म्हणजे काय आणि acids व bases कसे react होतात?' },
+            { label: 'Periodic Trends', text: 'Periodic table मध्ये period आणि group नुसार atomic size कसा बदलतो?' },
+        ],
+        bn: [
+            { label: 'Balancing Equations', text: 'H₂ + O₂ → H₂O এই chemical equation ধাপে ধাপে কীভাবে balance করব?' },
+            { label: 'Acids & Bases', text: 'pH scale কী এবং acids ও bases কীভাবে react করে?' },
+            { label: 'Periodic Trends', text: 'Periodic table-এ একটি period এবং group বরাবর atomic size কীভাবে পরিবর্তিত হয়?' },
+        ],
+        gu: [
+            { label: 'Balancing Equations', text: 'H₂ + O₂ → H₂O આ chemical equation ને step by step કેવી રીતે balance કરવું?' },
+            { label: 'Acids & Bases', text: 'pH scale શું છે અને acids તથા bases કેવી રીતે react કરે છે?' },
+            { label: 'Periodic Trends', text: 'Periodic table માં એક period અને group માં atomic size કેવી રીતે બદલાય છે?' },
+        ],
+        pa: [
+            { label: 'Balancing Equations', text: 'H₂ + O₂ → H₂O ਇਸ chemical equation ਨੂੰ step by step ਕਿਵੇਂ balance ਕਰੀਏ?' },
+            { label: 'Acids & Bases', text: 'pH scale ਕੀ ਹੈ ਅਤੇ acids ਤੇ bases ਕਿਵੇਂ react ਕਰਦੇ ਹਨ?' },
+            { label: 'Periodic Trends', text: 'Periodic table ਵਿੱਚ ਇੱਕ period ਅਤੇ group ਵਿੱਚ atomic size ਕਿਵੇਂ ਬਦਲਦਾ ਹੈ?' },
+        ],
+        or: [
+            { label: 'Balancing Equations', text: 'H₂ + O₂ → H₂O ଏହି chemical equation କୁ step by step କିପରି balance କରିବି?' },
+            { label: 'Acids & Bases', text: 'pH scale କଣ ଏବଂ acids ଓ bases କିପରି react କରନ୍ତି?' },
+            { label: 'Periodic Trends', text: 'Periodic table ରେ ଏକ period ଏବଂ group ରେ atomic size କିପରି ବଦଳେ?' },
+        ],
+        ur: [
+            { label: 'Balancing Equations', text: 'H₂ + O₂ → H₂O اس chemical equation کو step by step کیسے balance کریں؟' },
+            { label: 'Acids & Bases', text: 'pH scale کیا ہے اور acids اور bases کیسے react کرتے ہیں؟' },
+            { label: 'Periodic Trends', text: 'Periodic table میں ایک period اور group میں atomic size کیسے بدلتا ہے؟' },
+        ],
+        en: [
+            { label: 'Balancing Equations', text: 'How do I balance the chemical equation H₂ + O₂ → H₂O step by step?' },
+            { label: 'Acids & Bases', text: 'What is the pH scale and how do acids react with bases?' },
+            { label: 'Periodic Trends', text: 'How does atomic size change across a period and down a group?' },
+        ],
+    },
+    Biology: {
+        te: [
+            { label: 'Plant Cell', text: 'Plant cell structure మరియు దాని organelles ని diagram తో వివరించండి.' },
+            { label: 'Photosynthesis', text: 'Photosynthesis అంటే ఏమిటి? మొక్కలు ఆహారం ఎలా తయారు చేసుకుంటాయి?' },
+            { label: 'Human Heart', text: 'Human heart లో blood flow ఎలా జరుగుతుందో వివరించండి.' },
+        ],
+        hi: [
+            { label: 'Plant Cell', text: 'Plant cell की संरचना और उसके organelles को diagram के साथ समझाएँ।' },
+            { label: 'Photosynthesis', text: 'Photosynthesis क्या होता है? पौधे अपना भोजन कैसे बनाते हैं?' },
+            { label: 'Human Heart', text: 'Human heart में blood का flow कैसे होता है? समझाएँ।' },
+        ],
+        ta: [
+            { label: 'Plant Cell', text: 'Plant cell அமைப்பு மற்றும் அதன் organelles-ஐ diagram மூலம் விளக்குங்கள்.' },
+            { label: 'Photosynthesis', text: 'Photosynthesis என்றால் என்ன? தாவரங்கள் எப்படி உணவு தயாரிக்கின்றன?' },
+            { label: 'Human Heart', text: 'Human heart வழியாக blood flow எப்படி நடக்கிறது என்பதை விளக்குங்கள்.' },
+        ],
+        kn: [
+            { label: 'Plant Cell', text: 'Plant cell ರಚನೆ ಮತ್ತು ಅದರ organelles ಅನ್ನು diagram ಮೂಲಕ ವಿವರಿಸಿ.' },
+            { label: 'Photosynthesis', text: 'Photosynthesis ಎಂದರೇನು? ಸಸ್ಯಗಳು ತಮ್ಮ ಆಹಾರವನ್ನು ಹೇಗೆ ತಯಾರಿಸುತ್ತವೆ?' },
+            { label: 'Human Heart', text: 'Human heart ಮೂಲಕ blood flow ಹೇಗೆ ನಡೆಯುತ್ತದೆ ಎಂದು ವಿವರಿಸಿ.' },
+        ],
+        ml: [
+            { label: 'Plant Cell', text: 'Plant cell-ന്റെ ഘടനയും organelles-ഉം diagram സഹിതം വിശദീകരിക്കുക.' },
+            { label: 'Photosynthesis', text: 'Photosynthesis എന്നാൽ എന്താണ്? സസ്യങ്ങൾ എങ്ങനെയാണ് ആഹാരം ഉണ്ടാക്കുന്നത്?' },
+            { label: 'Human Heart', text: 'Human heart-ലൂടെ blood flow എങ്ങനെയാണ് നടക്കുന്നത്?' },
+        ],
+        mr: [
+            { label: 'Plant Cell', text: 'Plant cell ची रचना आणि त्याचे organelles diagram सह स्पष्ट करा.' },
+            { label: 'Photosynthesis', text: 'Photosynthesis म्हणजे काय? वनस्पती स्वतःचे अन्न कसे तयार करतात?' },
+            { label: 'Human Heart', text: 'Human heart मधून blood flow कसा होतो ते सांगा.' },
+        ],
+        bn: [
+            { label: 'Plant Cell', text: 'Plant cell-এর গঠন এবং এর organelles একটি diagram সহ ব্যাখ্যা করো।' },
+            { label: 'Photosynthesis', text: 'Photosynthesis কী? উদ্ভিদ কীভাবে নিজের খাদ্য তৈরি করে?' },
+            { label: 'Human Heart', text: 'Human heart-এর মধ্য দিয়ে blood flow কীভাবে ঘটে?' },
+        ],
+        gu: [
+            { label: 'Plant Cell', text: 'Plant cell ની રચના અને તેના organelles ને diagram સાથે સમજાવો.' },
+            { label: 'Photosynthesis', text: 'Photosynthesis શું છે? વનસ્પતિઓ પોતાનો ખોરાક કેવી રીતે બનાવે છે?' },
+            { label: 'Human Heart', text: 'Human heart માંથી blood flow કેવી રીતે થાય છે?' },
+        ],
+        pa: [
+            { label: 'Plant Cell', text: 'Plant cell ਦੀ ਬਣਤਰ ਅਤੇ ਇਸਦੇ organelles ਨੂੰ diagram ਨਾਲ ਸਮਝਾਓ।' },
+            { label: 'Photosynthesis', text: 'Photosynthesis ਕੀ ਹੈ? ਪੌਦੇ ਆਪਣਾ ਭੋਜਨ ਕਿਵੇਂ ਬਣਾਉਂਦੇ ਹਨ?' },
+            { label: 'Human Heart', text: 'Human heart ਰਾਹੀਂ blood flow ਕਿਵੇਂ ਹੁੰਦਾ ਹੈ?' },
+        ],
+        or: [
+            { label: 'Plant Cell', text: 'Plant cell ର ଗଠନ ଏବଂ ଏହାର organelles କୁ diagram ସହିତ ବୁଝାନ୍ତୁ।' },
+            { label: 'Photosynthesis', text: 'Photosynthesis କଣ? ଉଦ୍ଭିଦମାନେ କିପରି ଖାଦ୍ୟ ପ୍ରସ୍ତୁତ କରନ୍ତି?' },
+            { label: 'Human Heart', text: 'Human heart ମଧ୍ୟ ଦେଇ blood flow କିପରି ହୁଏ?' },
+        ],
+        ur: [
+            { label: 'Plant Cell', text: 'Plant cell کی ساخت اور اس کے organelles کی diagram کے ساتھ وضاحت کریں۔' },
+            { label: 'Photosynthesis', text: 'Photosynthesis کیا ہے؟ پودے اپنی خوراک کیسے بناتے ہیں؟' },
+            { label: 'Human Heart', text: 'Human heart میں blood flow کیسے ہوتا ہے؟' },
+        ],
+        en: [
+            { label: 'Plant Cell', text: 'Explain the structure of a plant cell and its organelles with a diagram.' },
+            { label: 'Photosynthesis', text: 'What is photosynthesis and how do plants make their food?' },
+            { label: 'Human Heart', text: 'Describe the flow of blood through the human heart.' },
+        ],
+    },
+    'Social Studies': {
+        te: [
+            { label: 'French Revolution', text: 'French Revolution కి ప్రధాన కారణాలు ఏమిటి?' },
+            { label: 'Indian Constitution', text: 'భారత రాజ్యాంగంలోని ముఖ్యమైన Fundamental Rights ఏమిటి?' },
+            { label: 'Monsoon in India', text: 'భారతదేశంలో southwest monsoon ఎలా పనిచేస్తుందో వివరించండి.' },
+        ],
+        hi: [
+            { label: 'French Revolution', text: 'French Revolution के मुख्य कारण क्या थे?' },
+            { label: 'Indian Constitution', text: 'भारतीय संविधान के प्रमुख Fundamental Rights कौन-कौन से हैं?' },
+            { label: 'Monsoon in India', text: 'भारत में southwest monsoon कैसे काम करता है? समझाएँ।' },
+        ],
+        ta: [
+            { label: 'French Revolution', text: 'French Revolution-க்கான முக்கிய காரணங்கள் என்ன?' },
+            { label: 'Indian Constitution', text: 'இந்திய அரசியலமைப்பின் முக்கிய Fundamental Rights என்ன?' },
+            { label: 'Monsoon in India', text: 'இந்தியாவில் southwest monsoon எப்படி செயல்படுகிறது என்பதை விளக்குங்கள்.' },
+        ],
+        kn: [
+            { label: 'French Revolution', text: 'French Revolution ಗೆ ಮುಖ್ಯ ಕಾರಣಗಳು ಯಾವುವು?' },
+            { label: 'Indian Constitution', text: 'ಭಾರತೀಯ ಸಂವಿಧಾನದ ಪ್ರಮುಖ Fundamental Rights ಯಾವುವು?' },
+            { label: 'Monsoon in India', text: 'ಭಾರತದಲ್ಲಿ southwest monsoon ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ ಎಂದು ವಿವರಿಸಿ.' },
+        ],
+        ml: [
+            { label: 'French Revolution', text: 'French Revolution-ന്റെ പ്രധാന കാരണങ്ങൾ എന്തൊക്കെയായിരുന്നു?' },
+            { label: 'Indian Constitution', text: 'ഇന്ത്യൻ ഭരണഘടനയിലെ പ്രധാന Fundamental Rights ഏതൊക്കെയാണ്?' },
+            { label: 'Monsoon in India', text: 'ഇന്ത്യയിൽ southwest monsoon എങ്ങനെയാണ് പ്രവർത്തിക്കുന്നത്?' },
+        ],
+        mr: [
+            { label: 'French Revolution', text: 'French Revolution ची मुख्य कारणे कोणती होती?' },
+            { label: 'Indian Constitution', text: 'भारतीय संविधानातील प्रमुख Fundamental Rights कोणते आहेत?' },
+            { label: 'Monsoon in India', text: 'भारतात southwest monsoon कसा कार्य करतो ते स्पष्ट करा.' },
+        ],
+        bn: [
+            { label: 'French Revolution', text: 'French Revolution-এর প্রধান কারণগুলো কী ছিল?' },
+            { label: 'Indian Constitution', text: 'ভারতীয় সংবিধানের মূল Fundamental Rights কী কী?' },
+            { label: 'Monsoon in India', text: 'ভারতে southwest monsoon কীভাবে কাজ করে?' },
+        ],
+        gu: [
+            { label: 'French Revolution', text: 'French Revolution ના મુખ્ય કારણો શું હતા?' },
+            { label: 'Indian Constitution', text: 'ભારતીય બંધારણના મુખ્ય Fundamental Rights કયા છે?' },
+            { label: 'Monsoon in India', text: 'ભારતમાં southwest monsoon કેવી રીતે કામ કરે છે?' },
+        ],
+        pa: [
+            { label: 'French Revolution', text: 'French Revolution ਦੇ ਮੁੱਖ ਕਾਰਨ ਕੀ ਸਨ?' },
+            { label: 'Indian Constitution', text: 'ਭਾਰਤੀ ਸੰਵਿਧਾਨ ਦੇ ਮੁੱਖ Fundamental Rights ਕਿਹੜੇ ਹਨ?' },
+            { label: 'Monsoon in India', text: 'ਭਾਰਤ ਵਿੱਚ southwest monsoon ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ?' },
+        ],
+        or: [
+            { label: 'French Revolution', text: 'French Revolution ର ମୁଖ୍ୟ କାରଣଗୁଡ଼ିକ କଣ ଥିଲା?' },
+            { label: 'Indian Constitution', text: 'ଭାରତୀୟ ସମ୍ବିଧାନର ମୁଖ୍ୟ Fundamental Rights ଗୁଡ଼ିକ କଣ?' },
+            { label: 'Monsoon in India', text: 'ଭାରତରେ southwest monsoon କିପରି କାମ କରେ?' },
+        ],
+        ur: [
+            { label: 'French Revolution', text: 'French Revolution کی بنیادی وجوہات کیا تھیں؟' },
+            { label: 'Indian Constitution', text: 'بھارتی آئین کے اہم Fundamental Rights کون سے ہیں؟' },
+            { label: 'Monsoon in India', text: 'بھارت میں southwest monsoon کیسے کام کرتا ہے؟' },
+        ],
+        en: [
+            { label: 'French Revolution', text: 'What were the main causes of the French Revolution?' },
+            { label: 'Indian Constitution', text: 'What are the key Fundamental Rights in the Indian Constitution?' },
+            { label: 'Monsoon in India', text: 'Explain how the southwest monsoon works in India.' },
+        ],
+    },
+    English: {
+        te: [
+            { label: 'Active vs Passive', text: 'Active మరియు passive voice ని 3 సులభమైన examples తో వివరించండి.' },
+            { label: 'Tenses Guide', text: 'Present perfect మరియు simple past మధ్య తేడాను ఎలా గుర్తించాలి?' },
+            { label: 'Essay Structure', text: 'మంచి 5-paragraph essay రాయడానికి సులభమైన structure ఇవ్వండి.' },
+        ],
+        hi: [
+            { label: 'Active vs Passive', text: 'Active और passive voice को 3 आसान उदाहरणों के साथ समझाएँ।' },
+            { label: 'Tenses Guide', text: 'Present perfect और simple past के बीच अंतर कैसे पहचानें?' },
+            { label: 'Essay Structure', text: 'एक अच्छा 5-paragraph essay लिखने का आसान structure बताएं।' },
+        ],
+        ta: [
+            { label: 'Active vs Passive', text: 'Active மற்றும் passive voice-ஐ 3 எளிய உதாரணங்களுடன் விளக்குங்கள்.' },
+            { label: 'Tenses Guide', text: 'Present perfect மற்றும் simple past இடையே உள்ள வேறுபாட்டை எப்படி அறிவது?' },
+            { label: 'Essay Structure', text: 'ஒரு சிறந்த 5-paragraph essay எழுத எளிய structure கொடுங்கள்.' },
+        ],
+        kn: [
+            { label: 'Active vs Passive', text: 'Active ಮತ್ತು passive voice ಅನ್ನು 3 ಸರಳ ಉದಾಹರಣೆಗಳೊಂದಿಗೆ ವಿವರಿಸಿ.' },
+            { label: 'Tenses Guide', text: 'Present perfect ಮತ್ತು simple past ನಡುವಿನ ವ್ಯತ್ಯಾಸವನ್ನು ಹೇಗೆ ಗುರುತಿಸುವುದು?' },
+            { label: 'Essay Structure', text: 'ಉತ್ತಮ 5-paragraph essay ಬರೆಯಲು ಸರಳವಾದ structure ನೀಡಿ.' },
+        ],
+        ml: [
+            { label: 'Active vs Passive', text: 'Active-ഉം passive voice-ഉം 3 ലളിതമായ ഉദാഹരണങ്ങളിലൂടെ വിശദീകരിക്കുക.' },
+            { label: 'Tenses Guide', text: 'Present perfect-ഉം simple past-ഉം തമ്മിലുള്ള വ്യത്യാസം എങ്ങനെ മനസ്സിലാക്കാം?' },
+            { label: 'Essay Structure', text: 'നല്ലൊരു 5-paragraph essay എഴുതാൻ ലളിതമായ ഒരു structure നൽകുക.' },
+        ],
+        mr: [
+            { label: 'Active vs Passive', text: 'Active आणि passive voice 3 सोप्या उदाहरणांसह स्पष्ट करा.' },
+            { label: 'Tenses Guide', text: 'Present perfect आणि simple past मधील फरक कसा ओळखायचा?' },
+            { label: 'Essay Structure', text: 'चांगला 5-paragraph essay लिहिण्यासाठी सोपे structure द्या.' },
+        ],
+        bn: [
+            { label: 'Active vs Passive', text: 'Active এবং passive voice ৩টি সহজ উদাহরণসহ ব্যাখ্যা করো।' },
+            { label: 'Tenses Guide', text: 'Present perfect এবং simple past-এর মধ্যে পার্থক্য কীভাবে বুঝব?' },
+            { label: 'Essay Structure', text: 'একটি ভালো 5-paragraph essay লেখার সহজ structure দাও।' },
+        ],
+        gu: [
+            { label: 'Active vs Passive', text: 'Active અને passive voice ને 3 સરળ ઉદાહરણો સાથે સમજાવો.' },
+            { label: 'Tenses Guide', text: 'Present perfect અને simple past વચ્ચેનો તફાવત કેવી રીતે ઓળખવો?' },
+            { label: 'Essay Structure', text: 'એક સારો 5-paragraph essay લખવા માટે સરળ structure આપો.' },
+        ],
+        pa: [
+            { label: 'Active vs Passive', text: 'Active ਅਤੇ passive voice ਨੂੰ 3 ਆਸਾਨ ਉਦਾਹਰਣਾਂ ਨਾਲ ਸਮਝਾਓ।' },
+            { label: 'Tenses Guide', text: 'Present perfect ਅਤੇ simple past ਵਿੱਚ ਫ਼ਰਕ ਕਿਵੇਂ ਪਛਾਣੀਏ?' },
+            { label: 'Essay Structure', text: 'ਇੱਕ ਵਧੀਆ 5-paragraph essay ਲਿਖਣ ਲਈ ਆਸਾਨ structure ਦਿਓ।' },
+        ],
+        or: [
+            { label: 'Active vs Passive', text: 'Active ଏବଂ passive voice କୁ 3ଟି ସହଜ ଉଦାହରଣ ସହିତ ବୁଝାନ୍ତୁ।' },
+            { label: 'Tenses Guide', text: 'Present perfect ଏବଂ simple past ମଧ୍ୟରେ ପାର୍ଥକ୍ୟ କିପରି ଜାଣିବି?' },
+            { label: 'Essay Structure', text: 'ଏକ ଭଲ 5-paragraph essay ଲେଖିବା ପାଇଁ ସହଜ structure ଦିଅନ୍ତୁ।' },
+        ],
+        ur: [
+            { label: 'Active vs Passive', text: 'Active اور passive voice کو 3 آسان مثالوں کے ساتھ سمجھائیں۔' },
+            { label: 'Tenses Guide', text: 'Present perfect اور simple past میں فرق کیسے پہچانیں؟' },
+            { label: 'Essay Structure', text: 'ایک اچھا 5-paragraph essay لکھنے کے لیے آسان structure دیں۔' },
+        ],
+        en: [
+            { label: 'Active vs Passive', text: 'Explain active and passive voice with 3 simple examples.' },
+            { label: 'Tenses Guide', text: 'How do I tell the difference between present perfect and simple past?' },
+            { label: 'Essay Structure', text: 'Give me a simple structure for writing a strong 5-paragraph essay.' },
+        ],
+    },
+    'Computer Science': {
+        te: [
+            { label: 'Loops in Python', text: 'Python లో for loops మరియు while loops ని dry-run example తో వివరించండి.' },
+            { label: 'Binary Numbers', text: 'Decimal 25 ని binary లోకి step by step గా ఎలా convert చేయాలి?' },
+            { label: 'Big-O Basics', text: 'Time complexity (Big-O notation) అంటే సులభమైన భాషలో ఏమిటి?' },
+        ],
+        hi: [
+            { label: 'Loops in Python', text: 'Python में for loops और while loops को dry-run example के साथ समझाएँ।' },
+            { label: 'Binary Numbers', text: 'Decimal 25 को binary में step by step कैसे convert करें?' },
+            { label: 'Big-O Basics', text: 'Time complexity (Big-O notation) आसान भाषा में क्या है?' },
+        ],
+        ta: [
+            { label: 'Loops in Python', text: 'Python-ல் for loops மற்றும் while loops-ஐ dry-run example உடன் விளக்குங்கள்.' },
+            { label: 'Binary Numbers', text: 'Decimal 25-ஐ binary-ஆக step by step எப்படி மாற்றுவது?' },
+            { label: 'Big-O Basics', text: 'Time complexity (Big-O notation) என்றால் எளிய தமிழில் என்ன?' },
+        ],
+        kn: [
+            { label: 'Loops in Python', text: 'Python ನಲ್ಲಿ for loops ಮತ್ತು while loops ಅನ್ನು dry-run example ಮೂಲಕ ವಿವರಿಸಿ.' },
+            { label: 'Binary Numbers', text: 'Decimal 25 ಅನ್ನು binary ಗೆ step by step ಹೇಗೆ convert ಮಾಡುವುದು?' },
+            { label: 'Big-O Basics', text: 'Time complexity (Big-O notation) ಎಂದರೆ ಸರಳವಾಗಿ ಏನು?' },
+        ],
+        ml: [
+            { label: 'Loops in Python', text: 'Python-ലെ for loops-ഉം while loops-ഉം dry-run example സഹിതം വിശദീകരിക്കുക.' },
+            { label: 'Binary Numbers', text: 'Decimal 25-നെ binary ആക്കി step by step എങ്ങനെ convert ചെയ്യാം?' },
+            { label: 'Big-O Basics', text: 'Time complexity (Big-O notation) ലളിതമായി എന്താണ്?' },
+        ],
+        mr: [
+            { label: 'Loops in Python', text: 'Python मधील for loops आणि while loops dry-run example सह स्पष्ट करा.' },
+            { label: 'Binary Numbers', text: 'Decimal 25 चे binary मध्ये step by step रूपांतर कसे करायचे?' },
+            { label: 'Big-O Basics', text: 'Time complexity (Big-O notation) म्हणजे सोप्या शब्दात काय?' },
+        ],
+        bn: [
+            { label: 'Loops in Python', text: 'Python-এ for loops এবং while loops একটি dry-run example সহ ব্যাখ্যা করো।' },
+            { label: 'Binary Numbers', text: 'Decimal 25-কে step by step কীভাবে binary-তে convert করব?' },
+            { label: 'Big-O Basics', text: 'সহজ ভাষায় time complexity (Big-O notation) কী?' },
+        ],
+        gu: [
+            { label: 'Loops in Python', text: 'Python માં for loops અને while loops ને dry-run example સાથે સમજાવો.' },
+            { label: 'Binary Numbers', text: 'Decimal 25 ને binary માં step by step કેવી રીતે convert કરવું?' },
+            { label: 'Big-O Basics', text: 'Time complexity (Big-O notation) સરળ ભાષામાં શું છે?' },
+        ],
+        pa: [
+            { label: 'Loops in Python', text: 'Python ਵਿੱਚ for loops ਅਤੇ while loops ਨੂੰ dry-run example ਨਾਲ ਸਮਝਾਓ।' },
+            { label: 'Binary Numbers', text: 'Decimal 25 ਨੂੰ binary ਵਿੱਚ step by step ਕਿਵੇਂ convert ਕਰੀਏ?' },
+            { label: 'Big-O Basics', text: 'Time complexity (Big-O notation) ਆਸਾਨ ਭਾਸ਼ਾ ਵਿੱਚ ਕੀ ਹੈ?' },
+        ],
+        or: [
+            { label: 'Loops in Python', text: 'Python ରେ for loops ଏବଂ while loops କୁ dry-run example ସହିତ ବୁଝାନ୍ତୁ।' },
+            { label: 'Binary Numbers', text: 'Decimal 25 କୁ binary ରେ step by step କିପରି convert କରିବି?' },
+            { label: 'Big-O Basics', text: 'ସହଜ ଭାଷାରେ time complexity (Big-O notation) କଣ?' },
+        ],
+        ur: [
+            { label: 'Loops in Python', text: 'Python میں for loops اور while loops کو dry-run example کے ساتھ سمجھائیں۔' },
+            { label: 'Binary Numbers', text: 'Decimal 25 کو binary میں step by step کیسے convert کریں؟' },
+            { label: 'Big-O Basics', text: 'آسان الفاظ میں time complexity (Big-O notation) کیا ہے؟' },
+        ],
+        en: [
+            { label: 'Loops in Python', text: 'Explain for loops and while loops in Python with a dry-run example.' },
+            { label: 'Binary Numbers', text: 'How do I convert decimal 25 into binary step by step?' },
+            { label: 'Big-O Basics', text: 'What is time complexity (Big-O notation) in simple terms?' },
         ],
     },
 };
@@ -151,15 +552,73 @@ function MermaidDiagram({ chart, darkMode = false }) {
     return (
         <div
             ref={ref}
-            className={`my-3 p-3 rounded-xl border overflow-x-auto flex justify-center ${darkMode
-                ? 'bg-slate-950 border-slate-700'
-                : 'bg-white border-slate-200'
+            className={`my-3 p-3 rounded-xl border overflow-x-auto flex justify-center ${darkMode ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-200'
                 }`}
             dangerouslySetInnerHTML={{ __html: svg }}
         />
     );
 }
 
+// ==========================================
+// LABELED TEXTBOOK DIAGRAM COMPONENT
+// ==========================================
+function TextbookDiagram({ spec, darkMode = false }) {
+    const [zoomed, setZoomed] = useState(false);
+    const [imgError, setImgError] = useState(false);
+
+    let data = { id: 'plant-cell', title: 'Textbook Diagram' };
+    try {
+        data = JSON.parse(spec);
+    } catch {
+        data.title = (spec || 'Textbook Diagram').trim();
+    }
+
+    const src = `/diagrams/${data.id}.svg`;
+
+    return (
+        <div
+            className={`my-3 rounded-xl border overflow-hidden ${darkMode ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-200'
+                }`}
+        >
+            <div
+                className={`px-3 py-2 border-b flex items-center justify-between text-xs font-semibold ${darkMode ? 'bg-slate-900 border-slate-800 text-indigo-300' : 'bg-slate-50 border-slate-200 text-indigo-900'
+                    }`}
+            >
+                <span>{data.title || data.id}</span>
+                {!imgError && (
+                    <button
+                        type="button"
+                        onClick={() => setZoomed((z) => !z)}
+                        className={`p-1 rounded-lg transition-colors ${darkMode ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-200 text-slate-600'
+                            }`}
+                        title={zoomed ? 'Zoom out' : 'Zoom in'}
+                    >
+                        {zoomed ? <ZoomOut className="w-3.5 h-3.5" /> : <ZoomIn className="w-3.5 h-3.5" />}
+                    </button>
+                )}
+            </div>
+            <div className="p-3 overflow-auto flex justify-center">
+                {imgError ? (
+                    <p className="text-xs text-slate-400 py-4 text-center">
+                        Diagram file not found at <code>{src}</code>. Add <strong>{data.id}.svg</strong> to <code>ClientApp/public/diagrams/</code>.
+                    </p>
+                ) : (
+                    <img
+                        src={src}
+                        alt={data.title || data.id}
+                        className={`transition-transform duration-200 rounded-lg ${zoomed ? 'scale-150 origin-center' : 'max-h-72 w-auto'
+                            }`}
+                        onError={() => setImgError(true)}
+                    />
+                )}
+            </div>
+        </div>
+    );
+}
+
+// ==========================================
+// INTERACTIVE SIMULATIONS
+// ==========================================
 function OhmsLawSim({ darkMode }) {
     const [voltage, setVoltage] = useState(12);
     const [resistance, setResistance] = useState(4);
@@ -180,14 +639,7 @@ function OhmsLawSim({ darkMode }) {
                         <span>Voltage (V)</span>
                         <span className="font-mono font-semibold">{voltage} V</span>
                     </div>
-                    <input
-                        type="range"
-                        min="1"
-                        max="24"
-                        value={voltage}
-                        onChange={(e) => setVoltage(Number(e.target.value))}
-                        className="w-full accent-indigo-500"
-                    />
+                    <input type="range" min="1" max="24" value={voltage} onChange={(e) => setVoltage(Number(e.target.value))} className="w-full accent-indigo-500" />
                 </label>
 
                 <label className="space-y-1">
@@ -195,26 +647,16 @@ function OhmsLawSim({ darkMode }) {
                         <span>Resistance (R)</span>
                         <span className="font-mono font-semibold">{resistance} Ω</span>
                     </div>
-                    <input
-                        type="range"
-                        min="1"
-                        max="20"
-                        value={resistance}
-                        onChange={(e) => setResistance(Number(e.target.value))}
-                        className="w-full accent-teal-500"
-                    />
+                    <input type="range" min="1" max="20" value={resistance} onChange={(e) => setResistance(Number(e.target.value))} className="w-full accent-teal-500" />
                 </label>
             </div>
 
-            {/* Live Circuit Indicator */}
             <div className="flex items-center justify-center pt-1">
                 <svg viewBox="0 0 260 90" className="w-full max-w-xs h-24">
                     <rect x="20" y="15" width="220" height="60" rx="8" fill="none" stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="2.5" />
-                    {/* Battery */}
                     <line x1="20" y1="35" x2="20" y2="55" stroke={darkMode ? '#0f172a' : '#ffffff'} strokeWidth="6" />
                     <line x1="12" y1="40" x2="28" y2="40" stroke="#6366f1" strokeWidth="3" />
                     <line x1="16" y1="50" x2="24" y2="50" stroke="#6366f1" strokeWidth="3" />
-                    {/* Bulb Brightness scales with Current */}
                     <circle
                         cx="130"
                         cy="15"
@@ -238,7 +680,6 @@ function QuadraticSim({ darkMode }) {
     const [b, setB] = useState(-2);
     const [c, setC] = useState(-3);
 
-    // Map math coordinates [-10..10] to SVG [0..240, 0..160]
     const w = 240, h = 160;
     const toX = (x) => ((x + 8) / 16) * w;
     const toY = (y) => h - ((y + 10) / 22) * h;
@@ -275,28 +716,216 @@ function QuadraticSim({ darkMode }) {
                             <span>{ctrl.label}</span>
                             <span>{ctrl.val}</span>
                         </div>
-                        <input
-                            type="range"
-                            min={ctrl.min}
-                            max={ctrl.max}
-                            step={ctrl.step}
-                            value={ctrl.val}
-                            onChange={(e) => ctrl.set(Number(e.target.value))}
-                            className="w-full accent-indigo-500"
-                        />
+                        <input type="range" min={ctrl.min} max={ctrl.max} step={ctrl.step} value={ctrl.val} onChange={(e) => ctrl.set(Number(e.target.value))} className="w-full accent-indigo-500" />
                     </label>
                 ))}
             </div>
 
             <div className="flex justify-center">
                 <svg viewBox={`0 0 ${w} ${h}`} className={`w-full max-w-xs h-40 rounded-lg border ${darkMode ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-200'}`}>
-                    {/* Axes */}
                     <line x1={0} y1={toY(0)} x2={w} y2={toY(0)} stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="1" />
                     <line x1={toX(0)} y1={0} x2={toX(0)} y2={h} stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="1" />
-                    {/* Parabola */}
-                    {points.length > 1 && (
-                        <polyline fill="none" stroke="#14b8a6" strokeWidth="2.2" points={points.join(' ')} />
+                    {points.length > 1 && <polyline fill="none" stroke="#14b8a6" strokeWidth="2.2" points={points.join(' ')} />}
+                </svg>
+            </div>
+        </div>
+    );
+}
+
+function MirrorRaySim({ darkMode }) {
+    const [focal, setFocal] = useState(10); // cm (concave: f < 0 in Cartesian, positive magnitude here)
+    const [objDist, setObjDist] = useState(25); // cm in front of mirror
+
+    const denom = 1 / -focal - 1 / -objDist;
+    const imgDist = Math.abs(denom) < 0.001 ? Infinity : 1 / denom;
+    const mag = Number.isFinite(imgDist) ? -imgDist / -objDist : 0;
+    const isReal = Number.isFinite(imgDist) && imgDist < 0;
+
+    // SVG layout: mirror pole at x=220, axis y=80
+    const px = 220, py = 80, scale = 4;
+    const fX = px - focal * scale;
+    const cX = px - 2 * focal * scale;
+    const oX = Math.max(20, px - objDist * scale);
+    const oH = 26;
+    const iX = Number.isFinite(imgDist) ? Math.min(275, Math.max(20, px + imgDist * scale)) : px;
+    const iH = Number.isFinite(mag) ? Math.max(-55, Math.min(55, oH * mag)) : 0;
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold">Concave Mirror Ray Lab</span>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono ${darkMode ? 'bg-sky-950 text-sky-300' : 'bg-sky-50 text-sky-700'}`}>
+                    {Number.isFinite(imgDist) ? `v = ${imgDist.toFixed(1)} cm • ${isReal ? 'Real' : 'Virtual'} • m = ${mag.toFixed(2)}` : 'Image at Infinity'}
+                </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+                <label className="space-y-1">
+                    <div className="flex justify-between">
+                        <span>Object Dist (u)</span>
+                        <span className="font-mono">{objDist} cm</span>
+                    </div>
+                    <input type="range" min="5" max="45" value={objDist} onChange={(e) => setObjDist(Number(e.target.value))} className="w-full accent-indigo-500" />
+                </label>
+                <label className="space-y-1">
+                    <div className="flex justify-between">
+                        <span>Focal Length (f)</span>
+                        <span className="font-mono">{focal} cm</span>
+                    </div>
+                    <input type="range" min="5" max="20" value={focal} onChange={(e) => setFocal(Number(e.target.value))} className="w-full accent-sky-500" />
+                </label>
+            </div>
+
+            <div className="flex justify-center">
+                <svg viewBox="0 0 280 160" className={`w-full max-w-sm h-40 rounded-lg border ${darkMode ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-200'}`}>
+                    {/* Principal axis */}
+                    <line x1="10" y1={py} x2="270" y2={py} stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="1" strokeDasharray="4 3" />
+                    {/* Concave mirror arc */}
+                    <path d="M 210 25 Q 230 80 210 135" fill="none" stroke="#6366f1" strokeWidth="3" />
+                    {/* F and C */}
+                    <circle cx={fX} cy={py} r="3" fill="#f59e0b" />
+                    <text x={fX} y={py + 14} fontSize="10" textAnchor="middle" fill="#f59e0b">F</text>
+                    <circle cx={cX} cy={py} r="3" fill="#14b8a6" />
+                    <text x={cX} y={py + 14} fontSize="10" textAnchor="middle" fill="#14b8a6">C</text>
+                    {/* Object arrow */}
+                    <line x1={oX} y1={py} x2={oX} y2={py - oH} stroke="#10b981" strokeWidth="2.5" />
+                    <polygon points={`${oX},${py - oH - 5} ${oX - 4},${py - oH + 2} ${oX + 4},${py - oH + 2}`} fill="#10b981" />
+                    {/* Ray 1: parallel to axis -> through F */}
+                    <line x1={oX} y1={py - oH} x2={px - 2} y2={py - oH} stroke="#f43f5e" strokeWidth="1.2" />
+                    <line x1={px - 2} y1={py - oH} x2={fX} y2={py} stroke="#f43f5e" strokeWidth="1.2" />
+                    {/* Image arrow */}
+                    {Number.isFinite(imgDist) && (
+                        <>
+                            <line x1={iX} y1={py} x2={iX} y2={py - iH} stroke="#38bdf8" strokeWidth="2.5" strokeDasharray={isReal ? '' : '3 2'} />
+                            <text x={iX} y={py - iH + (iH > 0 ? -6 : 12)} fontSize="9" textAnchor="middle" fill="#38bdf8">Image</text>
+                        </>
                     )}
+                </svg>
+            </div>
+        </div>
+    );
+}
+
+function PendulumSim({ darkMode }) {
+    const [length, setLength] = useState(1.0); // meters
+    const [gravity, setGravity] = useState(9.8); // m/s^2
+    const [angle, setAngle] = useState(0);
+
+    const period = 2 * Math.PI * Math.sqrt(length / gravity);
+
+    useEffect(() => {
+        let raf;
+        const start = performance.now();
+        const omega = Math.sqrt(gravity / length);
+        const animate = (now) => {
+            const t = (now - start) / 1000;
+            setAngle(0.45 * Math.sin(omega * t));
+            raf = requestAnimationFrame(animate);
+        };
+        raf = requestAnimationFrame(animate);
+        return () => cancelAnimationFrame(raf);
+    }, [length, gravity]);
+
+    const pivotX = 120, pivotY = 18;
+    const armPx = 45 + length * 32;
+    const bobX = pivotX + Math.sin(angle) * armPx;
+    const bobY = pivotY + Math.cos(angle) * armPx;
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold">Simple Pendulum Lab</span>
+                <span className={`px-2 py-0.5 rounded-full font-mono font-bold ${darkMode ? 'bg-teal-950 text-teal-300' : 'bg-teal-50 text-teal-700'}`}>
+                    T = {period.toFixed(2)} s
+                </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <label className="space-y-1">
+                    <div className="flex justify-between">
+                        <span>Length (L)</span>
+                        <span className="font-mono">{length.toFixed(1)} m</span>
+                    </div>
+                    <input type="range" min="0.4" max="2.5" step="0.1" value={length} onChange={(e) => setLength(Number(e.target.value))} className="w-full accent-indigo-500" />
+                </label>
+
+                <label className="space-y-1">
+                    <div className="flex justify-between">
+                        <span>Gravity (g)</span>
+                        <span className="font-mono">{gravity} m/s²</span>
+                    </div>
+                    <select
+                        value={gravity}
+                        onChange={(e) => setGravity(Number(e.target.value))}
+                        className={`w-full rounded-lg border px-2 py-1 text-xs ${darkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-300 text-slate-800'}`}
+                    >
+                        <option value={9.8}>Earth (9.8 m/s²)</option>
+                        <option value={1.62}>Moon (1.62 m/s²)</option>
+                        <option value={3.71}>Mars (3.71 m/s²)</option>
+                    </select>
+                </label>
+            </div>
+
+            <div className="flex justify-center">
+                <svg viewBox="0 0 240 160" className={`w-full max-w-xs h-40 rounded-lg border ${darkMode ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-200'}`}>
+                    <line x1="80" y1={pivotY} x2="160" y2={pivotY} stroke={darkMode ? '#475569' : '#64748b'} strokeWidth="4" />
+                    <line x1={pivotX} y1={pivotY} x2={bobX} y2={bobY} stroke="#94a3b8" strokeWidth="2" />
+                    <circle cx={bobX} cy={bobY} r="10" fill="#14b8a6" stroke="#ffffff" strokeWidth="1.5" />
+                </svg>
+            </div>
+        </div>
+    );
+}
+
+function PythagorasSim({ darkMode }) {
+    const [a, setA] = useState(3);
+    const [b, setB] = useState(4);
+    const c = Math.sqrt(a * a + b * b);
+
+    const s = 14;
+    const x0 = 90, y0 = 115;
+    const aPx = a * s;
+    const bPx = b * s;
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold">Pythagoras Lab: a² + b² = c²</span>
+                <span className={`px-2 py-0.5 rounded-full font-mono font-bold ${darkMode ? 'bg-indigo-950 text-indigo-300' : 'bg-indigo-50 text-indigo-700'}`}>
+                    {a}² + {b}² = {c.toFixed(2)}²
+                </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+                <label className="space-y-1">
+                    <div className="flex justify-between">
+                        <span>Base (a)</span>
+                        <span className="font-mono">{a}</span>
+                    </div>
+                    <input type="range" min="1" max="6" step="1" value={a} onChange={(e) => setA(Number(e.target.value))} className="w-full accent-indigo-500" />
+                </label>
+                <label className="space-y-1">
+                    <div className="flex justify-between">
+                        <span>Height (b)</span>
+                        <span className="font-mono">{b}</span>
+                    </div>
+                    <input type="range" min="1" max="6" step="1" value={b} onChange={(e) => setB(Number(e.target.value))} className="w-full accent-teal-500" />
+                </label>
+            </div>
+
+            <div className="flex justify-center">
+                <svg viewBox="0 0 260 150" className={`w-full max-w-xs h-36 rounded-lg border ${darkMode ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-200'}`}>
+                    <polygon
+                        points={`${x0},${y0} ${x0 + aPx},${y0} ${x0},${y0 - bPx}`}
+                        fill="#14b8a6"
+                        fillOpacity="0.25"
+                        stroke="#14b8a6"
+                        strokeWidth="2.5"
+                    />
+                    <rect x={x0} y={y0 - 8} width="8" height="8" fill="none" stroke="#f59e0b" strokeWidth="1.5" />
+                    <text x={x0 + aPx / 2} y={y0 + 16} fontSize="11" textAnchor="middle" fill="#6366f1">a = {a}</text>
+                    <text x={x0 - 20} y={y0 - bPx / 2} fontSize="11" textAnchor="middle" fill="#14b8a6">b = {b}</text>
+                    <text x={x0 + aPx / 2 + 18} y={y0 - bPx / 2 - 4} fontSize="11" textAnchor="middle" fill="#f59e0b">c = {c.toFixed(2)}</text>
                 </svg>
             </div>
         </div>
@@ -308,13 +937,14 @@ function SimulationCard({ type, darkMode = false }) {
 
     return (
         <div
-            className={`my-3 p-3.5 rounded-xl border ${darkMode
-                ? 'bg-slate-950/90 border-slate-700 text-slate-200'
-                : 'bg-slate-50 border-slate-200 text-slate-800'
+            className={`my-3 p-3.5 rounded-xl border ${darkMode ? 'bg-slate-950/90 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-800'
                 }`}
         >
             {cleanType === 'ohms-law' && <OhmsLawSim darkMode={darkMode} />}
             {cleanType === 'quadratic' && <QuadraticSim darkMode={darkMode} />}
+            {cleanType === 'mirror-ray' && <MirrorRaySim darkMode={darkMode} />}
+            {cleanType === 'pendulum' && <PendulumSim darkMode={darkMode} />}
+            {cleanType === 'pythagoras' && <PythagorasSim darkMode={darkMode} />}
         </div>
     );
 }
@@ -322,8 +952,45 @@ function SimulationCard({ type, darkMode = false }) {
 // ==========================================
 // 2. RICH MESSAGE FORMATTER & QUIZ CARD
 // ==========================================
-function FormattedMessage({ text, darkMode = false }) {
-    // Fix unescaped '&' inside \text{...} which breaks KaTeX and turns equations red
+function NextSuggestions({ raw, onSelect, label, darkMode = false, disabled = false }) {
+    let items = [];
+    try {
+        items = JSON.parse((raw || '').trim());
+    } catch {
+        return null;
+    }
+
+    if (!Array.isArray(items) || items.length === 0) return null;
+
+    return (
+        <div
+            className={`mt-3 pt-2.5 border-t print:hidden ${darkMode ? 'border-slate-800' : 'border-slate-100'
+                }`}
+        >
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                {label || 'Explore next'}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+                {items.map((prompt, idx) => (
+                    <button
+                        key={idx}
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => onSelect(prompt)}
+                        className={`text-left text-xs px-3 py-1.5 rounded-xl border transition-all disabled:opacity-40 cursor-pointer ${darkMode
+                                ? 'bg-slate-800/80 border-slate-700 text-teal-300 hover:border-teal-500 hover:bg-slate-800'
+                                : 'bg-indigo-50/70 border-indigo-200 text-indigo-700 hover:border-indigo-400 hover:bg-indigo-100'
+                            }`}
+                    >
+                        {prompt} →
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function FormattedMessage({ text, darkMode = false, onFollowUp, isLoading = false, nextLabel }) {
     const safeText = (text || '').replace(
         /\\text\{([^}]*)\}/g,
         (match, inner) => `\\text{${inner.replace(/(?<!\\)&/g, '\\&')}}`
@@ -335,73 +1002,49 @@ function FormattedMessage({ text, darkMode = false }) {
                 }`}
         >
             <ReactMarkdown
-                remarkPlugins={[remarkMath]}
+                remarkPlugins={[remarkGfm, remarkMath]}
                 rehypePlugins={[rehypeKatex]}
                 components={{
                     table: ({ node, ...props }) => (
                         <div className="overflow-x-auto my-3">
-                            <table
-                                className={`w-full text-xs text-left border-collapse rounded-lg border ${darkMode ? 'border-slate-700' : 'border-slate-200'
-                                    }`}
-                                {...props}
-                            />
+                            <table className={`w-full text-xs text-left border-collapse rounded-lg border ${darkMode ? 'border-slate-700' : 'border-slate-200'}`} {...props} />
                         </div>
                     ),
                     thead: ({ node, ...props }) => (
-                        <thead
-                            className={
-                                darkMode
-                                    ? 'bg-slate-800 text-indigo-300 font-semibold'
-                                    : 'bg-indigo-50 text-indigo-950 font-semibold'
-                            }
-                            {...props}
-                        />
+                        <thead className={darkMode ? 'bg-slate-800 text-indigo-300 font-semibold' : 'bg-indigo-50 text-indigo-950 font-semibold'} {...props} />
                     ),
-                    th: ({ node, ...props }) => (
-                        <th
-                            className={`px-3 py-2 border ${darkMode ? 'border-slate-700' : 'border-slate-200'
-                                }`}
-                            {...props}
-                        />
-                    ),
-                    td: ({ node, ...props }) => (
-                        <td
-                            className={`px-3 py-2 border align-top ${darkMode ? 'border-slate-700 text-slate-200' : 'border-slate-200 text-slate-700'
-                                }`}
-                            {...props}
-                        />
-                    ),
-                    h1: ({ node, ...props }) => (
-                        <h1
-                            className={`text-base font-bold mt-3 mb-1 ${darkMode ? 'text-indigo-300' : 'text-indigo-950'
-                                }`}
-                            {...props}
-                        />
-                    ),
-                    h2: ({ node, ...props }) => (
-                        <h2
-                            className={`text-sm font-bold mt-3 mb-1 ${darkMode ? 'text-indigo-300' : 'text-indigo-950'
-                                }`}
-                            {...props}
-                        />
-                    ),
-                    h3: ({ node, ...props }) => (
-                        <h3
-                            className={`text-sm font-semibold mt-2 mb-1 ${darkMode ? 'text-teal-300' : 'text-indigo-900'
-                                }`}
-                            {...props}
-                        />
-                    ),
-                    hr: () => (
-                        <hr className={`my-2 ${darkMode ? 'border-slate-700' : 'border-slate-200'}`} />
-                    ),
-                    strong: ({ node, ...props }) => (
-                        <strong
-                            className={`font-semibold ${darkMode ? 'text-indigo-300' : 'text-indigo-950'
-                                }`}
-                            {...props}
-                        />
-                    ),
+                    th: ({ node, ...props }) => <th className={`px-3 py-2 border whitespace-nowrap ${darkMode ? 'border-slate-700' : 'border-slate-200'}`} {...props} />,
+                    td: ({ node, ...props }) => <td className={`px-3 py-2 border align-top ${darkMode ? 'border-slate-700 text-slate-200' : 'border-slate-200 text-slate-700'}`} {...props} />,
+                    h1: ({ node, ...props }) => <h1 className={`text-base font-bold mt-3 mb-1 ${darkMode ? 'text-indigo-300' : 'text-indigo-950'}`} {...props} />,
+                    h2: ({ node, ...props }) => <h2 className={`text-sm font-bold mt-3 mb-1 ${darkMode ? 'text-indigo-300' : 'text-indigo-950'}`} {...props} />,
+                    h3: ({ node, ...props }) => <h3 className={`text-sm font-semibold mt-2 mb-1 ${darkMode ? 'text-teal-300' : 'text-indigo-900'}`} {...props} />,
+                    hr: () => <hr className={`my-2 ${darkMode ? 'border-slate-700' : 'border-slate-200'}`} />,
+                    strong: ({ node, ...props }) => <strong className={`font-semibold ${darkMode ? 'text-indigo-300' : 'text-indigo-950'}`} {...props} />,
+                    pre: ({ node, children, ...props }) => {
+                        const child = node?.children?.[0];
+                        const classNames = child?.properties?.className || [];
+                        const isCustomBlock =
+                            Array.isArray(classNames) &&
+                            classNames.some((c) =>
+                                /^language-(next|mermaid|simulation|diagram|svg)$/.test(c)
+                            );
+
+                        if (isCustomBlock) {
+                            return <>{children}</>;
+                        }
+
+                        return (
+                            <pre
+                                className={`my-3 p-3.5 rounded-xl border overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed ${darkMode
+                                        ? 'bg-slate-950 border-slate-700 text-slate-100'
+                                        : 'bg-slate-900 border-slate-800 text-slate-100'
+                                    }`}
+                                {...props}
+                            >
+                                {children}
+                            </pre>
+                        );
+                    },
                     code: ({ node, inline, className, children, ...props }) => {
                         const langMatch = /language-(\w+)/.exec(className || '');
                         const lang = langMatch ? langMatch[1] : '';
@@ -414,11 +1057,51 @@ function FormattedMessage({ text, darkMode = false }) {
                             return <SimulationCard darkMode={darkMode} type={String(children)} />;
                         }
 
+                        if (!inline && lang === 'diagram') {
+                            return <TextbookDiagram darkMode={darkMode} spec={String(children)} />;
+                        }
+
+                        if (!inline && lang === 'svg') {
+                            const rawSvg = String(children).trim();
+                            const safeSvg = rawSvg
+                                .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+                                .replace(/\son\w+="[^"]*"/gi, '')
+                                .replace(/\son\w+='[^']*'/gi, '');
+
+                            return (
+                                <div
+                                    className={`my-3 p-3 rounded-xl border overflow-x-auto flex justify-center ${darkMode ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-200'
+                                        }`}
+                                    dangerouslySetInnerHTML={{ __html: safeSvg }}
+                                />
+                            );
+                        }
+
+                        if (!inline && lang === 'next') {
+                            return onFollowUp ? (
+                                <NextSuggestions
+                                    raw={String(children)}
+                                    onSelect={onFollowUp}
+                                    label={nextLabel}
+                                    darkMode={darkMode}
+                                    disabled={isLoading}
+                                />
+                            ) : null;
+                        }
+
+                        // Multi-line fenced code block (inside <pre>) — clean text, no pill highlight
+                        if (!inline) {
+                            return (
+                                <code className="font-mono text-inherit bg-transparent p-0" {...props}>
+                                    {children}
+                                </code>
+                            );
+                        }
+
+                        // Inline code pill (e.g., `while`, `i = 1`)
                         return (
                             <code
-                                className={`px-1.5 py-0.5 rounded font-mono text-[0.9em] ${darkMode
-                                    ? 'bg-slate-800 text-teal-300'
-                                    : 'bg-indigo-50 text-indigo-700'
+                                className={`px-1.5 py-0.5 rounded font-mono text-[0.9em] ${darkMode ? 'bg-slate-800 text-teal-300' : 'bg-indigo-50 text-indigo-700'
                                     }`}
                                 {...props}
                             >
@@ -442,11 +1125,22 @@ function QuizCard({ rawText, onNextQuestion, darkMode = false }) {
 
     let quiz = null;
     try {
-        // 1. Try fenced ```json ... ``` block first
-        const fenced = rawText.match(/```json\s*([\s\S]*?)```/i);
-        // 2. Otherwise grab the first { ... } JSON object anywhere in the text
-        const braced = rawText.match(/\{[\s\S]*\}/);
-        const jsonStr = fenced ? fenced[1].trim() : braced ? braced[0].trim() : rawText.trim();
+        // 1. Strip ONLY the outer ```json ... ``` fences if present
+        let jsonStr = rawText
+            .trim()
+            .replace(/^```(?:json)?\s*/i, '')
+            .replace(/\s*```$/, '')
+            .trim();
+
+        // 2. Fallback: extract from the FIRST '{' to the LAST '}'
+        if (!jsonStr.startsWith('{')) {
+            const firstBrace = rawText.indexOf('{');
+            const lastBrace = rawText.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace > firstBrace) {
+                jsonStr = rawText.slice(firstBrace, lastBrace + 1).trim();
+            }
+        }
+
         quiz = JSON.parse(jsonStr);
     } catch {
         return <FormattedMessage text={rawText} darkMode={darkMode} />;
@@ -503,16 +1197,16 @@ function QuizCard({ rawText, onNextQuestion, darkMode = false }) {
             {isAnswered && (
                 <div
                     className={`p-3 rounded-xl text-xs leading-relaxed border ${isCorrect
-                        ? darkMode
-                            ? 'bg-emerald-950/50 border-emerald-800 text-emerald-200'
-                            : 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                        : darkMode
-                            ? 'bg-amber-950/50 border-amber-800 text-amber-200'
-                            : 'bg-amber-50 border-amber-200 text-amber-900'
+                            ? darkMode
+                                ? 'bg-emerald-950/50 border-emerald-800 text-emerald-200'
+                                : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                            : darkMode
+                                ? 'bg-amber-950/50 border-amber-800 text-amber-200'
+                                : 'bg-amber-50 border-amber-200 text-amber-900'
                         }`}
                 >
                     <p className="font-bold mb-1">
-                        {isCorrect ? '🎉 Correct! Great job!' : '💡 Not quite — here is the explanation:'}
+                        {isCorrect ? 'Correct! Great job!' : 'Not quite — here is the explanation:'}
                     </p>
                     <FormattedMessage text={quiz.explanation} darkMode={darkMode} />
                     <button
@@ -530,12 +1224,35 @@ function QuizCard({ rawText, onNextQuestion, darkMode = false }) {
 // ==========================================
 // 3. MAIN APPLICATION COMPONENT
 // ==========================================
-export default function VidyaMitraTutor() {
-    // Splash screen state
-    const [showSplash, setShowSplash] = useState(true);
-    const [splashPhase, setSplashPhase] = useState('orbit'); // 'orbit' -> 'converge' -> 'welcome'
+const isGuidedComplete = (msg, msgIndex, allMessages) => {
+    const isLatest = msgIndex === allMessages.length - 1;
+    if (!isLatest) return true;
 
-    // Settings state
+    const prevUser = [...allMessages.slice(0, msgIndex)]
+        .reverse()
+        .find((m) => m.role === 'user');
+    if (prevUser && /show\s+full\s+solution/i.test(prevUser.text)) {
+        return true;
+    }
+
+    const text = msg.text || '';
+
+    const stepMatch = text.match(/Step\s+(\d+)\s+of\s+(\d+)/i);
+    if (stepMatch && Number(stepMatch[1]) >= Number(stepMatch[2])) {
+        return true;
+    }
+
+    if (/✅|Final Answer|Complete Solution/i.test(text)) {
+        return true;
+    }
+
+    return false;
+};
+
+export default function VidyaMitraTutor() {
+    const [showSplash, setShowSplash] = useState(true);
+    const [splashPhase, setSplashPhase] = useState('orbit');
+
     const [selectedLang, setSelectedLang] = useState(() => {
         try {
             const savedCode = localStorage.getItem('vidyamitra_language');
@@ -543,10 +1260,8 @@ export default function VidyaMitraTutor() {
                 const found = LANGUAGES.find((l) => l.code === savedCode);
                 if (found) return found;
             }
-        } catch {
-            // Ignore storage errors
-        }
-        return LANGUAGES.find((l) => l.code === 'kn') || LANGUAGES[3]; // Kannada default
+        } catch { }
+        return LANGUAGES.find((l) => l.code === 'te') || LANGUAGES[0];
     });
 
     const [board, setBoard] = useState(() => {
@@ -563,10 +1278,10 @@ export default function VidyaMitraTutor() {
     const [codeMix, setCodeMix] = useState(false);
     const [voiceMode, setVoiceMode] = useState(false);
     const voiceModeRef = useRef(false);
-    const [tutorMode, setTutorMode] = useState('direct'); // 'direct' | 'socratic' | 'guided' | 'quiz'
+    const [tutorMode, setTutorMode] = useState('direct');
     const abortControllerRef = useRef(null);
     const stoppedByUserRef = useRef(false);
-    const [sidebarTab, setSidebarTab] = useState('settings'); // 'settings' | 'saved'
+    const [sidebarTab, setSidebarTab] = useState('settings'); // 'settings' | 'saved' | 'history'
 
     const stopGeneration = () => {
         stoppedByUserRef.current = true;
@@ -577,7 +1292,6 @@ export default function VidyaMitraTutor() {
         setIsLoading(false);
     };
 
-    // Dark Theme (default ON for first-time visitors)
     const [darkMode, setDarkMode] = useState(() => {
         try {
             const saved = localStorage.getItem('vidyamitra_theme');
@@ -587,24 +1301,30 @@ export default function VidyaMitraTutor() {
         }
     });
 
-    // Chat state
     const [messages, setMessages] = useState([]);
+    const [activeSessionId, setActiveSessionId] = useState(() => Date.now().toString());
+    const [sessions, setSessions] = useState(() => {
+        try {
+            const stored = localStorage.getItem('vidyamitra_sessions');
+            return stored ? JSON.parse(stored) : [];
+        } catch {
+            return [];
+        }
+    });
+
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
     const [failedRequest, setFailedRequest] = useState(null);
 
-    // Image upload state (Snap-and-Solve)
     const [imagePreview, setImagePreview] = useState(null);
     const [imageBase64, setImageBase64] = useState(null);
     const fileInputRef = useRef(null);
 
-    // Voice & TTS state
     const [isListening, setIsListening] = useState(false);
     const [speakingMsgId, setSpeakingMsgId] = useState(null);
     const recognitionRef = useRef(null);
 
-    // Saved Doubts / Bookmarks (localStorage)
     const [savedDoubts, setSavedDoubts] = useState(() => {
         try {
             const stored = localStorage.getItem('vidyamitra_saved_doubts');
@@ -614,43 +1334,60 @@ export default function VidyaMitraTutor() {
         }
     });
 
-    // Start open on desktop (>= 1024px), closed on mobile
+    // Flashcards modal state
+    const [showFlashcards, setShowFlashcards] = useState(false);
+    const [flashcardIndex, setFlashcardIndex] = useState(0);
+    const [flashcardFlipped, setFlashcardFlipped] = useState(false);
+
     const [sidebarOpen, setSidebarOpen] = useState(() =>
         typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
     );
-
     const [showUpdates, setShowUpdates] = useState(false);
-
     const messagesEndRef = useRef(null);
 
-    // Persist board
+    // Persist preferences
     useEffect(() => {
-        try {
-            localStorage.setItem('vidyamitra_board', board);
-        } catch {
-            // Ignore storage quota errors
-        }
+        try { localStorage.setItem('vidyamitra_board', board); } catch { }
     }, [board]);
 
-    // Persist language
     useEffect(() => {
-        try {
-            localStorage.setItem('vidyamitra_language', selectedLang.code);
-        } catch {
-            // Ignore storage quota errors
-        }
+        try { localStorage.setItem('vidyamitra_language', selectedLang.code); } catch { }
     }, [selectedLang]);
 
-    // Persist theme
     useEffect(() => {
-        try {
-            localStorage.setItem('vidyamitra_theme', darkMode ? 'dark' : 'light');
-        } catch {
-            // Ignore storage quota errors
-        }
+        try { localStorage.setItem('vidyamitra_theme', darkMode ? 'dark' : 'light'); } catch { }
     }, [darkMode]);
 
-    // Sync Hands-Free Voice Mode ref & clean up when turned off
+    useEffect(() => {
+        try { localStorage.setItem('vidyamitra_saved_doubts', JSON.stringify(savedDoubts)); } catch { }
+    }, [savedDoubts]);
+
+    // Auto-save Chat History sessions
+    useEffect(() => {
+        if (messages.length === 0) return;
+        const firstUser = messages.find((m) => m.role === 'user');
+        const title = firstUser ? firstUser.text.slice(0, 48) + (firstUser.text.length > 48 ? '...' : '') : `${subject} Session`;
+
+        setSessions((prev) => {
+            const filtered = prev.filter((s) => s.id !== activeSessionId);
+            const updated = [
+                {
+                    id: activeSessionId,
+                    title,
+                    subject,
+                    board,
+                    grade,
+                    lang: selectedLang.name,
+                    updatedAt: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                    messages,
+                },
+                ...filtered,
+            ].slice(0, 25);
+            try { localStorage.setItem('vidyamitra_sessions', JSON.stringify(updated)); } catch { }
+            return updated;
+        });
+    }, [messages, activeSessionId, subject, board, grade, selectedLang.name]);
+
     useEffect(() => {
         voiceModeRef.current = voiceMode;
         if (!voiceMode) {
@@ -663,7 +1400,6 @@ export default function VidyaMitraTutor() {
         }
     }, [voiceMode]);
 
-    // Splash screen timeline
     useEffect(() => {
         const t1 = setTimeout(() => setSplashPhase('converge'), 1800);
         const t2 = setTimeout(() => setSplashPhase('welcome'), 3000);
@@ -675,28 +1411,18 @@ export default function VidyaMitraTutor() {
         };
     }, []);
 
-    // Load Google Fonts for Indic scripts dynamically
+    // Load Google Fonts for all 12 Indic scripts
     useEffect(() => {
         const link = document.createElement('link');
-        link.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap';
+        link.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Oriya:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap';
         link.rel = 'stylesheet';
         document.head.appendChild(link);
     }, []);
-
-    // Persist saved doubts
-    useEffect(() => {
-        try {
-            localStorage.setItem('vidyamitra_saved_doubts', JSON.stringify(savedDoubts));
-        } catch {
-            // Ignore storage quota errors
-        }
-    }, [savedDoubts]);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages, isLoading]);
 
-    // Stop speech when unmounting
     useEffect(() => {
         return () => {
             if (window.speechSynthesis) window.speechSynthesis.cancel();
@@ -708,11 +1434,9 @@ export default function VidyaMitraTutor() {
 
     const retryMessage = (aiMsgId) => {
         if (isLoading) return;
-
         const msgIndex = messages.findIndex((m) => m.id === aiMsgId);
         if (msgIndex <= 0) return;
 
-        // Find the user message right before this AI reply
         let userMsg = null;
         for (let i = msgIndex - 1; i >= 0; i--) {
             if (messages[i].role === 'user') {
@@ -722,19 +1446,10 @@ export default function VidyaMitraTutor() {
         }
         if (!userMsg) return;
 
-        // Remove the old truncated AI message (and anything after it)
         setMessages((prev) => prev.slice(0, msgIndex));
-
-        // Re-send the same question (small timeout ensures state updates cleanly)
-        setTimeout(() => {
-            sendMessage(userMsg.text);
-        }, 0);
+        setTimeout(() => sendMessage(userMsg.text), 0);
     };
 
-    // ==========================================
-    // 4. ASP.NET CORE BACKEND INTEGRATION
-    // ==========================================
-    
     const sendMessage = async (overrideText) => {
         const textToSend = (overrideText !== undefined ? overrideText : input).trim();
         if (!textToSend && !imageBase64) return;
@@ -749,14 +1464,12 @@ export default function VidyaMitraTutor() {
         };
 
         const currentBase64 = imageBase64;
-
         setMessages((prev) => [...prev, userMessage]);
         setInput('');
         setImagePreview(null);
         setImageBase64(null);
         setIsLoading(true);
 
-        // Setup AbortController for Stop button + 45s timeout
         stoppedByUserRef.current = false;
         const controller = new AbortController();
         abortControllerRef.current = controller;
@@ -765,7 +1478,7 @@ export default function VidyaMitraTutor() {
         try {
             const apiBase = import.meta.env.VITE_API_URL || '';
             const history = messages.map((m) => ({
-                role: m.role, // 'user' or 'assistant'
+                role: m.role,
                 text: m.text,
             }));
 
@@ -776,12 +1489,12 @@ export default function VidyaMitraTutor() {
                 body: JSON.stringify({
                     question: `[${board} Class ${grade} ${subject}] ${userMessage.text}`,
                     language: selectedLang.name,
-                    subject: subject,
-                    board: board,
+                    subject,
+                    board,
                     codeMixMode: codeMix,
-                    tutorMode: tutorMode,
+                    tutorMode,
                     imageBase64: currentBase64,
-                    history: history,
+                    history,
                 }),
             });
 
@@ -794,7 +1507,7 @@ export default function VidyaMitraTutor() {
                 }
                 throw new Error('VidyaMitraAI Server is busy. Please try again in a moment.');
             }
-            
+
             const data = await response.json();
             const aiMessage = {
                 id: (Date.now() + 1).toString(),
@@ -811,10 +1524,8 @@ export default function VidyaMitraTutor() {
 
             setMessages((prev) => [...prev, aiMessage]);
 
-            // Hands-Free Voice Mode: auto-speak reply and re-open mic when done
             if (voiceModeRef.current && window.speechSynthesis) {
                 window.speechSynthesis.cancel();
-
                 const cleanText = aiMessage.text
                     .replace(/```json[\s\S]*?```/gi, 'Here is a practice quiz question for you.')
                     .replace(/\$\$?[\s\S]*?\$\$?/g, '')
@@ -825,18 +1536,11 @@ export default function VidyaMitraTutor() {
                 const utterance = new SpeechSynthesisUtterance(cleanText);
                 utterance.lang = selectedLang.speechLang;
                 utterance.rate = 0.95;
-
                 utterance.onend = () => {
                     setSpeakingMsgId(null);
-                    if (voiceModeRef.current) {
-                        setTimeout(() => toggleVoiceInput(), 350);
-                    }
+                    if (voiceModeRef.current) setTimeout(() => toggleVoiceInput(), 350);
                 };
-
-                utterance.onerror = () => {
-                    setSpeakingMsgId(null);
-                };
-
+                utterance.onerror = () => setSpeakingMsgId(null);
                 setSpeakingMsgId(aiMessage.id);
                 window.speechSynthesis.speak(utterance);
             }
@@ -844,20 +1548,14 @@ export default function VidyaMitraTutor() {
             clearTimeout(timeoutId);
             abortControllerRef.current = null;
 
-            // If user clicked Stop manually, show a calm message and don't log an error
             if (err.name === 'AbortError' && stoppedByUserRef.current) {
                 setErrorMsg('Response stopped.');
-                setFailedRequest({
-                    text: userMessage.text,
-                    base64: currentBase64,
-                    preview: userMessage.image,
-                });
+                setFailedRequest({ text: userMessage.text, base64: currentBase64, preview: userMessage.image });
                 return;
             }
 
             const isTimeout = err.name === 'AbortError';
             const isOffline = !navigator.onLine;
-
             setErrorMsg(
                 isOffline
                     ? 'No internet connection. Please check your network and tap Retry.'
@@ -865,22 +1563,13 @@ export default function VidyaMitraTutor() {
                         ? 'Request took too long on your connection. Please tap Retry.'
                         : err.message || 'VidyaMitraAI Server is busy right now. Please try again in a moment.'
             );
-
-            // Save the failed request so the user can retry without retyping
-            setFailedRequest({
-                text: userMessage.text,
-                base64: currentBase64,
-                preview: userMessage.image,
-            });
+            setFailedRequest({ text: userMessage.text, base64: currentBase64, preview: userMessage.image });
             console.error('Tutor API error:', err);
         } finally {
             setIsLoading(false);
         }
     };
 
-    // ==========================================
-    // 5. IMAGE UPLOAD (SNAP-AND-SOLVE)
-    // ==========================================
     const handleImageChange = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -888,62 +1577,42 @@ export default function VidyaMitraTutor() {
             setErrorMsg('Please select a valid image file (PNG, JPG, etc.).');
             return;
         }
-
         const reader = new FileReader();
         reader.onloadend = () => {
-            const dataUrl = reader.result;
-            setImagePreview(dataUrl);
-            setImageBase64(dataUrl);
+            setImagePreview(reader.result);
+            setImageBase64(reader.result);
         };
         reader.readAsDataURL(file);
         e.target.value = '';
     };
 
-    // ==========================================
-    // 6. VOICE INPUT (WEB SPEECH API)
-    // ==========================================
     const toggleVoiceInput = () => {
         if (isListening && recognitionRef.current) {
             recognitionRef.current.stop();
             setIsListening(false);
             return;
         }
-
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
             setErrorMsg('Voice input is not supported in this browser. Try Chrome or Edge, or type your doubt.');
             return;
         }
-
         try {
             const recognition = new SpeechRecognition();
             recognition.lang = selectedLang.speechLang;
             recognition.interimResults = false;
             recognition.maxAlternatives = 1;
-
-            recognition.onstart = () => {
-                setIsListening(true);
-                setErrorMsg('');
-            };
-
+            recognition.onstart = () => { setIsListening(true); setErrorMsg(''); };
             recognition.onresult = (event) => {
                 const transcript = event.results[0][0].transcript;
-                if (voiceModeRef.current) {
-                    sendMessage(transcript);
-                } else {
-                    setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
-                }
+                if (voiceModeRef.current) sendMessage(transcript);
+                else setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
             };
-
             recognition.onerror = () => {
                 setIsListening(false);
                 setErrorMsg('Could not capture voice. Please speak clearly or type your question.');
             };
-
-            recognition.onend = () => {
-                setIsListening(false);
-            };
-
+            recognition.onend = () => setIsListening(false);
             recognitionRef.current = recognition;
             recognition.start();
         } catch {
@@ -952,39 +1621,27 @@ export default function VidyaMitraTutor() {
         }
     };
 
-    // ==========================================
-    // 7. READ ALOUD (TEXT-TO-SPEECH)
-    // ==========================================
     const toggleSpeak = (msg) => {
         if (!window.speechSynthesis) {
             setErrorMsg('Read-aloud is not supported in this browser.');
             return;
         }
-
         if (speakingMsgId === msg.id) {
             window.speechSynthesis.cancel();
             setSpeakingMsgId(null);
             return;
         }
-
         window.speechSynthesis.cancel();
-        const cleanText = msg.text
-            .replace(/[*`#]/g, '')
-            .replace(/విద్యామిత్ర/g, 'విద్యా మిత్ర');
+        const cleanText = msg.text.replace(/[*`#]/g, '').replace(/విద్యామిత్ర/g, 'విద్యా మిత్ర');
         const utterance = new SpeechSynthesisUtterance(cleanText);
         utterance.lang = selectedLang.speechLang;
         utterance.rate = 0.95;
-
         utterance.onend = () => setSpeakingMsgId(null);
         utterance.onerror = () => setSpeakingMsgId(null);
-
         setSpeakingMsgId(msg.id);
         window.speechSynthesis.speak(utterance);
     };
 
-    // ==========================================
-    // 8. SAVE / BOOKMARK DOUBTS
-    // ==========================================
     const isSaved = (msgId) => savedDoubts.some((item) => item.id === msgId);
 
     const toggleSaveDoubt = (msg) => {
@@ -1010,145 +1667,118 @@ export default function VidyaMitraTutor() {
         setSavedDoubts((prev) => prev.filter((item) => item.id !== id));
     };
 
+    const deleteSession = (id) => {
+        setSessions((prev) => {
+            const next = prev.filter((s) => s.id !== id);
+            try { localStorage.setItem('vidyamitra_sessions', JSON.stringify(next)); } catch { }
+            return next;
+        });
+    };
+
+    const loadSession = (session) => {
+        setActiveSessionId(session.id);
+        setSubject(session.subject || 'Maths');
+        setBoard(session.board || 'NCERT');
+        setGrade(session.grade || 10);
+        const foundLang = LANGUAGES.find((l) => l.name === session.lang);
+        if (foundLang) setSelectedLang(foundLang);
+        setMessages(session.messages || []);
+        if (window.innerWidth < 1024) setSidebarOpen(false);
+    };
+
     const clearChat = () => {
         setMessages([]);
+        setActiveSessionId(Date.now().toString());
         setErrorMsg('');
         if (window.speechSynthesis) window.speechSynthesis.cancel();
         setSpeakingMsgId(null);
     };
 
-    const activeSamples = SAMPLE_PROMPTS[subject][selectedLang.code] || SAMPLE_PROMPTS[subject].en;
+    const shuffleFlashcards = () => {
+        setSavedDoubts((prev) => [...prev].sort(() => Math.random() - 0.5));
+        setFlashcardIndex(0);
+        setFlashcardFlipped(false);
+    };
+
+    const subjectPrompts = SAMPLE_PROMPTS[subject] || SAMPLE_PROMPTS.Maths;
+    const activeSamples = subjectPrompts[selectedLang.code] || subjectPrompts.en;
+
+    const appFont = "'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Sans Bengali', 'Noto Sans Gujarati', 'Noto Sans Gurmukhi', 'Noto Sans Oriya', 'Noto Nastaliq Urdu', sans-serif";
 
     // ==========================================
-    // ANIMATED SPLASH SCREEN (unchanged)
+    // ANIMATED SPLASH SCREEN
     // ==========================================
     if (showSplash) {
         const orbitingItems = [
             { text: '∑', label: 'Maths', color: 'text-amber-400', delay: '0s', angle: 0 },
             { text: 'E=mc²', label: 'Physics', color: 'text-cyan-400', delay: '0.2s', angle: 51 },
-            { text: '⚛', label: 'Science', color: 'text-indigo-400', delay: '0.4s', angle: 102 },
-            { text: '6', label: 'Class 6', color: 'text-emerald-400', delay: '0.1s', angle: 153 },
+            { text: '⚛', label: 'Chemistry', color: 'text-indigo-400', delay: '0.4s', angle: 102 },
+            { text: 'DNA', label: 'Biology', color: 'text-emerald-400', delay: '0.1s', angle: 153 },
             { text: '10', label: 'Class 10', color: 'text-teal-400', delay: '0.3s', angle: 204 },
-            { text: '12', label: 'Class 12', color: 'text-rose-400', delay: '0.5s', angle: 255 },
+            { text: '</>', label: 'CS', color: 'text-rose-400', delay: '0.5s', angle: 255 },
             { text: 'π', label: 'Maths', color: 'text-violet-400', delay: '0.6s', angle: 306 },
         ];
 
         return (
-            <div
-                className="fixed inset-0 bg-[#0f172a] z-50 flex flex-col items-center justify-center overflow-hidden"
-                style={{
-                    fontFamily: "'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Malayalam', sans-serif",
-                }}
-            >
+            <div className="fixed inset-0 bg-[#0f172a] z-50 flex flex-col items-center justify-center overflow-hidden" style={{ fontFamily: appFont }}>
                 <style>{`
-                    @keyframes floatPulse {
-                        0%, 100% { margin-top: 0px; }
-                        50% { margin-top: -8px; }
-                    }
-                    @keyframes convergeIn {
-                        0% { transform: scale(1.1); opacity: 1; }
-                        100% { transform: scale(0.1) translate(0px, 0px); opacity: 0; }
-                    }
+                    @keyframes floatPulse { 0%, 100% { margin-top: 0px; } 50% { margin-top: -8px; } }
+                    @keyframes convergeIn { 0% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(0.1) translate(0px, 0px); opacity: 0; } }
                 `}</style>
-
                 <div className="absolute inset-0 opacity-20 pointer-events-none">
                     <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-indigo-500 rounded-full filter blur-3xl animate-pulse" />
                     <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-teal-500 rounded-full filter blur-3xl animate-pulse" />
                 </div>
-
                 <div className="relative flex flex-col items-center justify-center w-full max-w-md p-6 text-center">
                     <div className="relative w-72 h-72 flex items-center justify-center mb-8">
-                        {splashPhase === 'orbit' &&
-                            orbitingItems.map((item, idx) => {
-                                const radius = 110;
-                                const rad = (item.angle * Math.PI) / 180;
-                                const x = Math.cos(rad) * radius;
-                                const y = Math.sin(rad) * radius;
-
-                                return (
-                                    <div
-                                        key={idx}
-                                        style={{
-                                            transform: `translate(${x}px, ${y}px)`,
-                                            animation: 'floatPulse 2s ease-in-out infinite',
-                                            animationDelay: item.delay,
-                                        }}
-                                        className={`absolute px-3 py-1.5 bg-[#1e293b]/90 border border-slate-700/50 rounded-full text-sm font-bold shadow-lg ${item.color} flex items-center gap-1.5`}
-                                    >
-                                        <span className="text-base">{item.text}</span>
-                                        <span className="text-[10px] text-slate-300 font-medium tracking-wider uppercase">
-                                            {item.label}
-                                        </span>
-                                    </div>
-                                );
-                            })}
-
-                        {splashPhase === 'converge' &&
-                            orbitingItems.map((item, idx) => (
+                        {splashPhase === 'orbit' && orbitingItems.map((item, idx) => {
+                            const radius = 110;
+                            const rad = (item.angle * Math.PI) / 180;
+                            return (
                                 <div
-                                    key={`conv-${idx}`}
-                                    style={{
-                                        animation: 'convergeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-                                        animationDelay: `${idx * 0.05}s`,
-                                    }}
-                                    className={`absolute px-2.5 py-1 bg-[#1e293b] rounded-full text-xs font-bold ${item.color} shadow-lg opacity-80`}
+                                    key={idx}
+                                    style={{ transform: `translate(${Math.cos(rad) * radius}px, ${Math.sin(rad) * radius}px)`, animation: 'floatPulse 2s ease-in-out infinite', animationDelay: item.delay }}
+                                    className={`absolute px-3 py-1.5 bg-[#1e293b]/90 border border-slate-700/50 rounded-full text-sm font-bold shadow-lg ${item.color} flex items-center gap-1.5`}
                                 >
-                                    {item.text}
+                                    <span className="text-base">{item.text}</span>
+                                    <span className="text-[10px] text-slate-300 font-medium tracking-wider uppercase">{item.label}</span>
                                 </div>
-                            ))}
-
-                        {/* Center Icon / App Emblem */}
-                        <div
-                            className={`absolute w-36 h-36 rounded-full bg-gradient-to-tr from-cyan-500 via-indigo-500 to-amber-400 p-1 flex items-center justify-center shadow-2xl transition-all duration-1000 ${splashPhase === 'orbit' ? 'scale-75 opacity-60' : 'scale-100 opacity-100'
-                                }`}
-                        >
+                            );
+                        })}
+                        {splashPhase === 'converge' && orbitingItems.map((item, idx) => (
+                            <div key={`conv-${idx}`} style={{ animation: 'convergeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards', animationDelay: `${idx * 0.05}s` }} className={`absolute px-2.5 py-1 bg-[#1e293b] rounded-full text-xs font-bold ${item.color} shadow-lg opacity-80`}>
+                                {item.text}
+                            </div>
+                        ))}
+                        <div className={`absolute w-36 h-36 rounded-full bg-gradient-to-tr from-cyan-500 via-indigo-500 to-amber-400 p-1 flex items-center justify-center shadow-2xl transition-all duration-1000 ${splashPhase === 'orbit' ? 'scale-75 opacity-60' : 'scale-100 opacity-100'}`}>
                             <div className="w-full h-full rounded-full bg-[#0f172a] flex flex-col items-center justify-center overflow-hidden relative">
                                 <Sparkles className="w-9 h-9 text-cyan-400 mb-1" />
-                                <div className="text-white font-black text-xs tracking-wider uppercase text-center leading-none">
-                                    VIDYA
-                                    <br />
-                                    MITRA
-                                </div>
+                                <div className="text-white font-black text-xs tracking-wider uppercase text-center leading-none">VIDYA<br />MITRA</div>
                             </div>
                         </div>
-
-                        <div
-                            className={`absolute w-44 h-44 border-2 border-indigo-500/30 rounded-full animate-ping ${splashPhase === 'orbit' ? 'opacity-20' : 'opacity-0'
-                                }`}
-                        />
+                        <div className={`absolute w-44 h-44 border-2 border-indigo-500/30 rounded-full animate-ping ${splashPhase === 'orbit' ? 'opacity-20' : 'opacity-0'}`} />
                     </div>
-
                     <h1 className="text-3xl font-extrabold text-white tracking-tight mb-2">
                         VidyaMitra <span className="text-cyan-400 font-medium">AI</span>
                     </h1>
                     <p className="text-slate-400 text-xs tracking-widest uppercase font-semibold mb-6">
-                        Local Language STEM Tutor • Class 6 – 12
+                        Local Language Tutor • {APP_VERSION} • Class 6 – 12
                     </p>
-
                     <div className="h-8 flex items-center justify-center">
                         {splashPhase === 'welcome' ? (
-                            <p className="text-amber-400 font-semibold text-lg animate-pulse tracking-wide">
-                                {selectedLang.welcome}
-                            </p>
+                            <p className="text-amber-400 font-semibold text-lg animate-pulse tracking-wide">{selectedLang.welcome}</p>
                         ) : (
                             <div className="flex items-center gap-1.5 text-slate-400 text-xs font-medium">
                                 <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce" />
                                 <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce" />
                                 <span className="w-1.5 h-1.5 bg-amber-400 rounded-full animate-bounce" />
-                                <span className="ml-1 text-[11px] tracking-wider uppercase">
-                                    Initializing Tutor...
-                                </span>
+                                <span className="ml-1 text-[11px] tracking-wider uppercase">Initializing Tutor...</span>
                             </div>
                         )}
                     </div>
-
-                    <button
-                        onClick={() => setShowSplash(false)}
-                        className="mt-6 text-xs text-slate-400 hover:text-white underline transition-colors"
-                    >
+                    <button onClick={() => setShowSplash(false)} className="mt-6 text-xs text-slate-400 hover:text-white underline transition-colors">
                         Skip Intro
                     </button>
-
                     <p className="fixed bottom-6 text-[10px] text-slate-500 tracking-wider">
                         @2026 Design and Developed by <span className="text-slate-300 font-semibold">Rohith Naidu Kakarla</span>
                     </p>
@@ -1161,23 +1791,18 @@ export default function VidyaMitraTutor() {
         <div
             className={`h-dvh w-screen max-w-full flex overflow-hidden transition-colors duration-200 ${darkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
                 }`}
-            style={{
-                fontFamily: "'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Malayalam', sans-serif",
-            }}
+            style={{ fontFamily: appFont }}
         >
             {/* Mobile Sidebar Backdrop */}
             {sidebarOpen && (
-                <div
-                    className="fixed inset-0 bg-slate-900/40 z-30 lg:hidden"
-                    onClick={() => setSidebarOpen(false)}
-                />
+                <div className="fixed inset-0 bg-slate-900/40 z-30 lg:hidden print:hidden" onClick={() => setSidebarOpen(false)} />
             )}
 
             {/* ==========================================
-    SIDEBAR: SETTINGS & SAVED DOUBTS
-    ========================================== */}
+                SIDEBAR: SETTINGS | SAVED | HISTORY
+                ========================================== */}
             <aside
-                className={`fixed lg:relative inset-y-0 left-0 z-40 border-r flex flex-col transition-all duration-300 ease-in-out shrink-0 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+                className={`fixed lg:relative inset-y-0 left-0 z-40 border-r flex flex-col transition-all duration-300 ease-in-out shrink-0 print:hidden ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                     } ${sidebarOpen ? 'translate-x-0 w-80' : '-translate-x-full lg:translate-x-0 lg:w-0 lg:overflow-hidden lg:border-r-0'}`}
             >
                 {/* Brand Header */}
@@ -1187,124 +1812,83 @@ export default function VidyaMitraTutor() {
                             <Sparkles className="w-5 h-5 text-white" />
                         </div>
                         <div>
-                            <h1 className="font-bold text-base leading-tight">VidyaMitra AI</h1>
-                            <p className="text-[11px] text-indigo-100">Local Language STEM Tutor</p>
+                            <div className="flex items-center gap-1.5">
+                                <h1 className="font-bold text-base leading-tight">VidyaMitra AI</h1>
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-white/20 text-white leading-none">
+                                    {APP_VERSION}
+                                </span>
+                            </div>
+                            <p className="text-[11px] text-indigo-100">12 Languages • 7 Subjects</p>
                         </div>
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => setSidebarOpen(false)}
-                        className="p-1.5 rounded-lg hover:bg-white/20"
-                        aria-label="Close sidebar"
-                    >
+                    <button type="button" onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-white/20" aria-label="Close sidebar">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                {/* Two Main Regions: Settings | Saved Doubts */}
+                {/* 3-Tab Switcher: Settings | Saved | History */}
                 <div
-                    className={`grid grid-cols-2 gap-1 p-1.5 mx-4 mt-3 rounded-xl border shrink-0 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'
+                    className={`grid grid-cols-3 gap-1 p-1 mx-4 mt-3 rounded-xl border shrink-0 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'
                         }`}
                 >
-                    <button
-                        type="button"
-                        onClick={() => setSidebarTab('settings')}
-                        className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${sidebarTab === 'settings'
-                                ? darkMode
-                                    ? 'bg-slate-800 text-white shadow-sm'
-                                    : 'bg-white text-slate-900 shadow-sm'
-                                : darkMode
-                                    ? 'text-slate-400 hover:text-slate-200'
-                                    : 'text-slate-500 hover:text-slate-700'
-                            }`}
-                    >
-                        Settings
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setSidebarTab('saved')}
-                        className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${sidebarTab === 'saved'
-                                ? darkMode
-                                    ? 'bg-slate-800 text-white shadow-sm'
-                                    : 'bg-white text-slate-900 shadow-sm'
-                                : darkMode
-                                    ? 'text-slate-400 hover:text-slate-200'
-                                    : 'text-slate-500 hover:text-slate-700'
-                            }`}
-                    >
-                        <Bookmark className="w-3.5 h-3.5" />
-                        Saved ({savedDoubts.length})
-                    </button>
+                    {[
+                        { id: 'settings', label: 'Settings' },
+                        { id: 'saved', label: `Saved (${savedDoubts.length})` },
+                        { id: 'history', label: `History` },
+                    ].map((tab) => (
+                        <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setSidebarTab(tab.id)}
+                            className={`flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11px] font-semibold transition-all ${sidebarTab === tab.id
+                                    ? darkMode
+                                        ? 'bg-slate-800 text-white shadow-sm'
+                                        : 'bg-white text-slate-900 shadow-sm'
+                                    : darkMode
+                                        ? 'text-slate-400 hover:text-slate-200'
+                                        : 'text-slate-500 hover:text-slate-700'
+                                }`}
+                        >
+                            {tab.id === 'saved' && <Bookmark className="w-3 h-3" />}
+                            {tab.id === 'history' && <History className="w-3 h-3" />}
+                            {tab.label}
+                        </button>
+                    ))}
                 </div>
 
                 {/* Active Tab Region */}
                 <div className="flex-1 overflow-y-auto p-4">
-                    {sidebarTab === 'settings' ? (
-                        /* Learning Preferences */
+                    {sidebarTab === 'settings' && (
                         <div className="space-y-4">
-                            {/* Class & Board Selectors */}
                             <div className="grid grid-cols-2 gap-2">
                                 <div>
-                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                                        Class
-                                    </p>
-                                    <div
-                                        className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 border ${darkMode
-                                                ? 'bg-slate-800 border-slate-700'
-                                                : 'bg-slate-50 border-slate-200'
-                                            }`}
-                                    >
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Class</p>
+                                    <div className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 border ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
                                         <GraduationCap className="w-4 h-4 text-teal-500 shrink-0" />
                                         <select
                                             value={grade}
                                             onChange={(e) => setGrade(Number(e.target.value))}
-                                            className={`w-full bg-transparent text-xs font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'
-                                                }`}
-                                            aria-label="Select class"
+                                            className={`w-full bg-transparent text-xs font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}
                                         >
                                             {GRADES.map((g) => (
-                                                <option
-                                                    key={g}
-                                                    value={g}
-                                                    className={darkMode ? 'bg-slate-900 text-slate-100' : ''}
-                                                >
+                                                <option key={g} value={g} className={darkMode ? 'bg-slate-900 text-slate-100' : ''}>
                                                     Class {g}
                                                 </option>
                                             ))}
                                         </select>
                                     </div>
                                 </div>
-
                                 <div>
-                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                                        Board
-                                    </p>
-                                    <div
-                                        className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 border ${darkMode
-                                                ? 'bg-slate-800 border-slate-700'
-                                                : 'bg-slate-50 border-slate-200'
-                                            }`}
-                                    >
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Board</p>
+                                    <div className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 border ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
                                         <BookOpen className="w-4 h-4 text-amber-500 shrink-0" />
                                         <select
                                             value={board}
-                                            onChange={(e) => {
-                                                setBoard(e.target.value);
-                                                clearChat();
-                                            }}
-                                            className={`w-full bg-transparent text-xs font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'
-                                                }`}
-                                            aria-label="Select curriculum board"
+                                            onChange={(e) => { setBoard(e.target.value); clearChat(); }}
+                                            className={`w-full bg-transparent text-xs font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}
                                         >
                                             {BOARDS.map((b) => (
-                                                <option
-                                                    key={b}
-                                                    value={b}
-                                                    className={darkMode ? 'bg-slate-900 text-slate-100' : ''}
-                                                >
-                                                    {b}
-                                                </option>
+                                                <option key={b} value={b} className={darkMode ? 'bg-slate-900 text-slate-100' : ''}>{b}</option>
                                             ))}
                                         </select>
                                     </div>
@@ -1312,93 +1896,48 @@ export default function VidyaMitraTutor() {
                             </div>
 
                             {/* Code-Mix Toggle */}
-                            <div
-                                className={`flex items-center justify-between p-3 rounded-xl border ${darkMode
-                                        ? 'bg-indigo-950/40 border-indigo-800/60'
-                                        : 'bg-indigo-50/70 border-indigo-100'
-                                    }`}
-                            >
+                            <div className={`flex items-center justify-between p-3 rounded-xl border ${darkMode ? 'bg-indigo-950/40 border-indigo-800/60' : 'bg-indigo-50/70 border-indigo-100'}`}>
                                 <div className="pr-2">
-                                    <p className={`text-xs font-semibold ${darkMode ? 'text-indigo-200' : 'text-indigo-950'}`}>
-                                        Code-Mix Mode
-                                    </p>
-                                    <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                                        Keep STEM terms in English
-                                    </p>
+                                    <p className={`text-xs font-semibold ${darkMode ? 'text-indigo-200' : 'text-indigo-950'}`}>Code-Mix Mode</p>
+                                    <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Keep STEM terms in English</p>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setCodeMix(!codeMix)}
-                                    className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${codeMix
-                                            ? 'bg-teal-600 justify-end'
-                                            : darkMode
-                                                ? 'bg-slate-700 justify-start'
-                                                : 'bg-slate-300 justify-start'
-                                        }`}
-                                    aria-label="Toggle Code-Mix Mode"
+                                    className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${codeMix ? 'bg-teal-600 justify-end' : darkMode ? 'bg-slate-700 justify-start' : 'bg-slate-300 justify-start'}`}
                                 >
                                     <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
                                 </button>
                             </div>
 
                             {/* Hands-Free Voice Mode Toggle */}
-                            <div
-                                className={`flex items-center justify-between p-3 rounded-xl border ${darkMode
-                                        ? 'bg-teal-950/40 border-teal-800/60'
-                                        : 'bg-teal-50/70 border-teal-100'
-                                    }`}
-                            >
+                            <div className={`flex items-center justify-between p-3 rounded-xl border ${darkMode ? 'bg-teal-950/40 border-teal-800/60' : 'bg-teal-50/70 border-teal-100'}`}>
                                 <div className="pr-2">
-                                    <p className={`text-xs font-semibold ${darkMode ? 'text-teal-200' : 'text-teal-950'}`}>
-                                        Hands-Free Voice Mode
-                                    </p>
-                                    <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                                        Auto-speak &amp; auto-listen
-                                    </p>
+                                    <p className={`text-xs font-semibold ${darkMode ? 'text-teal-200' : 'text-teal-950'}`}>Hands-Free Voice Mode</p>
+                                    <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Auto-speak &amp; auto-listen</p>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setVoiceMode((prev) => !prev)}
-                                    className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${voiceMode
-                                            ? 'bg-teal-600 justify-end'
-                                            : darkMode
-                                                ? 'bg-slate-700 justify-start'
-                                                : 'bg-slate-300 justify-start'
-                                        }`}
-                                    aria-label="Toggle Hands-Free Voice Mode"
+                                    className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${voiceMode ? 'bg-teal-600 justify-end' : darkMode ? 'bg-slate-700 justify-start' : 'bg-slate-300 justify-start'}`}
                                 >
                                     <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
                                 </button>
                             </div>
 
-                            {/* Theme Toggle (Light / Dark) */}
-                            <div
-                                className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${darkMode
-                                        ? 'bg-slate-800/80 border-slate-700'
-                                        : 'bg-slate-50 border-slate-200'
-                                    }`}
-                            >
+                            {/* Theme Toggle */}
+                            <div className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${darkMode ? 'bg-slate-800/80 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
                                 <div className="pr-2 flex items-center gap-2">
-                                    {darkMode ? (
-                                        <Moon className="w-4 h-4 text-amber-400 shrink-0" />
-                                    ) : (
-                                        <Sun className="w-4 h-4 text-amber-500 shrink-0" />
-                                    )}
+                                    {darkMode ? <Moon className="w-4 h-4 text-amber-400 shrink-0" /> : <Sun className="w-4 h-4 text-amber-500 shrink-0" />}
                                     <div>
-                                        <p className={`text-xs font-semibold ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}>
-                                            {darkMode ? 'Dark Mode' : 'Light Mode'}
-                                        </p>
-                                        <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                                            Switch app theme
-                                        </p>
+                                        <p className={`text-xs font-semibold ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}>{darkMode ? 'Dark Mode' : 'Light Mode'}</p>
+                                        <p className={`text-[11px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Switch app theme</p>
                                     </div>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setDarkMode((prev) => !prev)}
-                                    className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${darkMode ? 'bg-indigo-600 justify-end' : 'bg-slate-300 justify-start'
-                                        }`}
-                                    aria-label="Toggle Dark Mode"
+                                    className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center shrink-0 ${darkMode ? 'bg-indigo-600 justify-end' : 'bg-slate-300 justify-start'}`}
                                 >
                                     <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
                                 </button>
@@ -1406,111 +1945,79 @@ export default function VidyaMitraTutor() {
 
                             {/* Tutor Mode Toggle */}
                             <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                                    Tutor Mode
-                                </p>
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Tutor Mode</p>
                                 <div className="grid grid-cols-2 gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => setTutorMode('socratic')}
-                                        className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'socratic'
-                                                ? darkMode
-                                                    ? 'border-amber-500 bg-amber-950/50 text-amber-200 shadow-sm'
-                                                    : 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm'
-                                                : darkMode
-                                                    ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                            <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-                                            Hint Mode
-                                        </div>
-                                        <p className="text-[10px] opacity-75 mt-0.5">Socratic guide</p>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => setTutorMode('direct')}
-                                        className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'direct'
-                                                ? darkMode
-                                                    ? 'border-indigo-500 bg-indigo-950/60 text-indigo-200 shadow-sm'
-                                                    : 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm'
-                                                : darkMode
-                                                    ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                            <ListChecks className="w-3.5 h-3.5 text-indigo-500" />
-                                            Step-by-Step
-                                        </div>
-                                        <p className="text-[10px] opacity-75 mt-0.5">Full solution</p>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => setTutorMode('guided')}
-                                        className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'guided'
-                                                ? darkMode
-                                                    ? 'border-teal-500 bg-teal-950/60 text-teal-200 shadow-sm'
-                                                    : 'border-teal-500 bg-teal-50 text-teal-900 shadow-sm'
-                                                : darkMode
-                                                    ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                            <BookOpen className="w-3.5 h-3.5 text-teal-500" />
-                                            Guided
-                                        </div>
-                                        <p className="text-[10px] opacity-75 mt-0.5">1 step at a time</p>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => setTutorMode('quiz')}
-                                        className={`p-2 rounded-xl border text-left transition-all ${tutorMode === 'quiz'
-                                                ? darkMode
-                                                    ? 'border-violet-500 bg-violet-950/60 text-violet-200 shadow-sm'
-                                                    : 'border-violet-500 bg-violet-50 text-violet-900 shadow-sm'
-                                                : darkMode
-                                                    ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                                    : 'border-slate-200 hover:bg-slate-50 text-slate-600'
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-1.5 font-semibold text-xs">
-                                            <HelpCircle className="w-3.5 h-3.5 text-violet-500" />
-                                            Quiz Mode
-                                        </div>
-                                        <p className="text-[10px] opacity-75 mt-0.5">Practice MCQs</p>
-                                    </button>
+                                    {[
+                                        { id: 'socratic', label: 'Hint Mode', sub: 'Socratic guide', icon: Lightbulb, color: 'amber' },
+                                        { id: 'direct', label: 'Step-by-Step', sub: 'Full solution', icon: ListChecks, color: 'indigo' },
+                                        { id: 'guided', label: 'Guided', sub: '1 step at a time', icon: BookOpen, color: 'teal' },
+                                        { id: 'quiz', label: 'Quiz Mode', sub: 'Practice MCQs', icon: HelpCircle, color: 'violet' },
+                                    ].map((m) => {
+                                        const Icon = m.icon;
+                                        const active = tutorMode === m.id;
+                                        return (
+                                            <button
+                                                key={m.id}
+                                                type="button"
+                                                onClick={() => setTutorMode(m.id)}
+                                                className={`p-2 rounded-xl border text-left transition-all ${active
+                                                        ? darkMode
+                                                            ? `border-${m.color}-500 bg-${m.color}-950/50 text-${m.color}-200 shadow-sm`
+                                                            : `border-${m.color}-400 bg-${m.color}-50 text-${m.color}-900 shadow-sm`
+                                                        : darkMode
+                                                            ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                                            : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                                    }`}
+                                            >
+                                                <div className="flex items-center gap-1.5 font-semibold text-xs">
+                                                    <Icon className={`w-3.5 h-3.5 text-${m.color}-500`} />
+                                                    {m.label}
+                                                </div>
+                                                <p className="text-[10px] opacity-75 mt-0.5">{m.sub}</p>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
                         </div>
-                    ) : (
-                        /* Saved Doubts & Formulas */
+                    )}
+
+                    {sidebarTab === 'saved' && (
                         <div className="h-full flex flex-col">
                             <div className="flex items-center justify-between mb-3 shrink-0">
                                 <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                                     <Bookmark className="w-3.5 h-3.5" />
-                                    Saved Doubts ({savedDoubts.length})
+                                    Saved ({savedDoubts.length})
                                 </h2>
+                                {savedDoubts.length > 0 && (
+                                    <div className="flex items-center gap-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => { setFlashcardIndex(0); setFlashcardFlipped(false); setShowFlashcards(true); }}
+                                            className={`px-2 py-1 rounded-lg border text-[10px] font-semibold flex items-center gap-1 ${darkMode ? 'bg-indigo-950/60 border-indigo-800 text-indigo-300 hover:bg-indigo-900' : 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100'
+                                                }`}
+                                            title="Review as Flashcards"
+                                        >
+                                            <Layers className="w-3 h-3" /> Cards
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => window.print()}
+                                            className={`px-2 py-1 rounded-lg border text-[10px] font-semibold flex items-center gap-1 ${darkMode ? 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                                                }`}
+                                            title="Export / Print Notes (PDF)"
+                                        >
+                                            <Printer className="w-3 h-3" /> PDF
+                                        </button>
+                                    </div>
+                                )}
                             </div>
 
                             {savedDoubts.length === 0 ? (
-                                <div
-                                    className={`text-center py-8 px-4 rounded-xl border border-dashed ${darkMode
-                                            ? 'bg-slate-800/50 border-slate-700'
-                                            : 'bg-slate-50 border-slate-200'
-                                        }`}
-                                >
-                                    <Bookmark
-                                        className={`w-6 h-6 mx-auto mb-2 ${darkMode ? 'text-slate-600' : 'text-slate-300'
-                                            }`}
-                                    />
+                                <div className={`text-center py-8 px-4 rounded-xl border border-dashed ${darkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                                    <Bookmark className={`w-6 h-6 mx-auto mb-2 ${darkMode ? 'text-slate-600' : 'text-slate-300'}`} />
                                     <p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                                        Tap the bookmark icon on any tutor answer to save formulas and explanations here.
+                                        Tap Save on any tutor answer to bookmark explanations, formulas, and flashcards here.
                                     </p>
                                 </div>
                             ) : (
@@ -1518,33 +2025,18 @@ export default function VidyaMitraTutor() {
                                     {savedDoubts.map((item) => (
                                         <div
                                             key={item.id}
-                                            className={`p-3 rounded-xl border transition-colors ${darkMode
-                                                    ? 'bg-slate-800/70 border-slate-700 hover:border-indigo-500'
-                                                    : 'bg-slate-50 border-slate-200 hover:border-indigo-200'
+                                            className={`p-3 rounded-xl border transition-colors ${darkMode ? 'bg-slate-800/70 border-slate-700 hover:border-indigo-500' : 'bg-slate-50 border-slate-200 hover:border-indigo-200'
                                                 }`}
                                         >
                                             <div className="flex items-center justify-between mb-1">
-                                                <span
-                                                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${darkMode
-                                                            ? 'bg-indigo-950 text-indigo-300'
-                                                            : 'bg-indigo-100 text-indigo-700'
-                                                        }`}
-                                                >
+                                                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${darkMode ? 'bg-indigo-950 text-indigo-300' : 'bg-indigo-100 text-indigo-700'}`}>
                                                     {item.title} • {item.lang}
                                                 </span>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => deleteSavedDoubt(item.id)}
-                                                    className="text-slate-400 hover:text-rose-500 p-0.5"
-                                                    title="Remove bookmark"
-                                                >
+                                                <button type="button" onClick={() => deleteSavedDoubt(item.id)} className="text-slate-400 hover:text-rose-500 p-0.5">
                                                     <Trash2 className="w-3.5 h-3.5" />
                                                 </button>
                                             </div>
-                                            <p
-                                                className={`text-xs line-clamp-3 leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'
-                                                    }`}
-                                            >
+                                            <p className={`text-xs line-clamp-3 leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
                                                 {item.preview}
                                             </p>
                                             <button
@@ -1552,21 +2044,64 @@ export default function VidyaMitraTutor() {
                                                 onClick={() => {
                                                     setMessages((prev) => [
                                                         ...prev,
-                                                        {
-                                                            id: Date.now().toString(),
-                                                            role: 'assistant',
-                                                            text: item.fullText,
-                                                            lang: item.lang,
-                                                            timestamp: 'Saved Note',
-                                                        },
+                                                        { id: Date.now().toString(), role: 'assistant', text: item.fullText, lang: item.lang, timestamp: 'Saved Note' },
                                                     ]);
                                                     if (window.innerWidth < 1024) setSidebarOpen(false);
                                                 }}
-                                                className={`mt-2 text-[11px] font-medium hover:underline ${darkMode ? 'text-teal-400' : 'text-teal-700'
-                                                    }`}
+                                                className={`mt-2 text-[11px] font-medium hover:underline ${darkMode ? 'text-teal-400' : 'text-teal-700'}`}
                                             >
                                                 Open in chat →
                                             </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {sidebarTab === 'history' && (
+                        <div className="h-full flex flex-col">
+                            <div className="flex items-center justify-between mb-3 shrink-0">
+                                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                                    <History className="w-3.5 h-3.5" />
+                                    Recent Chats ({sessions.length})
+                                </h2>
+                            </div>
+
+                            {sessions.length === 0 ? (
+                                <div className={`text-center py-8 px-4 rounded-xl border border-dashed ${darkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                                    <History className={`w-6 h-6 mx-auto mb-2 ${darkMode ? 'text-slate-600' : 'text-slate-300'}`} />
+                                    <p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                                        Your conversations are auto-saved here so you can resume anytime.
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="space-y-2">
+                                    {sessions.map((s) => (
+                                        <div
+                                            key={s.id}
+                                            className={`p-3 rounded-xl border transition-colors ${s.id === activeSessionId
+                                                    ? darkMode
+                                                        ? 'bg-indigo-950/40 border-indigo-500'
+                                                        : 'bg-indigo-50 border-indigo-400'
+                                                    : darkMode
+                                                        ? 'bg-slate-800/70 border-slate-700 hover:border-slate-500'
+                                                        : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                                                }`}
+                                        >
+                                            <div className="flex items-start justify-between gap-2">
+                                                <button type="button" onClick={() => loadSession(s)} className="text-left flex-1 min-w-0">
+                                                    <p className={`text-xs font-semibold truncate ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}>
+                                                        {s.title}
+                                                    </p>
+                                                    <p className="text-[10px] text-slate-400 mt-0.5">
+                                                        {s.subject} • Class {s.grade} • {s.lang} • {s.updatedAt}
+                                                    </p>
+                                                </button>
+                                                <button type="button" onClick={() => deleteSession(s.id)} className="text-slate-400 hover:text-rose-500 p-0.5 shrink-0">
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
                                         </div>
                                     ))}
                                 </div>
@@ -1577,47 +2112,35 @@ export default function VidyaMitraTutor() {
             </aside>
 
             {/* ==========================================
-          MAIN CHAT WORKSPACE
-          ========================================== */}
+                MAIN CHAT WORKSPACE
+                ========================================== */}
             <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
                 {/* Top Control Bar */}
                 <header
-                    className={`border-b px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-20 shrink-0 transition-colors ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+                    className={`border-b px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-20 shrink-0 transition-colors print:hidden ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                         }`}
                 >
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
                         {!sidebarOpen && (
                             <button
                                 onClick={() => setSidebarOpen(true)}
-                                className={`p-2 rounded-lg transition-colors shrink-0 ${darkMode
-                                    ? 'hover:bg-slate-800 text-slate-300'
-                                    : 'hover:bg-slate-100 text-slate-600'
-                                    }`}
+                                className={`p-2 rounded-lg transition-colors shrink-0 ${darkMode ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-600'}`}
                                 aria-label="Open menu"
                             >
                                 <Menu className="w-5 h-5" />
                             </button>
                         )}
 
-                        {/* Language Selector */}
-                        <div
-                            className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 border ${darkMode
-                                ? 'bg-slate-800 border-slate-700'
-                                : 'bg-slate-100 border-slate-200'
-                                }`}
-                        >
+                        {/* Language Selector (12 Indian Languages) */}
+                        <div className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 border ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-100 border-slate-200'}`}>
                             <Languages className="w-4 h-4 text-indigo-500 shrink-0" />
                             <select
                                 value={selectedLang.code}
                                 onChange={(e) => {
                                     const found = LANGUAGES.find((l) => l.code === e.target.value);
-                                    if (found) {
-                                        setSelectedLang(found);
-                                        clearChat(); // Switches back to the Home page
-                                    }
+                                    if (found) { setSelectedLang(found); clearChat(); }
                                 }}
-                                className={`bg-transparent text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'
-                                    }`}
+                                className={`bg-transparent text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}
                             >
                                 {LANGUAGES.map((l) => (
                                     <option key={l.code} value={l.code} className={darkMode ? 'bg-slate-900 text-slate-100' : ''}>
@@ -1627,67 +2150,47 @@ export default function VidyaMitraTutor() {
                             </select>
                         </div>
 
-                        {/* Subject Selector */}
-                        <div className="grid grid-cols-2 gap-1.5 sm:gap-2 shrink-0">
-                            <button
-                                onClick={() => {
-                                    setSubject('Maths');
-                                    setTutorMode('direct');
-                                    clearChat();
+                        {/* Subject Selector (7 Subjects) */}
+                        <div className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 border ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-100 border-slate-200'}`}>
+                            {(() => {
+                                const cur = SUBJECTS.find((s) => s.id === subject) || SUBJECTS[0];
+                                const CurIcon = cur.icon;
+                                return <CurIcon className="w-4 h-4 text-teal-500 shrink-0" />;
+                            })()}
+                            <select
+                                value={subject}
+                                onChange={(e) => {
+                                    const nextSubj = SUBJECTS.find((s) => s.id === e.target.value);
+                                    if (nextSubj) {
+                                        setSubject(nextSubj.id);
+                                        setTutorMode(nextSubj.defaultMode);
+                                        clearChat();
+                                    }
                                 }}
-                                className={`flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${subject === 'Maths'
-                                    ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
-                                    : darkMode
-                                        ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
-                                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                                    }`}
+                                className={`bg-transparent text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}
                             >
-                                <Calculator className="w-3.5 h-3.5" />
-                                Maths
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setSubject('Science');
-                                    setTutorMode('socratic');
-                                    clearChat();
-                                }}
-                                className={`flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${subject === 'Science'
-                                    ? 'border-teal-500 bg-teal-600 text-white shadow-sm'
-                                    : darkMode
-                                        ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
-                                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                                    }`}
-                            >
-                                <FlaskConical className="w-3.5 h-3.5" />
-                                Science
-                            </button>
+                                {SUBJECTS.map((s) => (
+                                    <option key={s.id} value={s.id} className={darkMode ? 'bg-slate-900 text-slate-100' : ''}>
+                                        {s.label}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                        {/* Dark / Light Mode Toggle */}
                         <button
                             onClick={() => setDarkMode((prev) => !prev)}
-                            className={`p-2 rounded-xl border transition-colors shrink-0 ${darkMode
-                                ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-amber-400'
-                                : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-600'
-                                }`}
+                            className={`p-2 rounded-xl border transition-colors shrink-0 ${darkMode ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-amber-400' : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-600'}`}
                             title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                            aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                         >
                             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                         </button>
-
-                        {/* New Chat / Refresh */}
                         {messages.length > 0 && (
                             <button
                                 onClick={clearChat}
-                                className={`p-2 rounded-xl border transition-colors shrink-0 ${darkMode
-                                    ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300'
-                                    : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-500'
-                                    }`}
+                                className={`p-2 rounded-xl border transition-colors shrink-0 ${darkMode ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300' : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-500'}`}
                                 title="New Chat"
-                                aria-label="New Chat"
                             >
                                 <RefreshCw className="w-4 h-4" />
                             </button>
@@ -1696,63 +2199,39 @@ export default function VidyaMitraTutor() {
                 </header>
 
                 {/* Chat Messages Area */}
-                <div
-                    className={`flex-1 overflow-y-auto overflow-x-hidden px-5 sm:px-6 py-5 transition-colors ${darkMode ? 'bg-slate-950' : 'bg-slate-50'
-                        }`}
-                >
+                <div className={`flex-1 overflow-y-auto overflow-x-hidden px-5 sm:px-6 py-5 transition-colors ${darkMode ? 'bg-slate-950' : 'bg-slate-50'}`}>
                     {messages.length === 0 ? (
                         <div className="max-w-4xl mx-auto w-full pt-4 sm:pt-10 text-center">
                             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-indigo-500/20 mb-5">
                                 <MessageSquare className="w-8 h-8" />
                             </div>
-                            <h2
-                                className={`text-xl sm:text-2xl font-bold mb-2 ${darkMode ? 'text-slate-100' : 'text-slate-900'
-                                    }`}
-                            >
+                            <h2 className={`text-xl sm:text-2xl font-bold mb-2 ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
                                 {selectedLang.greeting}
                             </h2>
-                            <p
-                                className={`text-sm mb-6 max-w-lg mx-auto ${darkMode ? 'text-slate-400' : 'text-slate-500'
-                                    }`}
-                            >
-                                Ask a doubt by typing, speaking, or snapping a photo of your textbook problem.
-                                {codeMix && (
-                                    <span className="inline-block ml-1.5 text-teal-400 font-medium">
-                                        (Code-Mix ON)
-                                    </span>
-                                )}
+                            <p className={`text-sm mb-6 max-w-lg mx-auto ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                                Ask a <strong>{subject}</strong> doubt by typing, speaking, or snapping a photo.
+                                {codeMix && <span className="inline-block ml-1.5 text-teal-400 font-medium">(Code-Mix ON)</span>}
                             </p>
 
-                            {/* Quick-Start Sample Prompts */}
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
                                 {activeSamples.map((sample, idx) => (
                                     <button
                                         key={idx}
+                                        dir={selectedLang.code === 'ur' ? 'rtl' : 'ltr'}
                                         onClick={() => sendMessage(sample.text)}
-                                        className={`p-4 rounded-2xl border transition-all group flex flex-col justify-between ${darkMode
-                                            ? 'bg-slate-900 border-slate-700 hover:border-indigo-400 hover:bg-slate-800/80'
-                                            : 'bg-white border-slate-200 hover:border-indigo-400 hover:shadow-md'
+                                        className={`p-4 rounded-2xl border transition-all group flex flex-col justify-between ${darkMode ? 'bg-slate-900 border-slate-700 hover:border-indigo-400 hover:bg-slate-800/80' : 'bg-white border-slate-200 hover:border-indigo-400 hover:shadow-md'
                                             }`}
                                     >
                                         <div>
-                                            <span
-                                                className={`inline-flex items-center gap-1 text-[11px] font-semibold mb-1.5 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'
-                                                    }`}
-                                            >
+                                            <span className={`inline-flex items-center gap-1 text-[11px] font-semibold mb-1.5 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`}>
                                                 <HelpCircle className="w-3.5 h-3.5" />
                                                 {sample.label}
                                             </span>
-                                            <p
-                                                className={`text-xs leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'
-                                                    }`}
-                                            >
+                                            <p className={`text-xs leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
                                                 {sample.text}
                                             </p>
                                         </div>
-                                        <span
-                                            className={`mt-3 text-[11px] font-semibold group-hover:translate-x-0.5 transition-transform inline-block ${darkMode ? 'text-teal-400' : 'text-teal-600'
-                                                }`}
-                                        >
+                                        <span className={`mt-3 text-[11px] font-semibold group-hover:translate-x-0.5 transition-transform inline-block ${darkMode ? 'text-teal-400' : 'text-teal-600'}`}>
                                             Ask now →
                                         </span>
                                     </button>
@@ -1761,98 +2240,49 @@ export default function VidyaMitraTutor() {
                         </div>
                     ) : (
                         <div className="max-w-5xl mx-auto w-full space-y-5">
-                            {messages.map((msg) => (
-                                <div
-                                    key={msg.id}
-                                    className={`flex w-full min-w-0 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                                >
+                            {messages.map((msg, msgIdx) => (
+                                <div key={msg.id} className={`flex w-full min-w-0 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                                     <div
+                                        dir={msg.lang === 'Urdu' || selectedLang.code === 'ur' ? 'rtl' : 'ltr'}
                                         className={`min-w-0 max-w-[92%] sm:max-w-[85%] lg:max-w-[82%] break-words rounded-2xl px-4 py-3 shadow-sm ${msg.role === 'user'
-                                            ? 'bg-indigo-600 text-white rounded-br-sm'
-                                            : darkMode
-                                                ? 'bg-slate-900 border border-slate-700 text-slate-100 rounded-bl-sm'
-                                                : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
+                                                ? 'bg-indigo-600 text-white rounded-br-sm'
+                                                : darkMode
+                                                    ? 'bg-slate-900 border border-slate-700 text-slate-100 rounded-bl-sm'
+                                                    : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
                                             }`}
                                     >
                                         {msg.image && (
-                                            <img
-                                                src={msg.image}
-                                                alt="Uploaded problem"
-                                                className="rounded-xl max-h-56 mb-2.5 border border-white/20 object-contain"
-                                            />
+                                            <img src={msg.image} alt="Uploaded problem" className="rounded-xl max-h-56 mb-2.5 border border-white/20 object-contain" />
                                         )}
 
                                         {msg.role === 'user' ? (
                                             <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
                                         ) : (
                                             <div>
-                                                <div
-                                                    className={`flex items-center gap-2 mb-1.5 pb-1.5 border-b ${darkMode ? 'border-slate-800' : 'border-slate-100'
-                                                        }`}
-                                                >
+                                                <div className={`flex items-center gap-2 mb-1.5 pb-1.5 border-b ${darkMode ? 'border-slate-800' : 'border-slate-100'}`}>
                                                     <span className="w-5 h-5 rounded-md bg-gradient-to-br from-indigo-600 to-teal-500 text-white flex items-center justify-center shrink-0">
                                                         <Sparkles className="w-3 h-3" />
                                                     </span>
-                                                    <span
-                                                        className={`text-xs font-bold ${darkMode ? 'text-indigo-300' : 'text-indigo-950'
-                                                            }`}
-                                                    >
-                                                        VidyaMitra AI
-                                                    </span>
-                                                    <span
-                                                        className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${darkMode
-                                                            ? 'bg-slate-800 text-slate-300'
-                                                            : 'bg-slate-100 text-slate-500'
-                                                            }`}
-                                                    >
-                                                        {msg.mode === 'socratic'
-                                                            ? 'Hint Mode'
-                                                            : msg.mode === 'guided'
-                                                                ? 'Guided'
-                                                                : msg.mode === 'quiz'
-                                                                    ? 'Quiz Mode'
-                                                                    : 'Step-by-Step'}
+                                                    <span className={`text-xs font-bold ${darkMode ? 'text-indigo-300' : 'text-indigo-950'}`}>VidyaMitra AI</span>
+                                                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${darkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-500'}`}>
+                                                        {msg.mode === 'socratic' ? 'Hint Mode' : msg.mode === 'guided' ? 'Guided' : msg.mode === 'quiz' ? 'Quiz Mode' : 'Step-by-Step'}
                                                     </span>
                                                 </div>
 
                                                 {msg.mode === 'quiz' || (msg.text && msg.text.includes('"correctIndex"')) ? (
-                                                    <QuizCard
-                                                        rawText={msg.text}
-                                                        darkMode={darkMode}
-                                                        onNextQuestion={() => sendMessage('Give me another practice quiz question on this topic.')}
-                                                    />
+                                                    <QuizCard rawText={msg.text} darkMode={darkMode} onNextQuestion={() => sendMessage('Give me another practice quiz question on this topic.')} />
                                                 ) : (
                                                     <>
-                                                        <FormattedMessage text={msg.text} darkMode={darkMode} />
-
-                                                        {/* Guided Step-by-Step Action Buttons */}
-                                                        {msg.mode === 'guided' && !isLoading && (
-                                                            <div
-                                                                className={`mt-3 pt-2.5 border-t flex flex-wrap gap-2 ${darkMode ? 'border-slate-800' : 'border-slate-100'
-                                                                    }`}
-                                                            >
-                                                                <button
-                                                                    onClick={() => sendMessage('Next step')}
-                                                                    className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 transition-colors"
-                                                                >
+                                                        <FormattedMessage text={msg.text} darkMode={darkMode} onFollowUp={(q) => sendMessage(q)} isLoading={isLoading} nextLabel={selectedLang.nextLabel} />
+                                                        {msg.mode === 'guided' && !isLoading && !isGuidedComplete(msg, msgIdx, messages) && (
+                                                            <div className={`mt-3 pt-2.5 border-t flex flex-wrap gap-2 ${darkMode ? 'border-slate-800' : 'border-slate-100'}`}>
+                                                                <button onClick={() => sendMessage('Next step')} className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">
                                                                     Next Step →
                                                                 </button>
-                                                                <button
-                                                                    onClick={() => sendMessage('Give me a hint for this step')}
-                                                                    className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${darkMode
-                                                                        ? 'bg-amber-950/50 border-amber-800 text-amber-200 hover:bg-amber-900/60'
-                                                                        : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
-                                                                        }`}
-                                                                >
-                                                                    💡 Give Hint
+                                                                <button onClick={() => sendMessage('Give me a hint for this step')} className={`px-3 py-1.5 rounded-lg border text-xs font-semibold ${darkMode ? 'bg-amber-950/50 border-amber-800 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+                                                                    Give Hint
                                                                 </button>
-                                                                <button
-                                                                    onClick={() => sendMessage('Show full solution')}
-                                                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${darkMode
-                                                                        ? 'bg-slate-800 text-slate-200 hover:bg-slate-700'
-                                                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                                                                        }`}
-                                                                >
+                                                                <button onClick={() => sendMessage('Show full solution')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${darkMode ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-700'}`}>
                                                                     Show Full Solution
                                                                 </button>
                                                             </div>
@@ -1863,93 +2293,29 @@ export default function VidyaMitraTutor() {
                                         )}
 
                                         {/* Message Footer Actions */}
-                                        <div
-                                            className={`mt-2 pt-1.5 flex items-center justify-between text-[10px] ${msg.role === 'user'
-                                                ? 'text-indigo-200'
-                                                : darkMode
-                                                    ? 'text-slate-400 border-t border-slate-800'
-                                                    : 'text-slate-400 border-t border-slate-50'
-                                                }`}
-                                        >
+                                        <div className={`mt-2 pt-1.5 flex items-center justify-between text-[10px] print:hidden ${msg.role === 'user' ? 'text-indigo-200' : darkMode ? 'text-slate-400 border-t border-slate-800' : 'text-slate-400 border-t border-slate-50'}`}>
                                             <span>{msg.timestamp}</span>
                                             {msg.role === 'assistant' && (
                                                 <div className="flex items-center gap-1">
                                                     {msg.isTruncated && (
-                                                        <>
-                                                            {/* Continue (if truncated) */}
-                                                            <button
-                                                                onClick={() => sendMessage('Continue from where you stopped.')}
-                                                                disabled={isLoading}
-                                                                className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors disabled:opacity-40 ${darkMode
-                                                                    ? 'hover:bg-slate-800 text-teal-400'
-                                                                    : 'hover:bg-slate-100 text-teal-600'
-                                                                    }`}
-                                                                title="Continue truncated response"
-                                                            >
-                                                                Continue →
-                                                            </button>
-                                                        </>
+                                                        <button onClick={() => sendMessage('Continue from where you stopped.')} disabled={isLoading} className={`px-2 py-1 rounded-lg disabled:opacity-40 ${darkMode ? 'hover:bg-slate-800 text-teal-400' : 'hover:bg-slate-100 text-teal-600'}`}>
+                                                            Continue →
+                                                        </button>
                                                     )}
-                                                    {/* Retry / Resubmit */}
-                                                    <button
-                                                        onClick={() => retryMessage(msg.id)}
-                                                        disabled={isLoading}
-                                                        className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors disabled:opacity-40 ${darkMode
-                                                            ? 'hover:bg-slate-800 text-slate-400'
-                                                            : 'hover:bg-slate-100 text-slate-500'
-                                                            }`}
-                                                        title="Regenerate this answer"
-                                                    >
-                                                        <RefreshCw className="w-3.5 h-3.5" />
-                                                        Retry
+                                                    <button onClick={() => retryMessage(msg.id)} disabled={isLoading} className={`flex items-center gap-1 px-2 py-1 rounded-lg disabled:opacity-40 ${darkMode ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-slate-100 text-slate-500'}`}>
+                                                        <RefreshCw className="w-3.5 h-3.5" /> Retry
                                                     </button>
                                                     <button
                                                         onClick={() => toggleSpeak(msg)}
-                                                        className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${speakingMsgId === msg.id
-                                                            ? darkMode
-                                                                ? 'bg-teal-900/60 text-teal-300 font-semibold'
-                                                                : 'bg-teal-100 text-teal-700 font-semibold'
-                                                            : darkMode
-                                                                ? 'hover:bg-slate-800 text-slate-400'
-                                                                : 'hover:bg-slate-100 text-slate-500'
-                                                            }`}
-                                                        title="Listen to explanation"
+                                                        className={`flex items-center gap-1 px-2 py-1 rounded-lg ${speakingMsgId === msg.id ? (darkMode ? 'bg-teal-900/60 text-teal-300 font-semibold' : 'bg-teal-100 text-teal-700 font-semibold') : darkMode ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-slate-100 text-slate-500'}`}
                                                     >
-                                                        {speakingMsgId === msg.id ? (
-                                                            <>
-                                                                <VolumeX className="w-3.5 h-3.5" />
-                                                                Stop
-                                                            </>
-                                                        ) : (
-                                                            <>
-                                                                <Volume2 className="w-3.5 h-3.5" />
-                                                                Listen
-                                                            </>
-                                                        )}
+                                                        {speakingMsgId === msg.id ? <><VolumeX className="w-3.5 h-3.5" /> Stop</> : <><Volume2 className="w-3.5 h-3.5" /> Listen</>}
                                                     </button>
                                                     <button
                                                         onClick={() => toggleSaveDoubt(msg)}
-                                                        className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${isSaved(msg.id)
-                                                            ? darkMode
-                                                                ? 'bg-indigo-900/60 text-indigo-300 font-semibold'
-                                                                : 'bg-indigo-100 text-indigo-700 font-semibold'
-                                                            : darkMode
-                                                                ? 'hover:bg-slate-800 text-slate-400'
-                                                                : 'hover:bg-slate-100 text-slate-500'
-                                                            }`}
-                                                        title="Save to bookmarks"
+                                                        className={`flex items-center gap-1 px-2 py-1 rounded-lg ${isSaved(msg.id) ? (darkMode ? 'bg-indigo-900/60 text-indigo-300 font-semibold' : 'bg-indigo-100 text-indigo-700 font-semibold') : darkMode ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-slate-100 text-slate-500'}`}
                                                     >
-                                                        {isSaved(msg.id) ? (
-                                                            <>
-                                                                <BookmarkCheck className="w-3.5 h-3.5" />
-                                                                Saved
-                                                            </>
-                                                        ) : (
-                                                            <>
-                                                                <Bookmark className="w-3.5 h-3.5" />
-                                                                Save
-                                                            </>
-                                                        )}
+                                                        {isSaved(msg.id) ? <><BookmarkCheck className="w-3.5 h-3.5" /> Saved</> : <><Bookmark className="w-3.5 h-3.5" /> Save</>}
                                                     </button>
                                                 </div>
                                             )}
@@ -1960,12 +2326,7 @@ export default function VidyaMitraTutor() {
 
                             {isLoading && (
                                 <div className="flex justify-start">
-                                    <div
-                                        className={`rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm border flex items-center gap-2.5 text-sm ${darkMode
-                                            ? 'bg-slate-900 border-slate-700 text-slate-300'
-                                            : 'bg-white border-slate-200 text-slate-500'
-                                            }`}
-                                    >
+                                    <div className={`rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm border flex items-center gap-2.5 text-sm ${darkMode ? 'bg-slate-900 border-slate-700 text-slate-300' : 'bg-white border-slate-200 text-slate-500'}`}>
                                         <div className="flex gap-1">
                                             <span className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '0ms' }} />
                                             <span className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '150ms' }} />
@@ -1983,7 +2344,7 @@ export default function VidyaMitraTutor() {
 
                 {/* Error Toast */}
                 {errorMsg && (
-                    <div className="max-w-5xl mx-auto w-full px-4 mb-2 shrink-0">
+                    <div className="max-w-5xl mx-auto w-full px-4 mb-2 shrink-0 print:hidden">
                         <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-3 py-2 rounded-xl flex items-center justify-between">
                             <span>{errorMsg}</span>
                             <button onClick={() => setErrorMsg('')} className="p-0.5 hover:bg-rose-100 rounded">
@@ -1994,77 +2355,32 @@ export default function VidyaMitraTutor() {
                 )}
 
                 {/* Composer Input Bar */}
-                <footer
-                    className={`border-t p-5 sm:p-4 shrink-0 transition-colors ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-                        }`}
-                >
+                <footer className={`border-t p-5 sm:p-4 shrink-0 transition-colors print:hidden ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
                     <div className="max-w-5xl mx-auto w-full">
-                        {/* Image Preview Pill */}
                         {imagePreview && (
-                            <div
-                                className={`mb-2.5 inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl border ${darkMode
-                                    ? 'bg-indigo-950/60 border-indigo-800 text-indigo-200'
-                                    : 'bg-indigo-50 border-indigo-200 text-indigo-900'
-                                    }`}
-                            >
+                            <div className={`mb-2.5 inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl border ${darkMode ? 'bg-indigo-950/60 border-indigo-800 text-indigo-200' : 'bg-indigo-50 border-indigo-200 text-indigo-900'}`}>
                                 <img src={imagePreview} alt="Preview" className="w-10 h-10 rounded-lg object-cover" />
                                 <span className="text-xs font-medium">Photo attached (Snap-and-Solve)</span>
-                                <button
-                                    onClick={() => {
-                                        setImagePreview(null);
-                                        setImageBase64(null);
-                                    }}
-                                    className={`p-1 rounded-full ${darkMode
-                                        ? 'hover:bg-indigo-900 text-indigo-300'
-                                        : 'hover:bg-indigo-200 text-indigo-700'
-                                        }`}
-                                >
+                                <button onClick={() => { setImagePreview(null); setImageBase64(null); }} className={`p-1 rounded-full ${darkMode ? 'hover:bg-indigo-900 text-indigo-300' : 'hover:bg-indigo-200 text-indigo-700'}`}>
                                     <X className="w-3.5 h-3.5" />
                                 </button>
                             </div>
                         )}
 
-                        {/* Single Dark/Light Aware Input Bar */}
-                        <div
-                            className={`flex items-end gap-2 border rounded-2xl p-2 focus-within:border-indigo-500 focus-within:ring-2 transition-all ${darkMode
-                                ? 'bg-slate-800 border-slate-700 focus-within:ring-indigo-500/20'
-                                : 'bg-slate-50 border-slate-200 focus-within:ring-indigo-100'
-                                }`}
-                        >
-                            {/* Snap-and-Solve Photo Upload */}
-                            <input
-                                type="file"
-                                accept="image/*"
-                                ref={fileInputRef}
-                                onChange={handleImageChange}
-                                className="hidden"
-                            />
-                            <button
-                                onClick={() => fileInputRef.current?.click()}
-                                className={`p-2.5 rounded-xl transition-colors shrink-0 ${darkMode
-                                    ? 'text-slate-400 hover:text-indigo-400 hover:bg-slate-700'
-                                    : 'text-slate-500 hover:text-indigo-600 hover:bg-indigo-50'
-                                    }`}
-                                title="Upload textbook problem photo"
-                            >
+                        <div className={`flex items-end gap-2 border rounded-2xl p-2 focus-within:border-indigo-500 focus-within:ring-2 transition-all ${darkMode ? 'bg-slate-800 border-slate-700 focus-within:ring-indigo-500/20' : 'bg-slate-50 border-slate-200 focus-within:ring-indigo-100'}`}>
+                            <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
+                            <button onClick={() => fileInputRef.current?.click()} className={`p-2.5 rounded-xl transition-colors shrink-0 ${darkMode ? 'text-slate-400 hover:text-indigo-400 hover:bg-slate-700' : 'text-slate-500 hover:text-indigo-600 hover:bg-indigo-50'}`} title="Upload textbook problem photo">
                                 <Camera className="w-5 h-5" />
                             </button>
 
-                            {/* Voice Input Button */}
                             <button
                                 onClick={toggleVoiceInput}
-                                className={`p-2.5 rounded-xl transition-colors shrink-0 ${isListening
-                                    ? 'bg-rose-500 text-white animate-pulse'
-                                    : darkMode
-                                        ? 'text-slate-400 hover:text-teal-400 hover:bg-slate-700'
-                                        : 'text-slate-500 hover:text-teal-600 hover:bg-teal-50'
-                                    }`}
+                                className={`p-2.5 rounded-xl transition-colors shrink-0 ${isListening ? 'bg-rose-500 text-white animate-pulse' : darkMode ? 'text-slate-400 hover:text-teal-400 hover:bg-slate-700' : 'text-slate-500 hover:text-teal-600 hover:bg-teal-50'}`}
                                 title={`Speak in ${selectedLang.name}`}
                             >
                                 {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
                             </button>
 
-                            {/* Text Input */}
                             <textarea
                                 rows={1}
                                 value={input}
@@ -2075,22 +2391,17 @@ export default function VidyaMitraTutor() {
                                         sendMessage();
                                     }
                                 }}
-                                placeholder="Ask your doubt ..."
-                                className={`flex-1 bg-transparent resize-none text-sm placeholder-slate-400 focus:outline-none py-2.5 max-h-28 ${darkMode ? 'text-slate-100' : 'text-slate-800'
-                                    }`}
+                                placeholder={`Ask your ${subject} doubt in ${selectedLang.name}...`}
+                                className={`flex-1 bg-transparent resize-none text-sm placeholder-slate-400 focus:outline-none py-2.5 max-h-28 ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}
                             />
 
-                            {/* Send / Stop Button */}
                             {isLoading ? (
                                 <button
                                     type="button"
                                     onClick={stopGeneration}
-                                    className={`p-2.5 rounded-xl border flex items-center justify-center transition-all shrink-0 shadow-sm ${darkMode
-                                            ? 'bg-slate-800 border-slate-700 text-slate-100 hover:bg-slate-700'
-                                            : 'bg-slate-100 border-slate-200 text-slate-800 hover:bg-slate-200'
+                                    className={`p-2.5 rounded-xl border flex items-center justify-center transition-all shrink-0 shadow-sm ${darkMode ? 'bg-slate-800 border-slate-700 text-slate-100 hover:bg-slate-700' : 'bg-slate-100 border-slate-200 text-slate-800 hover:bg-slate-200'
                                         }`}
                                     title="Stop generating"
-                                    aria-label="Stop generating"
                                 >
                                     <Square className="w-5 h-5 fill-current" />
                                 </button>
@@ -2108,10 +2419,7 @@ export default function VidyaMitraTutor() {
                         </div>
 
                         {/* Footer Credit */}
-                        <div
-                            className={`border-t py-2.5 px-4 text-center mt-2 transition-colors ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-                                }`}
-                        >
+                        <div className={`border-t py-2.5 px-4 text-center mt-2 transition-colors ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
                             <p className={`text-xs flex flex-wrap items-center justify-center gap-2 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                                 <span>
                                     @2026 Design and Developed by{' '}
@@ -2120,79 +2428,106 @@ export default function VidyaMitraTutor() {
                                     </span>
                                 </span>
                                 <span className="opacity-40">•</span>
-                                <button
-                                    onClick={() => setShowUpdates(true)}
-                                    className={`font-semibold underline-offset-2 hover:underline ${darkMode ? 'text-teal-400' : 'text-indigo-600'
-                                        }`}
-                                >
-                                    v1.0 • What&apos;s New &amp; v2 Roadmap
+                                <button onClick={() => setShowUpdates(true)} className={`font-semibold underline-offset-2 hover:underline ${darkMode ? 'text-teal-400' : 'text-indigo-600'}`}>
+                                    {APP_VERSION} • What&apos;s New
                                 </button>
                             </p>
                         </div>
                     </div>
                 </footer>
             </main>
-            {showUpdates && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-                    onClick={() => setShowUpdates(false)}
-                >
+
+            {/* FLASHCARDS MODAL */}
+            {showFlashcards && savedDoubts.length > 0 && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs print:hidden" onClick={() => setShowFlashcards(false)}>
                     <div
-                        className={`w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden ${darkMode
-                            ? 'bg-slate-900 border-slate-700 text-slate-100'
-                            : 'bg-white border-slate-200 text-slate-900'
-                            }`}
+                        className={`w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden ${darkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}
                         onClick={(e) => e.stopPropagation()}
                     >
-                        {/* Header */}
+                        <div className="px-5 py-3.5 border-b border-slate-700/40 flex items-center justify-between">
+                            <span className="font-bold text-sm flex items-center gap-2">
+                                <Layers className="w-4 h-4 text-indigo-400" />
+                                Flashcard {flashcardIndex + 1} / {savedDoubts.length}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                                <button type="button" onClick={shuffleFlashcards} className={`p-1.5 rounded-lg border ${darkMode ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-200 hover:bg-slate-100'}`} title="Shuffle">
+                                    <Shuffle className="w-4 h-4" />
+                                </button>
+                                <button type="button" onClick={() => setShowFlashcards(false)} className="p-1.5 rounded-lg hover:bg-slate-800/40">
+                                    <X className="w-4 h-4" />
+                                </button>
+                            </div>
+                        </div>
+
+                        <div
+                            onClick={() => setFlashcardFlipped((f) => !f)}
+                            className={`m-4 p-6 min-h-[220px] max-h-72 overflow-y-auto rounded-2xl border flex flex-col justify-center cursor-pointer transition-all ${darkMode ? 'bg-slate-800/70 border-slate-700 hover:border-indigo-500' : 'bg-slate-50 border-slate-200 hover:border-indigo-300'
+                                }`}
+                        >
+                            {!flashcardFlipped ? (
+                                <div className="text-center space-y-2">
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-400">
+                                        {savedDoubts[flashcardIndex].lang}
+                                    </span>
+                                    <h4 className="font-bold text-base">{savedDoubts[flashcardIndex].title}</h4>
+                                    <p className="text-xs text-slate-400">Tap card to reveal answer</p>
+                                </div>
+                            ) : (
+                                <FormattedMessage text={savedDoubts[flashcardIndex].fullText} darkMode={darkMode} />
+                            )}
+                        </div>
+
+                        <div className="px-4 pb-4 flex items-center justify-between">
+                            <button
+                                type="button"
+                                onClick={() => { setFlashcardIndex((i) => (i > 0 ? i - 1 : savedDoubts.length - 1)); setFlashcardFlipped(false); }}
+                                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 ${darkMode ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-200 hover:bg-slate-100'}`}
+                            >
+                                <ChevronLeft className="w-4 h-4" /> Prev
+                            </button>
+                            <button type="button" onClick={() => setFlashcardFlipped((f) => !f)} className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 text-white text-xs font-semibold">
+                                {flashcardFlipped ? 'Show Front' : 'Reveal Answer'}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => { setFlashcardIndex((i) => (i + 1) % savedDoubts.length); setFlashcardFlipped(false); }}
+                                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 ${darkMode ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-200 hover:bg-slate-100'}`}
+                            >
+                                Next <ChevronRight className="w-4 h-4" />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* RELEASE NOTES MODAL */}
+            {showUpdates && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs print:hidden" onClick={() => setShowUpdates(false)}>
+                    <div
+                        className={`w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden ${darkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         <div className="px-5 py-4 bg-gradient-to-r from-indigo-700 to-teal-600 text-white flex items-center justify-between">
                             <div>
                                 <h3 className="font-bold text-base">VidyaMitra AI • Release Notes</h3>
-                                <p className="text-[11px] text-indigo-100">Current Release: v1.0.0</p>
+                                <p className="text-[11px] text-indigo-100">Current Release: {APP_VERSION}</p>
                             </div>
-                            <button
-                                onClick={() => setShowUpdates(false)}
-                                className="p-1.5 rounded-lg hover:bg-white/20"
-                                aria-label="Close release notes"
-                            >
+                            <button onClick={() => setShowUpdates(false)} className="p-1.5 rounded-lg hover:bg-white/20">
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
-
-                        {/* Content */}
-                        <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto text-sm">
-                            {/* v1.0 Features */}
+                        <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-sm">
                             <div>
-                                <span className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2.5 ${darkMode ? 'bg-teal-950 text-teal-300' : 'bg-teal-50 text-teal-700'
-                                    }`}>
-                                    ✅ Live in v1.0
+                                <span className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2.5 ${darkMode ? 'bg-teal-950 text-teal-300' : 'bg-teal-50 text-teal-700'}`}>
+                                    Live in {APP_VERSION}
                                 </span>
-                                <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'
-                                    }`}>
-                                    <li><strong>Local-Language STEM Tutor</strong> (Telugu, Hindi, Tamil, Kannada, Malayalam &amp; English) for Classes 6–12</li>
-                                    <li><strong>Multi-Board Support</strong>: NCERT, CBSE, ICSE, and State Board</li>
-                                    <li><strong>4 Tutor Modes</strong>: Step-by-Step, Hint (Socratic), Guided, and Interactive Quiz (MCQs)</li>
-                                    <li><strong>Snap-and-Solve</strong>: Upload textbook problem photos for instant help</li>
-                                    <li><strong>Voice Input &amp; Read-Aloud</strong> with Hands-Free Voice Mode</li>
-                                    <li><strong>Visual Learning</strong>: Crisp LaTeX math equations, Mermaid flowcharts &amp; diagrams</li>
-                                    <li><strong>Interactive Labs</strong>: Live Ohm&apos;s Law &amp; Quadratic Equation simulations</li>
-                                    <li><strong>Code-Mix Mode</strong> (STEM terms in English), Saved Doubts bookmarks &amp; Dark/Light theme</li>
-                                </ul>
-                            </div>
-
-                            {/* v2 Roadmap */}
-                            <div className={`pt-4 border-t ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
-                                <span className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2.5 ${darkMode ? 'bg-indigo-950 text-indigo-300' : 'bg-indigo-50 text-indigo-700'
-                                    }`}>
-                                    🚀 Coming Soon in v2
-                                </span>
-                                <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'
-                                    }`}>
-                                    <li><strong>More Subjects</strong>: Physics, Chemistry, Biology, Social Studies, English &amp; Computer Science</li>
-                                    <li><strong>More Indian Languages</strong>: Marathi, Bengali, Gujarati, Punjabi, Odia &amp; Urdu</li>
-                                    <li><strong>Labeled Textbook Diagrams</strong>: Anatomical &amp; scientific illustrations (e.g., Human Body, Plant Cell)</li>
-                                    <li><strong>More Interactive Simulations</strong>: Mirror ray diagrams, Pendulum &amp; Pythagoras lab</li>
-                                    <li><strong>Study Tools</strong>: Flashcards from Saved Doubts, Export/Print Notes (PDF) &amp; Chat History</li>
+                                <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                                    <li><strong>7 Subjects</strong>: Maths, Physics, Chemistry, Biology, Social Studies, English &amp; Computer Science</li>
+                                    <li><strong>12 Indian Languages</strong>: Telugu, Hindi, Tamil, Kannada, Malayalam, English, Marathi, Bengali, Gujarati, Punjabi, Odia &amp; Urdu (RTL)</li>
+                                    <li><strong>Labeled Textbook Diagrams</strong>: Interactive zoomable <code>diagram</code> blocks loading SVGs from <code>/public/diagrams/</code></li>
+                                    <li><strong>5 Interactive Labs</strong>: Ohm&apos;s Law, Quadratic Equations, Mirror Ray Diagrams, Simple Pendulum &amp; Pythagoras Lab</li>
+                                    <li><strong>Study Tools</strong>: Flashcards modal from Saved Doubts, Print/PDF export, and auto-saved Chat History</li>
+                                    <li><strong>Core v1.0</strong>: Snap-and-Solve, Hands-Free Voice Mode, LaTeX/KaTeX, Mermaid diagrams, AbortController Stop button &amp; Dark/Light theme</li>
                                 </ul>
                             </div>
                         </div>
