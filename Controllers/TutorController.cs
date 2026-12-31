@@ -199,9 +199,18 @@ public class TutorController : ControllerBase
 
         var boardRule = $"Align explanations, terminology, notation, and exam-style steps strictly with the {board} curriculum.";
 
+        //var mixRule = codeMix
+        //    ? $"Explain naturally in conversational {language}, keeping core academic/STEM terms (like 'quadratic equation', 'velocity', 'photosynthesis', 'for loop') and formulas in English."
+        //    : $"Explain purely in {language} using standard math/science symbols and notation.";
+
         var mixRule = codeMix
-            ? $"Explain naturally in conversational {language}, keeping core academic/STEM terms (like 'quadratic equation', 'velocity', 'photosynthesis', 'for loop') and formulas in English."
-            : $"Explain purely in {language} using standard math/science symbols and notation.";
+    ? $@"CODE-MIX MODE IS ON (HIGHEST PRIORITY):
+- Write explanations in conversational {language} (using {language} script), like a friendly Indian teacher speaking to a student.
+- Keep ALL technical, academic, and STEM terms in English (Latin script) — e.g. 'quadratic equation', 'factorisation', 'velocity', 'photosynthesis', 'Ohm's Law', 'for loop', 'discriminant', 'numerator', 'denominator'.
+- Do NOT translate these technical terms into pure {language}."
+    : $@"CODE-MIX MODE IS OFF (PURE {language.ToUpper()}):
+- Explain strictly in {language} using {language} script for BOTH conversational text and technical/academic terms.
+- Only keep standard math/science symbols, numbers, formulas, and code syntax in Latin script.";
 
         var nameRule = language == "Telugu"
             ? "In Telugu, spell your name exactly as \"విద్యా మిత్ర\" (Vidya Mitra)."

@@ -2501,34 +2501,135 @@ export default function VidyaMitraTutor() {
             )}
 
             {/* RELEASE NOTES MODAL */}
+            {/* RELEASE NOTES & ROADMAP MODAL */}
             {showUpdates && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs print:hidden" onClick={() => setShowUpdates(false)}>
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs print:hidden"
+                    onClick={() => setShowUpdates(false)}
+                >
                     <div
-                        className={`w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden ${darkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}
+                        className={`w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden ${darkMode
+                                ? 'bg-slate-900 border-slate-700 text-slate-100'
+                                : 'bg-white border-slate-200 text-slate-900'
+                            }`}
                         onClick={(e) => e.stopPropagation()}
                     >
+                        {/* Header */}
                         <div className="px-5 py-4 bg-gradient-to-r from-indigo-700 to-teal-600 text-white flex items-center justify-between">
                             <div>
-                                <h3 className="font-bold text-base">VidyaMitra AI • Release Notes</h3>
+                                <h3 className="font-bold text-base">VidyaMitra AI • Release Notes &amp; Roadmap</h3>
                                 <p className="text-[11px] text-indigo-100">Current Release: {APP_VERSION}</p>
                             </div>
-                            <button onClick={() => setShowUpdates(false)} className="p-1.5 rounded-lg hover:bg-white/20">
+                            <button
+                                onClick={() => setShowUpdates(false)}
+                                className="p-1.5 rounded-lg hover:bg-white/20"
+                                aria-label="Close release notes"
+                            >
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
-                        <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-sm">
+
+                        {/* Body */}
+                        <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto text-sm">
+                            {/* 1. Live in v2.0.0 */}
                             <div>
-                                <span className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2.5 ${darkMode ? 'bg-teal-950 text-teal-300' : 'bg-teal-50 text-teal-700'}`}>
-                                    Live in {APP_VERSION}
+                                <span
+                                    className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2.5 ${darkMode ? 'bg-teal-950 text-teal-300' : 'bg-teal-50 text-teal-700'
+                                        }`}
+                                >
+                                    DEV in {APP_VERSION}
                                 </span>
-                                <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                                <ul
+                                    className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'
+                                        }`}
+                                >
                                     <li><strong>7 Subjects</strong>: Maths, Physics, Chemistry, Biology, Social Studies, English &amp; Computer Science</li>
                                     <li><strong>12 Indian Languages</strong>: Telugu, Hindi, Tamil, Kannada, Malayalam, English, Marathi, Bengali, Gujarati, Punjabi, Odia &amp; Urdu (RTL)</li>
-                                    <li><strong>Labeled Textbook Diagrams</strong>: Interactive zoomable <code>diagram</code> blocks loading SVGs from <code>/public/diagrams/</code></li>
+                                    <li><strong>Labeled Textbook &amp; Runtime SVG Diagrams</strong>: Zoomable <code>diagram</code> blocks plus inline <code>svg</code> &amp; Mermaid flowcharts</li>
                                     <li><strong>5 Interactive Labs</strong>: Ohm&apos;s Law, Quadratic Equations, Mirror Ray Diagrams, Simple Pendulum &amp; Pythagoras Lab</li>
-                                    <li><strong>Study Tools</strong>: Flashcards modal from Saved Doubts, Print/PDF export, and auto-saved Chat History</li>
-                                    <li><strong>Core v1.0</strong>: Snap-and-Solve, Hands-Free Voice Mode, LaTeX/KaTeX, Mermaid diagrams, AbortController Stop button &amp; Dark/Light theme</li>
+                                    <li><strong>Study Tools</strong>: Flashcards modal from Saved Doubts, Print/PDF export, clickable <code>Explore next</code> suggestions &amp; auto-saved Chat History</li>
+                                    <li><strong>Core Features</strong>: Snap-and-Solve, Hands-Free Voice Mode, LaTeX/KaTeX, GFM Tables, clean code blocks, Stop button &amp; Dark/Light theme</li>
                                 </ul>
+                            </div>
+
+                            {/* 2. Upcoming Version (v3.0) */}
+                            <div className={`pt-4 border-t ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+                                <span
+                                    className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2.5 ${darkMode ? 'bg-indigo-950 text-indigo-300' : 'bg-indigo-50 text-indigo-700'
+                                        }`}
+                                >
+                                    Upcoming • v3.0
+                                </span>
+                                <ol
+                                    className={`space-y-1.5 text-xs leading-relaxed list-decimal pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'
+                                        }`}
+                                >
+                                    <li><strong>Mistake-Finder Mode</strong>: Reuses the existing Snap-and-Solve image pipeline with a dedicated error-checking tutor prompt.</li>
+                                    <li><strong>Board Marking-Scheme Mode</strong>: Step-by-step answers formatted the way board examiners award marks.</li>
+                                    <li><strong>Flashcards inside Saved Doubts</strong>: Pure frontend flip-card revision flow for fast exam-morning review.</li>
+                                    <li><strong>PWA Offline Mode for Saved Doubts</strong>: Installable home-screen experience with offline access for mobile students.</li>
+                                </ol>
+                            </div>
+
+                            {/* 3. Product Roadmap */}
+                            <div className={`pt-4 border-t space-y-4 ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+                                <span
+                                    className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${darkMode ? 'bg-amber-950 text-amber-300' : 'bg-amber-50 text-amber-700'
+                                        }`}
+                                >
+                                    Product Roadmap
+                                </span>
+
+                                {/* Roadmap Section 1 */}
+                                <div>
+                                    <h4 className={`text-xs font-bold mb-1.5 ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+                                        1. Exam &amp; Curriculum-Focused Features
+                                    </h4>
+                                    <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                                        <li><strong>Board Exam &ldquo;Blueprint&rdquo; &amp; Marking Scheme Mode</strong>: Paste a 3-mark or 5-mark question to get an answer graded strictly like CBSE/ICSE/State Board evaluators—highlighting step marks (e.g., Given: ½ mark, Formula: ½ mark, Substitution: 1 mark, Final Answer + Units: 1 mark).</li>
+                                        <li><strong>Past-Year Paper (PYQ) Trend Tags</strong>: Tag topics and Quiz Mode MCQs with labels like <em>&ldquo;Asked in CBSE 2024&rdquo;</em> or <em>&ldquo;High-weightage for Class 10 Boards&rdquo;</em> (for verified patterns or user-uploaded PDFs).</li>
+                                        <li><strong>NCERT / Textbook PDF Upload (&ldquo;Chat with Your Chapter&rdquo;)</strong>: Upload a chapter PDF or class notes photo so VidyaMitra answers strictly from your syllabus and notes.</li>
+                                    </ul>
+                                </div>
+
+                                {/* Roadmap Section 2 */}
+                                <div>
+                                    <h4 className={`text-xs font-bold mb-1.5 ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+                                        2. Active Recall &amp; Retention (Turning Doubts into Mastery)
+                                    </h4>
+                                    <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                                        <li><strong>One-Click Flashcards from Saved Doubts</strong>: Convert bookmarked formulas and definitions into flip cards directly from the Saved Doubts tab for quick exam-morning revision.</li>
+                                        <li><strong>Spaced-Repetition &ldquo;Daily 5-Minute Quiz&rdquo;</strong>: Track chapters or concepts missed in Quiz Mode and automatically resurface weak topics 1, 3, and 7 days later.</li>
+                                        <li><strong>Mistake-Finder Mode (Handwritten Work Check)</strong>: Upload a photo of your own attempted solution so VidyaMitra pinpoints the exact line with a sign error or formula mistake.</li>
+                                    </ul>
+                                </div>
+
+                                {/* Roadmap Section 3 */}
+                                <div>
+                                    <h4 className={`text-xs font-bold mb-1.5 ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+                                        3. More Interactive STEM Simulations
+                                    </h4>
+                                    <p className={`text-xs mb-1.5 ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+                                        Expanding <code>simulation</code> blocks for high-frequency Class 8–12 concepts:
+                                    </p>
+                                    <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                                        <li><strong>Physics</strong>: Lens &amp; Mirror Ray Diagrams (drag the object for real/virtual image formation), Projectile Motion, and Pendulum Time Period.</li>
+                                        <li><strong>Maths</strong>: Trigonometry Unit Circle (visualizing sin, cos, tan across quadrants) and Linear Equations &amp; Slope-Intercept (y = mx + c).</li>
+                                        <li><strong>Chemistry</strong>: Interactive Periodic Table Explorer and Chemical Equation Balancer step-visualizer.</li>
+                                    </ul>
+                                </div>
+
+                                {/* Roadmap Section 4 */}
+                                <div>
+                                    <h4 className={`text-xs font-bold mb-1.5 ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+                                        4. Parent, Offline &amp; Low-Bandwidth Polish
+                                    </h4>
+                                    <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                                        <li><strong>Export Notes / Cheat Sheet (PDF / WhatsApp Share)</strong>: One-click export of bookmarked explanations as a clean printable revision sheet or direct WhatsApp formula summary.</li>
+                                        <li><strong>Parent / Progress Summary View</strong>: Lightweight weekly snapshot (behind a simple toggle or PIN) showing topics practiced, quiz accuracy, and study streak.</li>
+                                        <li><strong>Offline Formula Sheet &amp; PWA Support</strong>: Installable Progressive Web App so students on slow 3G/4G networks can browse Saved Doubts and formula sheets offline.</li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
