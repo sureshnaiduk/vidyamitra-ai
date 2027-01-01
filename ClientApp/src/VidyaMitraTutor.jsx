@@ -967,7 +967,8 @@ function NextSuggestions({ raw, onSelect, label, darkMode = false, disabled = fa
             className={`mt-3 pt-2.5 border-t print:hidden ${darkMode ? 'border-slate-800' : 'border-slate-100'
                 }`}
         >
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            <p
+                className={`text-sm font-semibold mt-1 mb-2 ${darkMode ? 'text-orange-500' : 'text-orange-600'}`}>
                 {label || 'Explore next'}
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -1959,7 +1960,12 @@ export default function VidyaMitraTutor() {
                                             <button
                                                 key={m.id}
                                                 type="button"
-                                                onClick={() => setTutorMode(m.id)}
+                                                onClick={() => {
+                                                    if (tutorMode !== m.id) {
+                                                        setTutorMode(m.id);
+                                                        clearChat();
+                                                    }
+                                                }}
                                                 className={`p-2 rounded-xl border text-left transition-all ${active
                                                         ? darkMode
                                                             ? `border-${m.color}-500 bg-${m.color}-950/50 text-${m.color}-200 shadow-sm`
