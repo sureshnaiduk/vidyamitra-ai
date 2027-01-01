@@ -2437,6 +2437,10 @@ export default function VidyaMitraTutor() {
                                 <button onClick={() => setShowUpdates(true)} className={`font-semibold underline-offset-2 hover:underline ${darkMode ? 'text-teal-400' : 'text-indigo-600'}`}>
                                     {APP_VERSION} • What&apos;s New
                                 </button>
+                                <span className="opacity-40">•</span>
+                                <a href="https://vidyamitra-ai-v3.onrender.com/" className={`font-semibold underline-offset-2 hover:underline ${darkMode ? 'text-teal-400' : 'text-teal-700'}`}>
+                                    Explore v3.0.0 (Beta)
+                                </a>
                             </p>
                         </div>
                     </div>
