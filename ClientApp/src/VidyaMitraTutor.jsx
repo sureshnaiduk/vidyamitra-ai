@@ -47,6 +47,7 @@ import {
     ZoomOut,
     SearchCheck,
     Award,
+    WifiOff,
 } from 'lucide-react';
 
 
@@ -994,10 +995,15 @@ function NextSuggestions({ raw, onSelect, label, darkMode = false, disabled = fa
 }
 
 function FormattedMessage({ text, darkMode = false, onFollowUp, isLoading = false, nextLabel }) {
-    const safeText = (text || '').replace(
-        /\\text\{([^}]*)\}/g,
-        (match, inner) => `\\text{${inner.replace(/(?<!\\)&/g, '\\&')}}`
-    );
+    const safeText = (text || '')
+        // Escape '&' inside \text{...}
+        .replace(
+            /\\text\{([^}]*)\}/g,
+            (match, inner) => `\\text{${inner.replace(/(?<!\\)&/g, '\\&')}}`
+        );
+        // Ensure $$...$$ display math is always on its own lines (use $$$$ for literal $$ in JS replace!)
+        //.replace(/([^\n])\s*\$\$/g, '$1\n\n$$$$')
+        //.replace(/\$\$\s*([^\n])/g, '$$$$\n\n$1');
 
     return (
         <div
@@ -1005,7 +1011,7 @@ function FormattedMessage({ text, darkMode = false, onFollowUp, isLoading = fals
                 }`}
         >
             <ReactMarkdown
-                remarkPlugins={[remarkGfm, remarkMath]}
+                remarkPlugins={[remarkMath, remarkGfm]}
                 rehypePlugins={[rehypeKatex]}
                 components={{
                     table: ({ node, ...props }) => (
@@ -1346,7 +1352,21 @@ export default function VidyaMitraTutor() {
         typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
     );
     const [showUpdates, setShowUpdates] = useState(false);
+    const [isOnline, setIsOnline] = useState(() =>
+        typeof navigator !== 'undefined' ? navigator.onLine : true
+    );
     const messagesEndRef = useRef(null);
+
+    useEffect(() => {
+        const handleOnline = () => setIsOnline(true);
+        const handleOffline = () => setIsOnline(false);
+        window.addEventListener('online', handleOnline);
+        window.addEventListener('offline', handleOffline);
+        return () => {
+            window.removeEventListener('online', handleOnline);
+            window.removeEventListener('offline', handleOffline);
+        };
+    }, []);
 
     // Persist preferences
     useEffect(() => {
@@ -1456,6 +1476,10 @@ export default function VidyaMitraTutor() {
     const sendMessage = async (overrideText) => {
         const textToSend = (overrideText !== undefined ? overrideText : input).trim();
         if (!textToSend && !imageBase64) return;
+        if (!navigator.onLine) {
+            setErrorMsg('You are offline. Connect to the internet to ask new doubts — your Saved Doubts and Flashcards still work offline!');
+            return;
+        }
         setErrorMsg('');
 
         const userMessage = {
@@ -2189,6 +2213,18 @@ export default function VidyaMitraTutor() {
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
+                        {!isOnline && (
+                            <span
+                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-semibold shrink-0 ${darkMode
+                                        ? 'bg-amber-950/60 border-amber-700/70 text-amber-300'
+                                        : 'bg-amber-50 border-amber-300 text-amber-800'
+                                    }`}
+                                title="You are offline. Saved Doubts and Flashcards remain available."
+                            >
+                                <WifiOff className="w-3.5 h-3.5" />
+                                Offline
+                            </span>
+                        )}
                         <button
                             onClick={() => setDarkMode((prev) => !prev)}
                             className={`p-2 rounded-xl border transition-colors shrink-0 ${darkMode ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-amber-400' : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-600'}`}
@@ -2565,27 +2601,12 @@ export default function VidyaMitraTutor() {
                                     <li><strong>Mistake-Finder Mode</strong>: Reuses the Snap-and-Solve image pipeline to check handwritten/typed attempts line by line and pinpoint the exact error</li>
                                     <li><strong>Board Marking-Scheme Mode</strong>: Formats 2/3/5-mark answers with CBSE/ICSE/State Board step-mark breakdowns (Given, Formula, Substitution, Answer + Units)</li>
                                     <li><strong>Flashcards inside Saved Doubts</strong>: One-click flip-card modal with shuffle for quick exam-morning revision</li>
+                                    <li><strong>PWA Offline Mode for Saved Doubts</strong>: Installable home-screen experience with offline access to Saved Doubts, Flashcards &amp; cached app shell</li>
                                     <li><strong>7 Subjects &amp; 12 Indian Languages</strong>: Full localized sample prompts for Maths, Physics, Chemistry, Biology, Social Studies, English &amp; Computer Science (with Urdu RTL)</li>
                                     <li><strong>Labeled Textbook &amp; Runtime SVG Diagrams</strong>: Zoomable <code>diagram</code> blocks plus inline <code>svg</code> &amp; Mermaid flowcharts</li>
                                     <li><strong>5 Interactive Labs</strong>: Ohm&apos;s Law, Quadratic Equations, Mirror Ray Diagrams, Simple Pendulum &amp; Pythagoras Lab</li>
                                     <li><strong>Study Tools &amp; Core Features</strong>: Print/PDF export, clickable <code>Explore next</code> suggestions, auto-saved Chat History, Snap-and-Solve, Hands-Free Voice Mode, LaTeX/KaTeX, GFM Tables, clean code blocks, Stop button &amp; Dark/Light theme</li>
                                 </ul>
-                            </div>
-
-                            {/* 2. Next up in v3.0 */}
-                            <div className={`pt-4 border-t ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
-                                <span
-                                    className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2.5 ${darkMode ? 'bg-indigo-950 text-indigo-300' : 'bg-indigo-50 text-indigo-700'
-                                        }`}
-                                >
-                                    Next up in v3.0
-                                </span>
-                                <ol
-                                    className={`space-y-1.5 text-xs leading-relaxed list-decimal pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'
-                                        }`}
-                                >
-                                    <li><strong>PWA Offline Mode for Saved Doubts</strong>: Installable home-screen experience with offline access for mobile students.</li>
-                                </ol>
                             </div>
 
                             {/* 3. Product Roadmap */}
