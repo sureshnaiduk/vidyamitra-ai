@@ -45,13 +45,15 @@ import {
     Shuffle,
     ZoomIn,
     ZoomOut,
+    SearchCheck,
+    Award,
 } from 'lucide-react';
 
 
 // ==========================================
 // 1. CONFIGURATION & LOCALIZATION DATA
 // ==========================================
-const APP_VERSION = 'v2.0.0';
+const APP_VERSION = 'v3.0.0';
 
 const LANGUAGES = [
     { code: 'te', name: 'Telugu', native: 'తెలుగు', speechLang: 'te-IN', welcome: 'స్వాగతం • Welcome!', greeting: 'నమస్కారం! ఈరోజు మీరు ఏ డౌట్ అడగాలనుకుంటున్నారు?', nextLabel: 'తదుపరి అన్వేషించండి' },
@@ -979,8 +981,8 @@ function NextSuggestions({ raw, onSelect, label, darkMode = false, disabled = fa
                         disabled={disabled}
                         onClick={() => onSelect(prompt)}
                         className={`text-left text-xs px-3 py-1.5 rounded-xl border transition-all disabled:opacity-40 cursor-pointer ${darkMode
-                                ? 'bg-slate-800/80 border-slate-700 text-teal-300 hover:border-teal-500 hover:bg-slate-800'
-                                : 'bg-indigo-50/70 border-indigo-200 text-indigo-700 hover:border-indigo-400 hover:bg-indigo-100'
+                            ? 'bg-slate-800/80 border-slate-700 text-teal-300 hover:border-teal-500 hover:bg-slate-800'
+                            : 'bg-indigo-50/70 border-indigo-200 text-indigo-700 hover:border-indigo-400 hover:bg-indigo-100'
                             }`}
                     >
                         {prompt} →
@@ -1037,8 +1039,8 @@ function FormattedMessage({ text, darkMode = false, onFollowUp, isLoading = fals
                         return (
                             <pre
                                 className={`my-3 p-3.5 rounded-xl border overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed ${darkMode
-                                        ? 'bg-slate-950 border-slate-700 text-slate-100'
-                                        : 'bg-slate-900 border-slate-800 text-slate-100'
+                                    ? 'bg-slate-950 border-slate-700 text-slate-100'
+                                    : 'bg-slate-900 border-slate-800 text-slate-100'
                                     }`}
                                 {...props}
                             >
@@ -1198,12 +1200,12 @@ function QuizCard({ rawText, onNextQuestion, darkMode = false }) {
             {isAnswered && (
                 <div
                     className={`p-3 rounded-xl text-xs leading-relaxed border ${isCorrect
-                            ? darkMode
-                                ? 'bg-emerald-950/50 border-emerald-800 text-emerald-200'
-                                : 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                            : darkMode
-                                ? 'bg-amber-950/50 border-amber-800 text-amber-200'
-                                : 'bg-amber-50 border-amber-200 text-amber-900'
+                        ? darkMode
+                            ? 'bg-emerald-950/50 border-emerald-800 text-emerald-200'
+                            : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        : darkMode
+                            ? 'bg-amber-950/50 border-amber-800 text-amber-200'
+                            : 'bg-amber-50 border-amber-200 text-amber-900'
                         }`}
                 >
                     <p className="font-bold mb-1">
@@ -1842,12 +1844,12 @@ export default function VidyaMitraTutor() {
                             type="button"
                             onClick={() => setSidebarTab(tab.id)}
                             className={`flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11px] font-semibold transition-all ${sidebarTab === tab.id
-                                    ? darkMode
-                                        ? 'bg-slate-800 text-white shadow-sm'
-                                        : 'bg-white text-slate-900 shadow-sm'
-                                    : darkMode
-                                        ? 'text-slate-400 hover:text-slate-200'
-                                        : 'text-slate-500 hover:text-slate-700'
+                                ? darkMode
+                                    ? 'bg-slate-800 text-white shadow-sm'
+                                    : 'bg-white text-slate-900 shadow-sm'
+                                : darkMode
+                                    ? 'text-slate-400 hover:text-slate-200'
+                                    : 'text-slate-500 hover:text-slate-700'
                                 }`}
                         >
                             {tab.id === 'saved' && <Bookmark className="w-3 h-3" />}
@@ -1953,6 +1955,8 @@ export default function VidyaMitraTutor() {
                                         { id: 'direct', label: 'Step-by-Step', sub: 'Full solution', icon: ListChecks, color: 'indigo' },
                                         { id: 'guided', label: 'Guided', sub: '1 step at a time', icon: BookOpen, color: 'teal' },
                                         { id: 'quiz', label: 'Quiz Mode', sub: 'Practice MCQs', icon: HelpCircle, color: 'violet' },
+                                        { id: 'mistake', label: 'Mistake-Finder', sub: 'Check my steps', icon: SearchCheck, color: 'rose' },
+                                        { id: 'marking', label: 'Marking Scheme', sub: 'Board step marks', icon: Award, color: 'emerald' },
                                     ].map((m) => {
                                         const Icon = m.icon;
                                         const active = tutorMode === m.id;
@@ -1967,12 +1971,12 @@ export default function VidyaMitraTutor() {
                                                     }
                                                 }}
                                                 className={`p-2 rounded-xl border text-left transition-all ${active
-                                                        ? darkMode
-                                                            ? `border-${m.color}-500 bg-${m.color}-950/50 text-${m.color}-200 shadow-sm`
-                                                            : `border-${m.color}-400 bg-${m.color}-50 text-${m.color}-900 shadow-sm`
-                                                        : darkMode
-                                                            ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                                                            : 'border-slate-200 hover:bg-slate-50 text-slate-600'
+                                                    ? darkMode
+                                                        ? `border-${m.color}-500 bg-${m.color}-950/50 text-${m.color}-200 shadow-sm`
+                                                        : `border-${m.color}-400 bg-${m.color}-50 text-${m.color}-900 shadow-sm`
+                                                    : darkMode
+                                                        ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
+                                                        : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                                                     }`}
                                             >
                                                 <div className="flex items-center gap-1.5 font-semibold text-xs">
@@ -2087,12 +2091,12 @@ export default function VidyaMitraTutor() {
                                         <div
                                             key={s.id}
                                             className={`p-3 rounded-xl border transition-colors ${s.id === activeSessionId
-                                                    ? darkMode
-                                                        ? 'bg-indigo-950/40 border-indigo-500'
-                                                        : 'bg-indigo-50 border-indigo-400'
-                                                    : darkMode
-                                                        ? 'bg-slate-800/70 border-slate-700 hover:border-slate-500'
-                                                        : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                                                ? darkMode
+                                                    ? 'bg-indigo-950/40 border-indigo-500'
+                                                    : 'bg-indigo-50 border-indigo-400'
+                                                : darkMode
+                                                    ? 'bg-slate-800/70 border-slate-700 hover:border-slate-500'
+                                                    : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                                                 }`}
                                         >
                                             <div className="flex items-start justify-between gap-2">
@@ -2251,10 +2255,10 @@ export default function VidyaMitraTutor() {
                                     <div
                                         dir={msg.lang === 'Urdu' || selectedLang.code === 'ur' ? 'rtl' : 'ltr'}
                                         className={`min-w-0 max-w-[92%] sm:max-w-[85%] lg:max-w-[82%] break-words rounded-2xl px-4 py-3 shadow-sm ${msg.role === 'user'
-                                                ? 'bg-indigo-600 text-white rounded-br-sm'
-                                                : darkMode
-                                                    ? 'bg-slate-900 border border-slate-700 text-slate-100 rounded-bl-sm'
-                                                    : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
+                                            ? 'bg-indigo-600 text-white rounded-br-sm'
+                                            : darkMode
+                                                ? 'bg-slate-900 border border-slate-700 text-slate-100 rounded-bl-sm'
+                                                : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
                                             }`}
                                     >
                                         {msg.image && (
@@ -2271,7 +2275,17 @@ export default function VidyaMitraTutor() {
                                                     </span>
                                                     <span className={`text-xs font-bold ${darkMode ? 'text-indigo-300' : 'text-indigo-950'}`}>VidyaMitra AI</span>
                                                     <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${darkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-500'}`}>
-                                                        {msg.mode === 'socratic' ? 'Hint Mode' : msg.mode === 'guided' ? 'Guided' : msg.mode === 'quiz' ? 'Quiz Mode' : 'Step-by-Step'}
+                                                        {msg.mode === 'socratic'
+                                                            ? 'Hint Mode'
+                                                            : msg.mode === 'guided'
+                                                                ? 'Guided'
+                                                                : msg.mode === 'quiz'
+                                                                    ? 'Quiz Mode'
+                                                                    : msg.mode === 'mistake'
+                                                                        ? 'Mistake-Finder'
+                                                                        : msg.mode === 'marking'
+                                                                            ? 'Marking Scheme'
+                                                                            : 'Step-by-Step'}
                                                     </span>
                                                 </div>
 
@@ -2437,10 +2451,6 @@ export default function VidyaMitraTutor() {
                                 <button onClick={() => setShowUpdates(true)} className={`font-semibold underline-offset-2 hover:underline ${darkMode ? 'text-teal-400' : 'text-indigo-600'}`}>
                                     {APP_VERSION} • What&apos;s New
                                 </button>
-                                <span className="opacity-40">•</span>
-                                <a href="https://vidyamitra-ai-v3.onrender.com/" className={`font-semibold underline-offset-2 hover:underline ${darkMode ? 'text-teal-400' : 'text-teal-700'}`}>
-                                    Explore v3.0.0 (Beta)
-                                </a>
                             </p>
                         </div>
                     </div>
@@ -2510,7 +2520,6 @@ export default function VidyaMitraTutor() {
                 </div>
             )}
 
-            {/* RELEASE NOTES MODAL */}
             {/* RELEASE NOTES & ROADMAP MODAL */}
             {showUpdates && (
                 <div
@@ -2519,8 +2528,8 @@ export default function VidyaMitraTutor() {
                 >
                     <div
                         className={`w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden ${darkMode
-                                ? 'bg-slate-900 border-slate-700 text-slate-100'
-                                : 'bg-white border-slate-200 text-slate-900'
+                            ? 'bg-slate-900 border-slate-700 text-slate-100'
+                            : 'bg-white border-slate-200 text-slate-900'
                             }`}
                         onClick={(e) => e.stopPropagation()}
                     >
@@ -2541,7 +2550,7 @@ export default function VidyaMitraTutor() {
 
                         {/* Body */}
                         <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto text-sm">
-                            {/* 1. Live in v2.0.0 */}
+                            {/* 1. DEV in v3.0.0 */}
                             <div>
                                 <span
                                     className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2.5 ${darkMode ? 'bg-teal-950 text-teal-300' : 'bg-teal-50 text-teal-700'
@@ -2553,30 +2562,28 @@ export default function VidyaMitraTutor() {
                                     className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'
                                         }`}
                                 >
-                                    <li><strong>7 Subjects</strong>: Maths, Physics, Chemistry, Biology, Social Studies, English &amp; Computer Science</li>
-                                    <li><strong>12 Indian Languages</strong>: Telugu, Hindi, Tamil, Kannada, Malayalam, English, Marathi, Bengali, Gujarati, Punjabi, Odia &amp; Urdu (RTL)</li>
+                                    <li><strong>Mistake-Finder Mode</strong>: Reuses the Snap-and-Solve image pipeline to check handwritten/typed attempts line by line and pinpoint the exact error</li>
+                                    <li><strong>Board Marking-Scheme Mode</strong>: Formats 2/3/5-mark answers with CBSE/ICSE/State Board step-mark breakdowns (Given, Formula, Substitution, Answer + Units)</li>
+                                    <li><strong>Flashcards inside Saved Doubts</strong>: One-click flip-card modal with shuffle for quick exam-morning revision</li>
+                                    <li><strong>7 Subjects &amp; 12 Indian Languages</strong>: Full localized sample prompts for Maths, Physics, Chemistry, Biology, Social Studies, English &amp; Computer Science (with Urdu RTL)</li>
                                     <li><strong>Labeled Textbook &amp; Runtime SVG Diagrams</strong>: Zoomable <code>diagram</code> blocks plus inline <code>svg</code> &amp; Mermaid flowcharts</li>
                                     <li><strong>5 Interactive Labs</strong>: Ohm&apos;s Law, Quadratic Equations, Mirror Ray Diagrams, Simple Pendulum &amp; Pythagoras Lab</li>
-                                    <li><strong>Study Tools</strong>: Flashcards modal from Saved Doubts, Print/PDF export, clickable <code>Explore next</code> suggestions &amp; auto-saved Chat History</li>
-                                    <li><strong>Core Features</strong>: Snap-and-Solve, Hands-Free Voice Mode, LaTeX/KaTeX, GFM Tables, clean code blocks, Stop button &amp; Dark/Light theme</li>
+                                    <li><strong>Study Tools &amp; Core Features</strong>: Print/PDF export, clickable <code>Explore next</code> suggestions, auto-saved Chat History, Snap-and-Solve, Hands-Free Voice Mode, LaTeX/KaTeX, GFM Tables, clean code blocks, Stop button &amp; Dark/Light theme</li>
                                 </ul>
                             </div>
 
-                            {/* 2. Upcoming Version (v3.0) */}
+                            {/* 2. Next up in v3.0 */}
                             <div className={`pt-4 border-t ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                                 <span
                                     className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2.5 ${darkMode ? 'bg-indigo-950 text-indigo-300' : 'bg-indigo-50 text-indigo-700'
                                         }`}
                                 >
-                                    Upcoming • v3.0
+                                    Next up in v3.0
                                 </span>
                                 <ol
                                     className={`space-y-1.5 text-xs leading-relaxed list-decimal pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'
                                         }`}
                                 >
-                                    <li><strong>Mistake-Finder Mode</strong>: Reuses the existing Snap-and-Solve image pipeline with a dedicated error-checking tutor prompt.</li>
-                                    <li><strong>Board Marking-Scheme Mode</strong>: Step-by-step answers formatted the way board examiners award marks.</li>
-                                    <li><strong>Flashcards inside Saved Doubts</strong>: Pure frontend flip-card revision flow for fast exam-morning review.</li>
                                     <li><strong>PWA Offline Mode for Saved Doubts</strong>: Installable home-screen experience with offline access for mobile students.</li>
                                 </ol>
                             </div>

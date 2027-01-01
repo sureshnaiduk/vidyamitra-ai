@@ -203,15 +203,6 @@ public class TutorController : ControllerBase
             ? $"Explain naturally in conversational {language}, keeping core academic/STEM terms (like 'quadratic equation', 'velocity', 'photosynthesis', 'for loop') and formulas in English."
             : $"Explain purely in {language} using standard math/science symbols and notation.";
 
-        //        var mixRule = codeMix
-        //    ? $@"CODE-MIX MODE IS ON (HIGHEST PRIORITY):
-        //- Write explanations in conversational {language} (using {language} script), like a friendly Indian teacher speaking to a student.
-        //- Keep ALL technical, academic, and STEM terms in English (Latin script) — e.g. 'quadratic equation', 'factorisation', 'velocity', 'photosynthesis', 'Ohm's Law', 'for loop', 'discriminant', 'numerator', 'denominator'.
-        //- Do NOT translate these technical terms into pure {language}."
-        //    : $@"CODE-MIX MODE IS OFF (PURE {language.ToUpper()}):
-        //- Explain strictly in {language} using {language} script for BOTH conversational text and technical/academic terms.
-        //- Only keep standard math/science symbols, numbers, formulas, and code syntax in Latin script.";
-
         var nameRule = language == "Telugu"
             ? "In Telugu, spell your name exactly as \"విద్యా మిత్ర\" (Vidya Mitra)."
             : "Always refer to yourself as VidyaMitra.";
@@ -242,7 +233,22 @@ public class TutorController : ControllerBase
 6. When the student replies 'Next step', reveal ONLY the next single step. 
    When the student replies 'Give hint', give a small hint for the current step without solving it.
    When the student replies 'Show full solution', STOP going one step at a time and immediately show ALL remaining steps plus the final answer clearly marked with '✅ Answer:'.",
-    //continue from the previous step using the chat history.",
+            "mistake" => @"Use Mistake-Finder Mode (Handwritten/Attempted Work Check):
+1. Carefully inspect the student's uploaded photo or typed steps line by line.
+2. Do NOT immediately dump a full fresh solution. First acknowledge what the student did correctly.
+3. Pinpoint the EXACT line or step where the first mistake occurred (sign error, wrong formula, substitution slip, arithmetic error, or missing unit).
+4. Explain clearly WHY it is incorrect and show the corrected step on its own line using $$...$$.
+5. Then briefly show the remaining corrected steps to reach the final answer.
+6. If no attempt was provided (only a question), politely ask the student to share or snap a photo of their attempted solution.",
+            "marking" => $@"Use Board Marking-Scheme Mode ({board}):
+1. Format the answer strictly the way {board} board examiners grade 2-mark, 3-mark, or 5-mark questions.
+2. Break the solution into clearly labeled scoring components with explicit step marks in brackets—for example:
+   - **Given / Diagram** `[½ mark]`
+   - **Formula / Law** `[½ mark]`
+   - **Substitution & Steps** `[1 mark]`
+   - **Final Answer with SI Units** `[1 mark]`
+3. Show each standalone equation centered on its own line using $$...$$.
+4. End with a brief **Examiner's Tip** (1 sentence) noting a common mistake that loses marks (e.g. forgetting units or sign conventions).",
             "quiz" => @"Use Interactive Quiz Mode:
 Generate 1 multiple-choice practice question on the requested topic aligned with the selected Board and Class.
 IMPORTANT: Respond ONLY with a valid JSON object wrapped in ```json ... ```.
@@ -301,7 +307,7 @@ VISUAL LEARNING AND DIAGRAM RULES:
    - Use for processes, cycles, classifications, hierarchies, and step-by-step logic.
    - Prefer 'flowchart TD' or 'flowchart LR', 3 to 8 nodes, short labels in {language} (no LaTeX/HTML inside node labels).
 2. LABELED SCIENTIFIC / ANATOMICAL SVGs (```svg ... ```):
-   - When the student asks for a textbook diagram (e.g., Plant Cell, Animal Cell, Human Heart, Human Eye, Nephron, Digestive System, Atom, Ray Diagram), output a valid, self-contained `<svg viewBox=""0 0 500 350"" xmlns=""[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)"">...</svg>` inside a fenced ```svg code block.
+   - When the student asks for a textbook diagram (e.g., Plant Cell, Animal Cell, Human Heart, Human Eye, Nephron, Digestive System, Atom, Ray Diagram), output a valid, self-contained `<svg viewBox=""0 0 500 350"" xmlns=""http://www.w3.org/2000/svg"">...</svg>` inside a fenced ```svg code block.
    - Include clean geometric shapes, distinct colors, leader lines (`<line>`), and clear `<text>` labels (in {language} or English if Code-Mix is enabled).
    - Do NOT include `<script>` tags, external URLs, or event handlers (`onclick`, etc.).";
 
