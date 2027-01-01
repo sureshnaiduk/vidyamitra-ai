@@ -2127,6 +2127,16 @@ export default function VidyaMitraTutor() {
                                 >
                                     v1.0 • What&apos;s New &amp; v2 Roadmap
                                 </button>
+                                <span className="opacity-40">•</span>
+                                <a
+                                    href="https://vidyamitra-ai-v2.onrender.com/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={`font-semibold underline-offset-2 hover:underline ${darkMode ? 'text-teal-400' : 'text-teal-700'
+                                        }`}
+                                >
+                                    Explore v2.0.0 (Beta) ↗
+                                </a>
                             </p>
                         </div>
                     </div>
