@@ -68,15 +68,25 @@ public class TutorController : ControllerBase
 
         if (!string.IsNullOrWhiteSpace(request.ImageBase64))
         {
-            var base64Data = request.ImageBase64.Contains(",")
-                ? request.ImageBase64.Split(',')[1]
-                : request.ImageBase64;
+            var mimeType = "image/jpeg";
+            var base64Data = request.ImageBase64;
+            if (request.ImageBase64.Contains(","))
+            {
+                var header = request.ImageBase64.Split(',')[0];
+                base64Data = request.ImageBase64.Split(',')[1];
+                if (header.Contains("application/pdf"))
+                    mimeType = "application/pdf";
+                else if (header.Contains("image/png"))
+                    mimeType = "image/png";
+                else if (header.Contains("image/webp"))
+                    mimeType = "image/webp";
+            }
 
             currentParts.Add(new
             {
                 inline_data = new
                 {
-                    mime_type = "image/jpeg",
+                    mime_type = mimeType,
                     data = base64Data
                 }
             });
@@ -264,7 +274,8 @@ Use this exact structure:
     ""D) Option 4""
   ],
   ""correctIndex"": 0,
-  ""explanation"": ""Short 1-2 sentence explanation in the selected language why this option is correct.""
+  ""explanation"": ""Short 1-2 sentence explanation in the selected language why this option is correct."",
+  ""trendTag"": ""Short board/weightage pattern tag in English (e.g., 'High-weightage • Class 10 Boards', 'Frequent 1-mark MCQ', or 'Core NCERT concept').""
 }
 ```",
             _ => "Use Direct Step-by-Step Mode: solve the problem or explain the concept clearly step by step and end with a quick takeaway."
@@ -313,7 +324,7 @@ VISUAL LEARNING AND DIAGRAM RULES:
 
         var simulationRule = @"
 INTERACTIVE SIMULATION RULES:
-Only the following 5 simulation identifiers are supported. Output at most ONE simulation block per response when the concept matches:
+Only the following 8 simulation identifiers are supported. Output at most ONE simulation block per response when the concept matches:
 - Ohm's Law (V = IR):
 ```simulation
 ohms-law
@@ -333,6 +344,18 @@ pendulum
 - Pythagoras Theorem (a^2 + b^2 = c^2):
 ```simulation
 pythagoras
+```
+- Trigonometry Unit Circle (sin, cos, tan across quadrants):
+```simulation
+trig-circle
+```
+- Linear Equations & Slope-Intercept (y = mx + c):
+```simulation
+linear-slope
+```
+- Projectile Motion (launch angle, initial velocity, range, max height):
+```simulation
+projectile
 ```
 STRICT RULES:
 - Never translate or modify simulation identifiers.

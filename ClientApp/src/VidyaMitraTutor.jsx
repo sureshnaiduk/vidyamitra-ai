@@ -48,13 +48,16 @@ import {
     SearchCheck,
     Award,
     WifiOff,
+    Share2,
+    Flame,
+    FileText,
 } from 'lucide-react';
 
 
 // ==========================================
 // 1. CONFIGURATION & LOCALIZATION DATA
 // ==========================================
-const APP_VERSION = 'v3.0.0';
+const APP_VERSION = 'v4.1.0';
 
 const LANGUAGES = [
     { code: 'te', name: 'Telugu', native: 'తెలుగు', speechLang: 'te-IN', welcome: 'స్వాగతం • Welcome!', greeting: 'నమస్కారం! ఈరోజు మీరు ఏ డౌట్ అడగాలనుకుంటున్నారు?', nextLabel: 'తదుపరి అన్వేషించండి' },
@@ -935,6 +938,170 @@ function PythagorasSim({ darkMode }) {
     );
 }
 
+
+function TrigCircleSim({ darkMode }) {
+    const [angleDeg, setAngleDeg] = useState(45);
+    const rad = (angleDeg * Math.PI) / 180;
+    const sinV = Math.sin(rad);
+    const cosV = Math.cos(rad);
+    const tanV = Math.abs(cosV) < 0.01 ? 'Undefined' : (sinV / cosV).toFixed(2);
+
+    const cx = 120, cy = 80, r = 56;
+    const px = cx + cosV * r;
+    const py = cy - sinV * r;
+
+    const quadrant = angleDeg < 90 ? 'I (All +)' : angleDeg < 180 ? 'II (Sin +)' : angleDeg < 270 ? 'III (Tan +)' : 'IV (Cos +)';
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold">Trig Unit Circle • θ = {angleDeg}°</span>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono ${darkMode ? 'bg-indigo-950 text-indigo-300' : 'bg-indigo-50 text-indigo-700'}`}>
+                    Q{quadrant}
+                </span>
+            </div>
+
+            <label className="block space-y-1 text-xs">
+                <div className="flex justify-between font-mono">
+                    <span>Angle (θ)</span>
+                    <span>{angleDeg}°</span>
+                </div>
+                <input type="range" min="0" max="360" step="5" value={angleDeg} onChange={(e) => setAngleDeg(Number(e.target.value))} className="w-full accent-indigo-500" />
+            </label>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] font-mono">
+                <span className="text-rose-400">sin θ = {sinV.toFixed(2)}</span>
+                <span className="text-sky-400">cos θ = {cosV.toFixed(2)}</span>
+                <span className="text-amber-400">tan θ = {tanV}</span>
+            </div>
+
+            <div className="flex justify-center">
+                <svg viewBox="0 0 240 160" className={`w-full max-w-xs h-40 rounded-lg border ${darkMode ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-200'}`}>
+                    <line x1="20" y1={cy} x2="220" y2={cy} stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="1" />
+                    <line x1={cx} y1="10" x2={cx} y2="150" stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="1" />
+                    <circle cx={cx} cy={cy} r={r} fill="none" stroke={darkMode ? '#64748b' : '#94a3b8'} strokeWidth="1.5" strokeDasharray="3 2" />
+                    {/* cos (horizontal) */}
+                    <line x1={cx} y1={cy} x2={px} y2={cy} stroke="#38bdf8" strokeWidth="2.5" />
+                    {/* sin (vertical) */}
+                    <line x1={px} y1={cy} x2={px} y2={py} stroke="#fb7185" strokeWidth="2.5" />
+                    {/* radius */}
+                    <line x1={cx} y1={cy} x2={px} y2={py} stroke="#a855f7" strokeWidth="2" />
+                    <circle cx={px} cy={py} r="4.5" fill="#f59e0b" />
+                </svg>
+            </div>
+        </div>
+    );
+}
+
+function LinearSlopeSim({ darkMode }) {
+    const [m, setM] = useState(1);
+    const [c, setC] = useState(0);
+
+    const w = 240, h = 160;
+    const toX = (x) => ((x + 6) / 12) * w;
+    const toY = (y) => h - ((y + 6) / 12) * h;
+
+    const x1 = -6, y1 = m * x1 + c;
+    const x2 = 6, y2 = m * x2 + c;
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-mono font-semibold">
+                    y = {m}x {c >= 0 ? `+ ${c}` : c}
+                </span>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${darkMode ? 'bg-teal-950 text-teal-300' : 'bg-teal-50 text-teal-700'}`}>
+                    Slope: {m} • y-int: (0, {c})
+                </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+                <label className="space-y-1">
+                    <div className="flex justify-between font-mono">
+                        <span>Slope (m)</span>
+                        <span>{m}</span>
+                    </div>
+                    <input type="range" min="-3" max="3" step="0.5" value={m} onChange={(e) => setM(Number(e.target.value))} className="w-full accent-indigo-500" />
+                </label>
+                <label className="space-y-1">
+                    <div className="flex justify-between font-mono">
+                        <span>Intercept (c)</span>
+                        <span>{c}</span>
+                    </div>
+                    <input type="range" min="-4" max="4" step="1" value={c} onChange={(e) => setC(Number(e.target.value))} className="w-full accent-teal-500" />
+                </label>
+            </div>
+
+            <div className="flex justify-center">
+                <svg viewBox={`0 0 ${w} ${h}`} className={`w-full max-w-xs h-40 rounded-lg border ${darkMode ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-200'}`}>
+                    <line x1={0} y1={toY(0)} x2={w} y2={toY(0)} stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="1" />
+                    <line x1={toX(0)} y1={0} x2={toX(0)} y2={h} stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="1" />
+                    <line x1={toX(x1)} y1={toY(y1)} x2={toX(x2)} y2={toY(y2)} stroke="#14b8a6" strokeWidth="2.5" />
+                    <circle cx={toX(0)} cy={toY(c)} r="4" fill="#f59e0b" />
+                </svg>
+            </div>
+        </div>
+    );
+}
+
+function ProjectileSim({ darkMode }) {
+    const [angleDeg, setAngleDeg] = useState(45);
+    const [velocity, setVelocity] = useState(20);
+    const g = 9.8;
+    const rad = (angleDeg * Math.PI) / 180;
+
+    const range = (velocity * velocity * Math.sin(2 * rad)) / g;
+    const maxH = (velocity * velocity * Math.sin(rad) * Math.sin(rad)) / (2 * g);
+    const flightTime = (2 * velocity * Math.sin(rad)) / g;
+
+    const w = 260, h = 150, pad = 20;
+    const scaleX = (w - 2 * pad) / 100;
+    const scaleY = (h - 2 * pad) / 50;
+
+    const pts = [];
+    for (let t = 0; t <= flightTime + 0.05; t += flightTime / 30 || 0.1) {
+        const x = velocity * Math.cos(rad) * t;
+        const y = Math.max(0, velocity * Math.sin(rad) * t - 0.5 * g * t * t);
+        pts.push(`${(pad + x * scaleX).toFixed(1)},${(h - pad - y * scaleY).toFixed(1)}`);
+    }
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold">Projectile Motion Lab</span>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono ${darkMode ? 'bg-sky-950 text-sky-300' : 'bg-sky-50 text-sky-700'}`}>
+                    R = {range.toFixed(1)} m • H = {maxH.toFixed(1)} m
+                </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+                <label className="space-y-1">
+                    <div className="flex justify-between font-mono">
+                        <span>Angle (θ)</span>
+                        <span>{angleDeg}°</span>
+                    </div>
+                    <input type="range" min="15" max="80" step="1" value={angleDeg} onChange={(e) => setAngleDeg(Number(e.target.value))} className="w-full accent-indigo-500" />
+                </label>
+                <label className="space-y-1">
+                    <div className="flex justify-between font-mono">
+                        <span>Velocity (v)</span>
+                        <span>{velocity} m/s</span>
+                    </div>
+                    <input type="range" min="10" max="30" step="1" value={velocity} onChange={(e) => setVelocity(Number(e.target.value))} className="w-full accent-sky-500" />
+                </label>
+            </div>
+
+            <div className="flex justify-center">
+                <svg viewBox={`0 0 ${w} ${h}`} className={`w-full max-w-sm h-36 rounded-lg border ${darkMode ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-200'}`}>
+                    <line x1={pad} y1={h - pad} x2={w - pad} y2={h - pad} stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="1.5" />
+                    <line x1={pad} y1={pad} x2={pad} y2={h - pad} stroke={darkMode ? '#475569' : '#94a3b8'} strokeWidth="1" />
+                    {pts.length > 1 && <polyline fill="none" stroke="#38bdf8" strokeWidth="2.5" points={pts.join(' ')} />}
+                </svg>
+            </div>
+        </div>
+    );
+}
+
 function SimulationCard({ type, darkMode = false }) {
     const cleanType = (type || '').trim().toLowerCase();
 
@@ -948,6 +1115,9 @@ function SimulationCard({ type, darkMode = false }) {
             {cleanType === 'mirror-ray' && <MirrorRaySim darkMode={darkMode} />}
             {cleanType === 'pendulum' && <PendulumSim darkMode={darkMode} />}
             {cleanType === 'pythagoras' && <PythagorasSim darkMode={darkMode} />}
+            {cleanType === 'trig-circle' && <TrigCircleSim darkMode={darkMode} />}
+            {cleanType === 'linear-slope' && <LinearSlopeSim darkMode={darkMode} />}
+            {cleanType === 'projectile' && <ProjectileSim darkMode={darkMode} />}
         </div>
     );
 }
@@ -1000,10 +1170,8 @@ function FormattedMessage({ text, darkMode = false, onFollowUp, isLoading = fals
         .replace(
             /\\text\{([^}]*)\}/g,
             (match, inner) => `\\text{${inner.replace(/(?<!\\)&/g, '\\&')}}`
-        );
-        // Ensure $$...$$ display math is always on its own lines (use $$$$ for literal $$ in JS replace!)
-        //.replace(/([^\n])\s*\$\$/g, '$1\n\n$$$$')
-        //.replace(/\$\$\s*([^\n])/g, '$$$$\n\n$1');
+        )
+        ;
 
     return (
         <div
@@ -1129,7 +1297,7 @@ function FormattedMessage({ text, darkMode = false, onFollowUp, isLoading = fals
     );
 }
 
-function QuizCard({ rawText, onNextQuestion, darkMode = false }) {
+function QuizCard({ rawText, onNextQuestion, onResult, darkMode = false }) {
     const [selectedIdx, setSelectedIdx] = useState(null);
 
     let quiz = null;
@@ -1162,8 +1330,34 @@ function QuizCard({ rawText, onNextQuestion, darkMode = false }) {
     const isAnswered = selectedIdx !== null;
     const isCorrect = selectedIdx === quiz.correctIndex;
 
+    const handleSelect = (idx) => {
+        if (isAnswered) return;
+        setSelectedIdx(idx);
+        if (onResult) {
+            onResult({
+                correct: idx === quiz.correctIndex,
+                question: quiz.question,
+                options: quiz.options,
+                correctIndex: quiz.correctIndex,
+                explanation: quiz.explanation,
+                trendTag: quiz.trendTag,
+            });
+        }
+    };
+
     return (
         <div className="space-y-3">
+            {quiz.trendTag && (
+                <span
+                    className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${darkMode
+                        ? 'bg-amber-950/60 border-amber-700/70 text-amber-300'
+                        : 'bg-amber-50 border-amber-200 text-amber-800'
+                        }`}
+                >
+                    <Flame className="w-3 h-3" />
+                    {quiz.trendTag}
+                </span>
+            )}
             <div className={`text-sm font-medium ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
                 <FormattedMessage text={quiz.question} darkMode={darkMode} />
             </div>
@@ -1194,7 +1388,7 @@ function QuizCard({ rawText, onNextQuestion, darkMode = false }) {
                         <button
                             key={idx}
                             disabled={isAnswered}
-                            onClick={() => setSelectedIdx(idx)}
+                            onClick={() => handleSelect(idx)}
                             className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition-all ${btnStyle}`}
                         >
                             <FormattedMessage text={opt} darkMode={darkMode} />
@@ -1215,7 +1409,7 @@ function QuizCard({ rawText, onNextQuestion, darkMode = false }) {
                         }`}
                 >
                     <p className="font-bold mb-1">
-                        {isCorrect ? 'Correct! Great job!' : 'Not quite — here is the explanation:'}
+                        {isCorrect ? 'Correct! Great job!' : 'Not quite — added to your 1-3-7 day Daily Review queue!'}
                     </p>
                     <FormattedMessage text={quiz.explanation} darkMode={darkMode} />
                     <button
@@ -1328,6 +1522,7 @@ export default function VidyaMitraTutor() {
 
     const [imagePreview, setImagePreview] = useState(null);
     const [imageBase64, setImageBase64] = useState(null);
+    const [attachmentName, setAttachmentName] = useState('');
     const fileInputRef = useRef(null);
 
     const [isListening, setIsListening] = useState(false);
@@ -1342,6 +1537,83 @@ export default function VidyaMitraTutor() {
             return [];
         }
     });
+
+    // Spaced-Repetition Review Queue (1, 3, 7 days)
+    const [reviewQueue, setReviewQueue] = useState(() => {
+        try {
+            const stored = localStorage.getItem('vidyamitra_review_queue');
+            return stored ? JSON.parse(stored) : [];
+        } catch {
+            return [];
+        }
+    });
+
+    useEffect(() => {
+        try {
+            localStorage.setItem('vidyamitra_review_queue', JSON.stringify(reviewQueue));
+        } catch { }
+    }, [reviewQueue]);
+
+    const dueReviews = reviewQueue.filter((item) => item.nextReviewAt <= Date.now());
+
+    const handleQuizResult = (result, msg) => {
+        const key = (result.question || '').trim().slice(0, 120);
+        if (!key) return;
+
+        setReviewQueue((prev) => {
+            const existing = prev.find((item) => item.id === key);
+            if (result.correct) {
+                if (!existing) return prev;
+                const nextStep = Math.min(existing.stage + 1, 3);
+                if (nextStep >= 3) {
+                    return prev.filter((item) => item.id !== key);
+                }
+                const days = nextStep === 1 ? 3 : 7;
+                return prev.map((item) =>
+                    item.id === key
+                        ? { ...item, stage: nextStep, nextReviewAt: Date.now() + days * 86400000 }
+                        : item
+                );
+            } else {
+                const oneDayMs = 86400000;
+                const entry = {
+                    id: key,
+                    subject: msg.subject || subject,
+                    board: msg.board || board,
+                    grade: msg.grade || grade,
+                    lang: msg.lang || selectedLang.name,
+                    question: result.question,
+                    options: result.options,
+                    correctIndex: result.correctIndex,
+                    explanation: result.explanation,
+                    trendTag: result.trendTag || '',
+                    stage: 0,
+                    nextReviewAt: Date.now() + oneDayMs,
+                };
+                return existing
+                    ? prev.map((item) => (item.id === key ? entry : item))
+                    : [entry, ...prev].slice(0, 50);
+            }
+        });
+    };
+
+    const shareSavedToWhatsApp = () => {
+        if (savedDoubts.length === 0) return;
+        const lines = [
+            `*VidyaMitra AI • Saved Study Notes (${board} Class ${grade})*`,
+            '',
+            ...savedDoubts.slice(0, 8).map((item, idx) => {
+                const snippet = (item.fullText || item.preview || '')
+                    .replace(/```[\s\S]*?```/g, '')
+                    .replace(/\n{2,}/g, '\n')
+                    .trim()
+                    .slice(0, 260);
+                return `${idx + 1}. *${item.title}* (${item.lang})\n${snippet}`;
+            }),
+        ];
+        const url = `https://wa.me/?text=${encodeURIComponent(lines.join('\n\n'))}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+    };
 
     // Flashcards modal state
     const [showFlashcards, setShowFlashcards] = useState(false);
@@ -1495,6 +1767,7 @@ export default function VidyaMitraTutor() {
         setInput('');
         setImagePreview(null);
         setImageBase64(null);
+        setAttachmentName('');
         setIsLoading(true);
 
         stoppedByUserRef.current = false;
@@ -1600,13 +1873,16 @@ export default function VidyaMitraTutor() {
     const handleImageChange = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        if (!file.type.startsWith('image/')) {
-            setErrorMsg('Please select a valid image file (PNG, JPG, etc.).');
+        const isImage = file.type.startsWith('image/');
+        const isPdf = file.type === 'application/pdf';
+        if (!isImage && !isPdf) {
+            setErrorMsg('Please select a valid image (PNG, JPG) or PDF chapter file.');
             return;
         }
+        setAttachmentName(file.name || (isPdf ? 'chapter.pdf' : 'image'));
         const reader = new FileReader();
         reader.onloadend = () => {
-            setImagePreview(reader.result);
+            setImagePreview(isPdf ? 'pdf' : reader.result);
             setImageBase64(reader.result);
         };
         reader.readAsDataURL(file);
@@ -2043,9 +2319,61 @@ export default function VidyaMitraTutor() {
                                         >
                                             <Printer className="w-3 h-3" /> PDF
                                         </button>
+                                        <button
+                                            type="button"
+                                            onClick={shareSavedToWhatsApp}
+                                            className={`px-2 py-1 rounded-lg border text-[10px] font-semibold flex items-center gap-1 ${darkMode ? 'bg-emerald-950/60 border-emerald-800 text-emerald-300 hover:bg-emerald-900' : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                                                }`}
+                                            title="Share Saved Doubts to WhatsApp"
+                                        >
+                                            <Share2 className="w-3 h-3" /> Share
+                                        </button>
                                     </div>
                                 )}
                             </div>
+
+                            {reviewQueue.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        const nextItem = dueReviews[0] || reviewQueue[0];
+                                        const jsonPayload = '```json\n' + JSON.stringify({
+                                            question: nextItem.question,
+                                            options: nextItem.options,
+                                            correctIndex: nextItem.correctIndex,
+                                            explanation: nextItem.explanation,
+                                            trendTag: nextItem.trendTag || `Daily Review • ${nextItem.subject}`,
+                                        }, null, 2) + '\n```';
+                                        setMessages((prev) => [
+                                            ...prev,
+                                            {
+                                                id: Date.now().toString(),
+                                                role: 'assistant',
+                                                mode: 'quiz',
+                                                text: jsonPayload,
+                                                subject: nextItem.subject,
+                                                board: nextItem.board,
+                                                grade: nextItem.grade,
+                                                lang: nextItem.lang,
+                                                timestamp: 'Daily Review',
+                                            },
+                                        ]);
+                                        if (window.innerWidth < 1024) setSidebarOpen(false);
+                                    }}
+                                    className={`w-full mb-3 p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition-all ${darkMode
+                                        ? 'bg-amber-950/40 border-amber-800 text-amber-200 hover:bg-amber-900/50'
+                                        : 'bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100'
+                                        }`}
+                                >
+                                    <span className="flex items-center gap-1.5">
+                                        <Flame className="w-4 h-4 text-amber-500" />
+                                        Daily 5-Min Review
+                                    </span>
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/20">
+                                        {dueReviews.length > 0 ? `${dueReviews.length} due` : `${reviewQueue.length} queued`}
+                                    </span>
+                                </button>
+                            )}
 
                             {savedDoubts.length === 0 ? (
                                 <div className={`text-center py-8 px-4 rounded-xl border border-dashed ${darkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
@@ -2302,7 +2630,9 @@ export default function VidyaMitraTutor() {
                                         )}
 
                                         {msg.role === 'user' ? (
-                                            <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                                            <div className="text-sm leading-relaxed [&_p]:m-0 [&_.katex]:text-white">
+                                                <FormattedMessage text={msg.text} darkMode={true} />
+                                            </div>
                                         ) : (
                                             <div>
                                                 <div className={`flex items-center gap-2 mb-1.5 pb-1.5 border-b ${darkMode ? 'border-slate-800' : 'border-slate-100'}`}>
@@ -2326,7 +2656,7 @@ export default function VidyaMitraTutor() {
                                                 </div>
 
                                                 {msg.mode === 'quiz' || (msg.text && msg.text.includes('"correctIndex"')) ? (
-                                                    <QuizCard rawText={msg.text} darkMode={darkMode} onNextQuestion={() => sendMessage('Give me another practice quiz question on this topic.')} />
+                                                    <QuizCard rawText={msg.text} darkMode={darkMode} onResult={(res) => handleQuizResult(res, msg)} onNextQuestion={() => sendMessage('Give me another practice quiz question on this topic.')} />
                                                 ) : (
                                                     <>
                                                         <FormattedMessage text={msg.text} darkMode={darkMode} onFollowUp={(q) => sendMessage(q)} isLoading={isLoading} nextLabel={selectedLang.nextLabel} />
@@ -2415,16 +2745,24 @@ export default function VidyaMitraTutor() {
                     <div className="max-w-5xl mx-auto w-full">
                         {imagePreview && (
                             <div className={`mb-2.5 inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl border ${darkMode ? 'bg-indigo-950/60 border-indigo-800 text-indigo-200' : 'bg-indigo-50 border-indigo-200 text-indigo-900'}`}>
-                                <img src={imagePreview} alt="Preview" className="w-10 h-10 rounded-lg object-cover" />
-                                <span className="text-xs font-medium">Photo attached (Snap-and-Solve)</span>
-                                <button onClick={() => { setImagePreview(null); setImageBase64(null); }} className={`p-1 rounded-full ${darkMode ? 'hover:bg-indigo-900 text-indigo-300' : 'hover:bg-indigo-200 text-indigo-700'}`}>
+                                {imagePreview === 'pdf' ? (
+                                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${darkMode ? 'bg-indigo-900 text-indigo-200' : 'bg-indigo-100 text-indigo-700'}`}>
+                                        <FileText className="w-5 h-5" />
+                                    </div>
+                                ) : (
+                                    <img src={imagePreview} alt="Preview" className="w-10 h-10 rounded-lg object-cover" />
+                                )}
+                                <span className="text-xs font-medium">
+                                    {imagePreview === 'pdf' ? `PDF attached: ${attachmentName || 'chapter.pdf'}` : 'Photo attached (Snap-and-Solve)'}
+                                </span>
+                                <button onClick={() => { setImagePreview(null); setImageBase64(null); setAttachmentName(''); }} className={`p-1 rounded-full ${darkMode ? 'hover:bg-indigo-900 text-indigo-300' : 'hover:bg-indigo-200 text-indigo-700'}`}>
                                     <X className="w-3.5 h-3.5" />
                                 </button>
                             </div>
                         )}
 
                         <div className={`flex items-end gap-2 border rounded-2xl p-2 focus-within:border-indigo-500 focus-within:ring-2 transition-all ${darkMode ? 'bg-slate-800 border-slate-700 focus-within:ring-indigo-500/20' : 'bg-slate-50 border-slate-200 focus-within:ring-indigo-100'}`}>
-                            <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
+                            <input type="file" accept="image/*,application/pdf" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
                             <button onClick={() => fileInputRef.current?.click()} className={`p-2.5 rounded-xl transition-colors shrink-0 ${darkMode ? 'text-slate-400 hover:text-indigo-400 hover:bg-slate-700' : 'text-slate-500 hover:text-indigo-600 hover:bg-indigo-50'}`} title="Upload textbook problem photo">
                                 <Camera className="w-5 h-5" />
                             </button>
@@ -2598,13 +2936,17 @@ export default function VidyaMitraTutor() {
                                     className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'
                                         }`}
                                 >
+                                    <li><strong>Spaced-Repetition Daily 5-Minute Quiz</strong>: Tracks missed Quiz Mode MCQs on a 1, 3, and 7-day review schedule</li>
+                                    <li><strong>PYQ &amp; Board Weightage Trend Tags</strong>: Displays exam-pattern badges directly on Quiz Mode cards</li>
+                                    <li><strong>One-Click WhatsApp Cheat Sheet Share</strong>: Exports bookmarked Saved Doubts directly to WhatsApp</li>
                                     <li><strong>Mistake-Finder Mode</strong>: Reuses the Snap-and-Solve image pipeline to check handwritten/typed attempts line by line and pinpoint the exact error</li>
                                     <li><strong>Board Marking-Scheme Mode</strong>: Formats 2/3/5-mark answers with CBSE/ICSE/State Board step-mark breakdowns (Given, Formula, Substitution, Answer + Units)</li>
                                     <li><strong>Flashcards inside Saved Doubts</strong>: One-click flip-card modal with shuffle for quick exam-morning revision</li>
                                     <li><strong>PWA Offline Mode for Saved Doubts</strong>: Installable home-screen experience with offline access to Saved Doubts, Flashcards &amp; cached app shell</li>
                                     <li><strong>7 Subjects &amp; 12 Indian Languages</strong>: Full localized sample prompts for Maths, Physics, Chemistry, Biology, Social Studies, English &amp; Computer Science (with Urdu RTL)</li>
                                     <li><strong>Labeled Textbook &amp; Runtime SVG Diagrams</strong>: Zoomable <code>diagram</code> blocks plus inline <code>svg</code> &amp; Mermaid flowcharts</li>
-                                    <li><strong>5 Interactive Labs</strong>: Ohm&apos;s Law, Quadratic Equations, Mirror Ray Diagrams, Simple Pendulum &amp; Pythagoras Lab</li>
+                                    <li><strong>Chat with Your Chapter (PDF Upload)</strong>: Upload NCERT/chapter PDFs directly to ask questions grounded in your notes</li>
+                                    <li><strong>8 Interactive Labs</strong>: Ohm&apos;s Law, Quadratic Equations, Mirror Ray Diagrams, Simple Pendulum, Pythagoras, Trig Unit Circle, Linear Slope-Intercept &amp; Projectile Motion</li>
                                     <li><strong>Study Tools &amp; Core Features</strong>: Print/PDF export, clickable <code>Explore next</code> suggestions, auto-saved Chat History, Snap-and-Solve, Hands-Free Voice Mode, LaTeX/KaTeX, GFM Tables, clean code blocks, Stop button &amp; Dark/Light theme</li>
                                 </ul>
                             </div>

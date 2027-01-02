@@ -8,6 +8,8 @@ public class ChatMessage
 
 public class TutorRequest
 {
+    public string? DocumentBase64 { get; set; }
+    public string? DocumentMimeType { get; set; }
     public string Question { get; set; } = string.Empty;
     public string Language { get; set; } = "Kannada";
     public string Subject { get; set; } = "Maths";
