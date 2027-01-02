@@ -51,13 +51,16 @@ import {
     Share2,
     Flame,
     FileText,
+    BarChart3,
+    Lock,
+    Unlock,
 } from 'lucide-react';
 
 
 // ==========================================
 // 1. CONFIGURATION & LOCALIZATION DATA
 // ==========================================
-const APP_VERSION = 'v4.2.0';
+const APP_VERSION = 'v4.3.0';
 
 const LANGUAGES = [
     { code: 'te', name: 'Telugu', native: 'తెలుగు', speechLang: 'te-IN', welcome: 'స్వాగతం • Welcome!', greeting: 'నమస్కారం! ఈరోజు మీరు ఏ డౌట్ అడగాలనుకుంటున్నారు?', nextLabel: 'తదుపరి అన్వేషించండి' },
@@ -1749,6 +1752,11 @@ export default function VidyaMitraTutor() {
     const dueReviews = reviewQueue.filter((item) => item.nextReviewAt <= Date.now());
 
     const handleQuizResult = (result, msg) => {
+        setProgress((prev) => ({
+            ...prev,
+            quizAttempted: (prev.quizAttempted || 0) + 1,
+            quizCorrect: (prev.quizCorrect || 0) + (result.correct ? 1 : 0),
+        }));
         const key = (result.question || '').trim().slice(0, 120);
         if (!key) return;
 
@@ -1805,6 +1813,67 @@ export default function VidyaMitraTutor() {
         ];
         const url = `https://wa.me/?text=${encodeURIComponent(lines.join('\n\n'))}`;
         window.open(url, '_blank', 'noopener,noreferrer');
+    };
+
+    // Parent / Progress Summary state (localStorage)
+    const [progress, setProgress] = useState(() => {
+        try {
+            const stored = localStorage.getItem('vidyamitra_progress');
+            return stored
+                ? JSON.parse(stored)
+                : { totalQuestions: 0, quizAttempted: 0, quizCorrect: 0, streakDays: 0, lastActiveDate: '', bySubject: {} };
+        } catch {
+            return { totalQuestions: 0, quizAttempted: 0, quizCorrect: 0, streakDays: 0, lastActiveDate: '', bySubject: {} };
+        }
+    });
+    const [parentPin, setParentPin] = useState(() => {
+        try { return localStorage.getItem('vidyamitra_parent_pin') || ''; } catch { return ''; }
+    });
+    const [showProgress, setShowProgress] = useState(false);
+    const [progressUnlocked, setProgressUnlocked] = useState(false);
+    const [pinInput, setPinInput] = useState('');
+    const [newPinInput, setNewPinInput] = useState('');
+    const [pinError, setPinError] = useState('');
+
+    useEffect(() => {
+        try { localStorage.setItem('vidyamitra_progress', JSON.stringify(progress)); } catch { }
+    }, [progress]);
+
+    useEffect(() => {
+        try {
+            if (parentPin) localStorage.setItem('vidyamitra_parent_pin', parentPin);
+            else localStorage.removeItem('vidyamitra_parent_pin');
+        } catch { }
+    }, [parentPin]);
+
+    const recordQuestionAsked = (subj) => {
+        const today = new Date().toISOString().slice(0, 10);
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        setProgress((prev) => {
+            const nextStreak =
+                prev.lastActiveDate === today
+                    ? Math.max(1, prev.streakDays || 1)
+                    : prev.lastActiveDate === yesterday
+                        ? (prev.streakDays || 0) + 1
+                        : 1;
+            return {
+                ...prev,
+                totalQuestions: (prev.totalQuestions || 0) + 1,
+                streakDays: nextStreak,
+                lastActiveDate: today,
+                bySubject: {
+                    ...(prev.bySubject || {}),
+                    [subj]: ((prev.bySubject && prev.bySubject[subj]) || 0) + 1,
+                },
+            };
+        });
+    };
+
+    const openProgressModal = () => {
+        setPinInput('');
+        setPinError('');
+        setProgressUnlocked(!parentPin);
+        setShowProgress(true);
     };
 
     // Flashcards modal state
@@ -1961,6 +2030,7 @@ export default function VidyaMitraTutor() {
         };
 
         const currentBase64 = imageBase64;
+        recordQuestionAsked(subject);
         setMessages((prev) => [...prev, userMessage]);
         setInput('');
         setImagePreview(null);
@@ -2752,6 +2822,13 @@ export default function VidyaMitraTutor() {
                             </span>
                         )}
                         <button
+                            onClick={openProgressModal}
+                            className={`p-2 rounded-xl border transition-colors shrink-0 ${darkMode ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-teal-400' : 'border-slate-200 bg-white hover:bg-slate-100 text-indigo-600'}`}
+                            title="Parent / Progress Summary"
+                        >
+                            <BarChart3 className="w-4 h-4" />
+                        </button>
+                        <button
                             onClick={() => setDarkMode((prev) => !prev)}
                             className={`p-2 rounded-xl border transition-colors shrink-0 ${darkMode ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-amber-400' : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-600'}`}
                             title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
@@ -3105,6 +3182,143 @@ export default function VidyaMitraTutor() {
                 </div>
             )}
 
+            {/* PARENT / PROGRESS SUMMARY MODAL */}
+            {showProgress && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs print:hidden" onClick={() => setShowProgress(false)}>
+                    <div
+                        className={`w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden ${darkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="px-5 py-3.5 bg-gradient-to-r from-indigo-700 to-teal-600 text-white flex items-center justify-between">
+                            <span className="font-bold text-sm flex items-center gap-2">
+                                <BarChart3 className="w-4 h-4" />
+                                Parent &amp; Progress Summary
+                            </span>
+                            <button type="button" onClick={() => setShowProgress(false)} className="p-1 rounded-lg hover:bg-white/20">
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        <div className="p-5 space-y-4">
+                            {!progressUnlocked ? (
+                                <div className="space-y-3 text-center py-2">
+                                    <div className={`w-12 h-12 rounded-2xl mx-auto flex items-center justify-center ${darkMode ? 'bg-indigo-950 text-indigo-300' : 'bg-indigo-50 text-indigo-600'}`}>
+                                        <Lock className="w-6 h-6" />
+                                    </div>
+                                    <p className="text-xs font-semibold">Enter 4-digit Parent PIN to view progress</p>
+                                    <input
+                                        type="password"
+                                        maxLength={4}
+                                        value={pinInput}
+                                        onChange={(e) => { setPinInput(e.target.value.replace(/\D/g, '')); setPinError(''); }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                if (pinInput === parentPin) setProgressUnlocked(true);
+                                                else setPinError('Incorrect PIN. Please try again.');
+                                            }
+                                        }}
+                                        placeholder="••••"
+                                        className={`w-32 mx-auto text-center tracking-widest font-mono text-lg px-3 py-2 rounded-xl border focus:outline-none focus:border-indigo-500 ${darkMode ? 'bg-slate-800 border-slate-700 text-white' : 'bg-slate-50 border-slate-300 text-slate-900'}`}
+                                    />
+                                    {pinError && <p className="text-[11px] text-rose-500">{pinError}</p>}
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (pinInput === parentPin) setProgressUnlocked(true);
+                                            else setPinError('Incorrect PIN. Please try again.');
+                                        }}
+                                        className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700"
+                                    >
+                                        Unlock Summary
+                                    </button>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="grid grid-cols-3 gap-2.5 text-center">
+                                        <div className={`p-3 rounded-xl border ${darkMode ? 'bg-slate-800/70 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                                            <p className="text-xl font-bold text-indigo-400">{progress.streakDays || 0}d</p>
+                                            <p className="text-[10px] opacity-70 mt-0.5">Study Streak</p>
+                                        </div>
+                                        <div className={`p-3 rounded-xl border ${darkMode ? 'bg-slate-800/70 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                                            <p className="text-xl font-bold text-teal-400">{progress.totalQuestions || 0}</p>
+                                            <p className="text-[10px] opacity-70 mt-0.5">Doubts Asked</p>
+                                        </div>
+                                        <div className={`p-3 rounded-xl border ${darkMode ? 'bg-slate-800/70 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                                            <p className="text-xl font-bold text-amber-400">
+                                                {progress.quizAttempted ? `${Math.round((progress.quizCorrect / progress.quizAttempted) * 100)}%` : '—'}
+                                            </p>
+                                            <p className="text-[10px] opacity-70 mt-0.5">Quiz Accuracy</p>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Topics Practiced by Subject</p>
+                                        {Object.keys(progress.bySubject || {}).length === 0 ? (
+                                            <p className="text-xs opacity-60">No activity recorded yet. Ask a doubt to start tracking!</p>
+                                        ) : (
+                                            <div className="space-y-2">
+                                                {Object.entries(progress.bySubject)
+                                                    .sort((a, b) => b[1] - a[1])
+                                                    .map(([subj, count]) => {
+                                                        const pct = Math.min(100, Math.round((count / Math.max(1, progress.totalQuestions)) * 100));
+                                                        return (
+                                                            <div key={subj} className="text-xs">
+                                                                <div className="flex justify-between mb-1">
+                                                                    <span className="font-medium">{subj}</span>
+                                                                    <span className="font-mono opacity-75">{count}</span>
+                                                                </div>
+                                                                <div className={`h-2 rounded-full overflow-hidden ${darkMode ? 'bg-slate-800' : 'bg-slate-200'}`}>
+                                                                    <div className="h-full bg-gradient-to-r from-indigo-500 to-teal-500 rounded-full" style={{ width: `${pct}%` }} />
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className={`pt-3 border-t flex items-center justify-between gap-2 text-xs ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+                                        <div className="flex items-center gap-1.5">
+                                            {parentPin ? <Lock className="w-3.5 h-3.5 text-emerald-400" /> : <Unlock className="w-3.5 h-3.5 opacity-50" />}
+                                            <input
+                                                type="password"
+                                                maxLength={4}
+                                                value={newPinInput}
+                                                onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, ''))}
+                                                placeholder={parentPin ? 'New PIN' : 'Set 4-digit PIN'}
+                                                className={`w-28 px-2 py-1 rounded-lg border text-[11px] font-mono ${darkMode ? 'bg-slate-800 border-slate-700 text-white' : 'bg-slate-50 border-slate-300 text-slate-900'}`}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (newPinInput.length === 4) {
+                                                        setParentPin(newPinInput);
+                                                        setNewPinInput('');
+                                                    }
+                                                }}
+                                                disabled={newPinInput.length !== 4}
+                                                className="px-2 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold disabled:opacity-40"
+                                            >
+                                                Save PIN
+                                            </button>
+                                        </div>
+                                        {parentPin && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setParentPin('')}
+                                                className="text-[11px] text-rose-400 hover:underline"
+                                            >
+                                                Remove PIN
+                                            </button>
+                                        )}
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* RELEASE NOTES & ROADMAP MODAL */}
             {showUpdates && (
                 <div
@@ -3147,6 +3361,7 @@ export default function VidyaMitraTutor() {
                                     className={`space-y-1.5 text-xs leading-relaxed list-disc pl-5 ${darkMode ? 'text-slate-300' : 'text-slate-700'
                                         }`}
                                 >
+                                    <li><strong>Parent / Progress Summary View</strong>: Lightweight weekly snapshot with optional 4-digit PIN showing study streak, doubts asked, quiz accuracy &amp; subject breakdown</li>
                                     <li><strong>Spaced-Repetition Daily 5-Minute Quiz</strong>: Tracks missed Quiz Mode MCQs on a 1, 3, and 7-day review schedule</li>
                                     <li><strong>PYQ &amp; Board Weightage Trend Tags</strong>: Displays exam-pattern badges directly on Quiz Mode cards</li>
                                     <li><strong>One-Click WhatsApp Cheat Sheet Share</strong>: Exports bookmarked Saved Doubts directly to WhatsApp</li>
