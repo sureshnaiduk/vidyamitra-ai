@@ -1754,11 +1754,17 @@ export default function VidyaMitraTutor() {
         }
         setErrorMsg('');
 
+        const isPdfAttachment = imagePreview === 'pdf';
         const userMessage = {
             id: Date.now().toString(),
             role: 'user',
-            text: textToSend || 'Please look at this problem image and help me solve it.',
+            text:
+                textToSend ||
+                (isPdfAttachment
+                    ? 'Please read this uploaded PDF and help me understand it.'
+                    : 'Please look at this problem image and help me solve it.'),
             image: imagePreview,
+            fileName: isPdfAttachment ? (attachmentName || 'chapter.pdf') : '',
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
 
@@ -2626,7 +2632,20 @@ export default function VidyaMitraTutor() {
                                             }`}
                                     >
                                         {msg.image && (
-                                            <img src={msg.image} alt="Uploaded problem" className="rounded-xl max-h-56 mb-2.5 border border-white/20 object-contain" />
+                                            msg.image === 'pdf' ? (
+                                                <div className="mb-2.5 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/15 border border-white/20 text-xs font-medium text-white">
+                                                    <FileText className="w-4 h-4 shrink-0" />
+                                                    <span className="truncate max-w-[220px]">
+                                                        {msg.fileName || 'chapter.pdf'}
+                                                    </span>
+                                                </div>
+                                            ) : (
+                                                <img
+                                                    src={msg.image}
+                                                    alt="Uploaded problem"
+                                                    className="rounded-xl max-h-56 mb-2.5 border border-white/20 object-contain"
+                                                />
+                                            )
                                         )}
 
                                         {msg.role === 'user' ? (
