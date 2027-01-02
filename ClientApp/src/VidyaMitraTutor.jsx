@@ -57,7 +57,7 @@ import {
 // ==========================================
 // 1. CONFIGURATION & LOCALIZATION DATA
 // ==========================================
-const APP_VERSION = 'v4.1.0';
+const APP_VERSION = 'v4.2.0';
 
 const LANGUAGES = [
     { code: 'te', name: 'Telugu', native: 'తెలుగు', speechLang: 'te-IN', welcome: 'స్వాగతం • Welcome!', greeting: 'నమస్కారం! ఈరోజు మీరు ఏ డౌట్ అడగాలనుకుంటున్నారు?', nextLabel: 'తదుపరి అన్వేషించండి' },
@@ -1102,6 +1102,196 @@ function ProjectileSim({ darkMode }) {
     );
 }
 
+
+function PeriodicTableSim({ darkMode }) {
+    const elements = [
+        { z: 1, sym: 'H', name: 'Hydrogen', mass: '1.008', group: 'Nonmetal', cfg: '1s¹', period: 1 },
+        { z: 2, sym: 'He', name: 'Helium', mass: '4.003', group: 'Noble Gas', cfg: '1s²', period: 1 },
+        { z: 3, sym: 'Li', name: 'Lithium', mass: '6.941', group: 'Alkali Metal', cfg: '2, 1', period: 2 },
+        { z: 4, sym: 'Be', name: 'Beryllium', mass: '9.012', group: 'Alkaline Earth', cfg: '2, 2', period: 2 },
+        { z: 5, sym: 'B', name: 'Boron', mass: '10.81', group: 'Metalloid', cfg: '2, 3', period: 2 },
+        { z: 6, sym: 'C', name: 'Carbon', mass: '12.01', group: 'Nonmetal', cfg: '2, 4', period: 2 },
+        { z: 7, sym: 'N', name: 'Nitrogen', mass: '14.01', group: 'Nonmetal', cfg: '2, 5', period: 2 },
+        { z: 8, sym: 'O', name: 'Oxygen', mass: '16.00', group: 'Nonmetal', cfg: '2, 6', period: 2 },
+        { z: 9, sym: 'F', name: 'Fluorine', mass: '19.00', group: 'Halogen', cfg: '2, 7', period: 2 },
+        { z: 10, sym: 'Ne', name: 'Neon', mass: '20.18', group: 'Noble Gas', cfg: '2, 8', period: 2 },
+        { z: 11, sym: 'Na', name: 'Sodium', mass: '22.99', group: 'Alkali Metal', cfg: '2, 8, 1', period: 3 },
+        { z: 12, sym: 'Mg', name: 'Magnesium', mass: '24.31', group: 'Alkaline Earth', cfg: '2, 8, 2', period: 3 },
+        { z: 13, sym: 'Al', name: 'Aluminium', mass: '26.98', group: 'Post-Transition', cfg: '2, 8, 3', period: 3 },
+        { z: 14, sym: 'Si', name: 'Silicon', mass: '28.09', group: 'Metalloid', cfg: '2, 8, 4', period: 3 },
+        { z: 15, sym: 'P', name: 'Phosphorus', mass: '30.97', group: 'Nonmetal', cfg: '2, 8, 5', period: 3 },
+        { z: 16, sym: 'S', name: 'Sulfur', mass: '32.07', group: 'Nonmetal', cfg: '2, 8, 6', period: 3 },
+        { z: 17, sym: 'Cl', name: 'Chlorine', mass: '35.45', group: 'Halogen', cfg: '2, 8, 7', period: 3 },
+        { z: 18, sym: 'Ar', name: 'Argon', mass: '39.95', group: 'Noble Gas', cfg: '2, 8, 8', period: 3 },
+        { z: 19, sym: 'K', name: 'Potassium', mass: '39.10', group: 'Alkali Metal', cfg: '2, 8, 8, 1', period: 4 },
+        { z: 20, sym: 'Ca', name: 'Calcium', mass: '40.08', group: 'Alkaline Earth', cfg: '2, 8, 8, 2', period: 4 },
+        { z: 26, sym: 'Fe', name: 'Iron', mass: '55.85', group: 'Transition Metal', cfg: '2, 8, 14, 2', period: 4 },
+        { z: 29, sym: 'Cu', name: 'Copper', mass: '63.55', group: 'Transition Metal', cfg: '2, 8, 18, 1', period: 4 },
+        { z: 30, sym: 'Zn', name: 'Zinc', mass: '65.38', group: 'Transition Metal', cfg: '2, 8, 18, 2', period: 4 },
+        { z: 47, sym: 'Ag', name: 'Silver', mass: '107.87', group: 'Transition Metal', cfg: '2, 8, 18, 18, 1', period: 5 },
+    ];
+    const [selected, setSelected] = useState(elements[5]); // Carbon
+
+    const groupColors = {
+        'Nonmetal': darkMode ? 'bg-emerald-950/70 border-emerald-700 text-emerald-200' : 'bg-emerald-50 border-emerald-300 text-emerald-900',
+        'Noble Gas': darkMode ? 'bg-violet-950/70 border-violet-700 text-violet-200' : 'bg-violet-50 border-violet-300 text-violet-900',
+        'Alkali Metal': darkMode ? 'bg-rose-950/70 border-rose-700 text-rose-200' : 'bg-rose-50 border-rose-300 text-rose-900',
+        'Alkaline Earth': darkMode ? 'bg-amber-950/70 border-amber-700 text-amber-200' : 'bg-amber-50 border-amber-300 text-amber-900',
+        'Metalloid': darkMode ? 'bg-teal-950/70 border-teal-700 text-teal-200' : 'bg-teal-50 border-teal-300 text-teal-900',
+        'Halogen': darkMode ? 'bg-sky-950/70 border-sky-700 text-sky-200' : 'bg-sky-50 border-sky-300 text-sky-900',
+        'Post-Transition': darkMode ? 'bg-indigo-950/70 border-indigo-700 text-indigo-200' : 'bg-indigo-50 border-indigo-300 text-indigo-900',
+        'Transition Metal': darkMode ? 'bg-slate-800 border-slate-600 text-slate-200' : 'bg-slate-100 border-slate-300 text-slate-800',
+    };
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold">Interactive Periodic Table Explorer</span>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono ${darkMode ? 'bg-emerald-950 text-emerald-300' : 'bg-emerald-50 text-emerald-700'}`}>
+                    Z = {selected.z} • {selected.sym} ({selected.name})
+                </span>
+            </div>
+
+            <div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5">
+                {elements.map((el) => {
+                    const isSel = el.z === selected.z;
+                    return (
+                        <button
+                            key={el.z}
+                            type="button"
+                            onClick={() => setSelected(el)}
+                            className={`p-1.5 rounded-lg border text-center transition-all ${groupColors[el.group] || ''} ${isSel ? 'ring-2 ring-indigo-500 scale-105 font-bold' : 'opacity-85 hover:opacity-100'}`}
+                        >
+                            <div className="text-[9px] opacity-75 leading-none">{el.z}</div>
+                            <div className="text-xs font-bold leading-tight mt-0.5">{el.sym}</div>
+                        </button>
+                    );
+                })}
+            </div>
+
+            <div className={`p-2.5 rounded-xl border text-xs grid grid-cols-2 sm:grid-cols-4 gap-2 ${darkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
+                <div><span className="text-[10px] opacity-60 block">Element</span><span className="font-semibold">{selected.name}</span></div>
+                <div><span className="text-[10px] opacity-60 block">Atomic Mass</span><span className="font-mono font-semibold">{selected.mass} u</span></div>
+                <div><span className="text-[10px] opacity-60 block">Category</span><span className="font-semibold">{selected.group}</span></div>
+                <div><span className="text-[10px] opacity-60 block">Config (Shells)</span><span className="font-mono font-semibold">{selected.cfg}</span></div>
+            </div>
+        </div>
+    );
+}
+
+function EquationBalancerSim({ darkMode }) {
+    const reactions = [
+        {
+            label: 'Water Formation',
+            eq: (c) => `${c[0]} H₂ + ${c[1]} O₂ → ${c[2]} H₂O`,
+            atoms: (c) => [
+                { el: 'H', lhs: 2 * c[0], rhs: 2 * c[2] },
+                { el: 'O', lhs: 2 * c[1], rhs: 1 * c[2] },
+            ],
+            names: ['H₂', 'O₂', 'H₂O'],
+            solution: [2, 1, 2],
+        },
+        {
+            label: 'Haber Process (Ammonia)',
+            eq: (c) => `${c[0]} N₂ + ${c[1]} H₂ → ${c[2]} NH₃`,
+            atoms: (c) => [
+                { el: 'N', lhs: 2 * c[0], rhs: 1 * c[2] },
+                { el: 'H', lhs: 2 * c[1], rhs: 3 * c[2] },
+            ],
+            names: ['N₂', 'H₂', 'NH₃'],
+            solution: [1, 3, 2],
+        },
+        {
+            label: 'Iron Oxide Formation',
+            eq: (c) => `${c[0]} Fe + ${c[1]} O₂ → ${c[2]} Fe₂O₃`,
+            atoms: (c) => [
+                { el: 'Fe', lhs: 1 * c[0], rhs: 2 * c[2] },
+                { el: 'O', lhs: 2 * c[1], rhs: 3 * c[2] },
+            ],
+            names: ['Fe', 'O₂', 'Fe₂O₃'],
+            solution: [4, 3, 2],
+        },
+    ];
+
+    const [rIdx, setRIdx] = useState(0);
+    const [coeffs, setCoeffs] = useState([1, 1, 1]);
+    const rxn = reactions[rIdx];
+    const counts = rxn.atoms(coeffs);
+    const isBalanced = counts.every((a) => a.lhs === a.rhs);
+
+    const updateCoeff = (i, val) => {
+        setCoeffs((prev) => prev.map((c, idx) => (idx === i ? val : c)));
+    };
+
+    const switchReaction = (idx) => {
+        setRIdx(idx);
+        setCoeffs([1, 1, 1]);
+    };
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold">Chemical Equation Balancer</span>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${isBalanced ? (darkMode ? 'bg-emerald-950 text-emerald-300' : 'bg-emerald-100 text-emerald-800') : (darkMode ? 'bg-amber-950 text-amber-300' : 'bg-amber-100 text-amber-800')}`}>
+                    {isBalanced ? 'Balanced ✓' : 'Unbalanced'}
+                </span>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+                {reactions.map((r, idx) => (
+                    <button
+                        key={r.label}
+                        type="button"
+                        onClick={() => switchReaction(idx)}
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors ${idx === rIdx ? 'bg-indigo-600 border-indigo-500 text-white' : darkMode ? 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}
+                    >
+                        {r.label}
+                    </button>
+                ))}
+            </div>
+
+            <div className={`p-2.5 rounded-xl border text-center font-mono text-sm font-bold ${darkMode ? 'bg-slate-900 border-slate-700 text-indigo-300' : 'bg-white border-slate-200 text-indigo-900'}`}>
+                {rxn.eq(coeffs)}
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-xs">
+                {rxn.names.map((name, i) => (
+                    <label key={name} className="space-y-1">
+                        <div className="flex justify-between font-mono">
+                            <span>{name}</span>
+                            <span className="font-bold">{coeffs[i]}</span>
+                        </div>
+                        <input
+                            type="range"
+                            min="1"
+                            max="5"
+                            step="1"
+                            value={coeffs[i]}
+                            onChange={(e) => updateCoeff(i, Number(e.target.value))}
+                            className="w-full accent-emerald-500"
+                        />
+                    </label>
+                ))}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-xs">
+                {counts.map((a) => {
+                    const eq = a.lhs === a.rhs;
+                    return (
+                        <div
+                            key={a.el}
+                            className={`px-2.5 py-1.5 rounded-lg border flex items-center justify-between font-mono ${eq ? (darkMode ? 'bg-emerald-950/40 border-emerald-800 text-emerald-300' : 'bg-emerald-50 border-emerald-200 text-emerald-800') : (darkMode ? 'bg-rose-950/40 border-rose-800 text-rose-300' : 'bg-rose-50 border-rose-200 text-rose-800')}`}
+                        >
+                            <span className="font-bold">{a.el}</span>
+                            <span>{a.lhs} {eq ? '=' : '≠'} {a.rhs}</span>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
+
 function SimulationCard({ type, darkMode = false }) {
     const cleanType = (type || '').trim().toLowerCase();
 
@@ -1118,6 +1308,8 @@ function SimulationCard({ type, darkMode = false }) {
             {cleanType === 'trig-circle' && <TrigCircleSim darkMode={darkMode} />}
             {cleanType === 'linear-slope' && <LinearSlopeSim darkMode={darkMode} />}
             {cleanType === 'projectile' && <ProjectileSim darkMode={darkMode} />}
+            {cleanType === 'periodic-table' && <PeriodicTableSim darkMode={darkMode} />}
+            {cleanType === 'equation-balancer' && <EquationBalancerSim darkMode={darkMode} />}
         </div>
     );
 }
@@ -2965,7 +3157,7 @@ export default function VidyaMitraTutor() {
                                     <li><strong>7 Subjects &amp; 12 Indian Languages</strong>: Full localized sample prompts for Maths, Physics, Chemistry, Biology, Social Studies, English &amp; Computer Science (with Urdu RTL)</li>
                                     <li><strong>Labeled Textbook &amp; Runtime SVG Diagrams</strong>: Zoomable <code>diagram</code> blocks plus inline <code>svg</code> &amp; Mermaid flowcharts</li>
                                     <li><strong>Chat with Your Chapter (PDF Upload)</strong>: Upload NCERT/chapter PDFs directly to ask questions grounded in your notes</li>
-                                    <li><strong>8 Interactive Labs</strong>: Ohm&apos;s Law, Quadratic Equations, Mirror Ray Diagrams, Simple Pendulum, Pythagoras, Trig Unit Circle, Linear Slope-Intercept &amp; Projectile Motion</li>
+                                    <li><strong>10 Interactive Labs</strong>: Ohm&apos;s Law, Quadratic Equations, Mirror Ray Diagrams, Simple Pendulum, Pythagoras, Trig Unit Circle, Linear Slope-Intercept, Projectile Motion, Periodic Table Explorer &amp; Chemical Equation Balancer</li>
                                     <li><strong>Study Tools &amp; Core Features</strong>: Print/PDF export, clickable <code>Explore next</code> suggestions, auto-saved Chat History, Snap-and-Solve, Hands-Free Voice Mode, LaTeX/KaTeX, GFM Tables, clean code blocks, Stop button &amp; Dark/Light theme</li>
                                 </ul>
                             </div>

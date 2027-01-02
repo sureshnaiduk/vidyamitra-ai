@@ -324,7 +324,7 @@ VISUAL LEARNING AND DIAGRAM RULES:
 
         var simulationRule = @"
 INTERACTIVE SIMULATION RULES:
-Only the following 8 simulation identifiers are supported. Output at most ONE simulation block per response when the concept matches:
+Only the following 10 simulation identifiers are supported. Output at most ONE simulation block per response when the concept matches:
 - Ohm's Law (V = IR):
 ```simulation
 ohms-law
@@ -356,6 +356,14 @@ linear-slope
 - Projectile Motion (launch angle, initial velocity, range, max height):
 ```simulation
 projectile
+```
+- Interactive Periodic Table Explorer (elements 1-30, atomic number, group, category, electronic configuration):
+```simulation
+periodic-table
+```
+- Chemical Equation Balancer Step-Visualizer (adjust coefficients to balance reactants and products):
+```simulation
+equation-balancer
 ```
 STRICT RULES:
 - Never translate or modify simulation identifiers.
